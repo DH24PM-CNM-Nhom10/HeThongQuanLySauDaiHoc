@@ -1,6 +1,6 @@
 import { isMasterAssignment } from '../../../../../shared/masters-scope.cjs';
 import { NextRequest, NextResponse } from "next/server";
-import { requireStudentManager } from "../../../../lib/student-manager";
+import { requireStudentManager, studentManagerActor } from "../../../../lib/student-manager";
 import { getStore, saveStoreToFile } from "../../../../lib/store";
 import { prepareSchedule } from "../../../../../shared/schedule-import.cjs";
 import * as XLSX from "xlsx";
@@ -43,6 +43,7 @@ export async function POST(req: NextRequest) {
       store.schedule.push(...additions);
       store.scheduleHistory.push({
         action: "import",
+        actor: studentManagerActor(req),
         at: new Date().toISOString(),
         fileName: file.name,
         ids: additions.map((r) => r.id),

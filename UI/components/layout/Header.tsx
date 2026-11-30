@@ -55,9 +55,9 @@ export default function Header() {
   const isOffice = currentUser?.role === "training_office";
 
   const displayName =
-    currentUser?.hoTen ||
+    (isAdmin ? "Quản trị hệ thống" : currentUser?.hoTen) ||
     (isAdmin
-      ? "Admin Phòng Đào tạo"
+      ? "Quản trị hệ thống"
       : isOffice
       ? "Phòng Đào tạo"
       : currentUser?.maHocVien || "Học viên");

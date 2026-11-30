@@ -1,4 +1,5 @@
 "use client";
+import ManagementHeader from "../shared/ManagementHeader";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { DB, type StoredRecord } from "../../lib/db";
 import styles from "../students/StudentManagementTable.module.css";
@@ -133,16 +134,18 @@ export default function ScheduleImport() {
     pages = Math.max(1, Math.ceil(data.length / 20)),
     current = Math.min(page, pages);
   return (
-    <section className={styles.management}>
-      <div className={styles.toolbar}>
-        <h1>Thời khóa biểu — Nhập Excel</h1>
+    <section data-management-page className={styles.management}>
+      <ManagementHeader
+        title="Thời khóa biểu"
+        description="Nhập, kiểm tra và quản lý lịch học từ tệp Excel."
+      >
         <div className={styles.actions}>
           <button onClick={() => void template()}>Tải file mẫu</button>
           <button onClick={() => void load()} disabled={busy}>
             Tải lại
           </button>
         </div>
-      </div>
+      </ManagementHeader>
       <p>
         Nhập lịch đã lập từ Excel. Mỗi dòng là một ngày học, gắn với phân công
         đã lưu; hệ thống kiểm tra trùng lịch và giữ dữ liệu cũ.
@@ -228,6 +231,7 @@ export default function ScheduleImport() {
           }}
         />
         <button
+          data-variant="success"
           className={styles.uploadButton}
           disabled={!file || busy}
           onClick={() => void upload()}
@@ -236,6 +240,7 @@ export default function ScheduleImport() {
         </button>
         {preview && (
           <button
+            data-variant="primary"
             className={styles.addButton}
             disabled={busy}
             onClick={() => void upload(true)}
@@ -299,7 +304,7 @@ export default function ScheduleImport() {
           </tbody>
         </table>
       </div>
-      <footer className={styles.pagination}>
+      <footer data-ui="pagination" className={styles.pagination}>
         <button disabled={current <= 1} onClick={() => setPage(current - 1)}>
           Trước
         </button>

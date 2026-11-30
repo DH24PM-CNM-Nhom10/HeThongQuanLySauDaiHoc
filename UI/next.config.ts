@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
       {
         // Next.js xử lý xác thực, thông báo, học viên và tải Excel.
         // Cac endpoint nghiep vu khac giu backend NestJS o cong 3001.
-        source: "/api/:path((?!auth(?:/|$)|thong-bao(?:/|$)|students(?:/|$)|teachers(?:/|$)|schedule(?:/|$)|academic(?:/|$)|courses(?:/|$)|upload$|stats$|warnings$|export$|clear$|reset$|catalogs$).*)",
+        source: "/api/:path((?!auth(?:/|$)|thong-bao(?:/|$)|students(?:/|$)|teachers(?:/|$)|schedule(?:/|$)|academic(?:/|$)|courses(?:/|$)|upload$|stats$|warnings$|export$|clear$|reset$|catalogs$|account-management(?:/|$)|system-management(?:/|$)).*)",
         destination: "http://localhost:3001/api/:path",
       },
     ];

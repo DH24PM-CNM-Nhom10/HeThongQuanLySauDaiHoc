@@ -19,4 +19,4 @@
 @media (max-width: 1250px) { .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }.filters > label:first-child { grid-column: 1 / -1; }.filters p { padding: 0; } }
 @media (max-width: 580px) { .filters, .dialog dl { grid-template-columns: 1fr; }.page h1 { font-size: 22px; }.dialog { padding: 20px; } }
 
-.importLink { display: inline-block; padding: 9px 12px; background: #08734e; color: white; text-decoration: none; border-radius: 5px; font-weight: 600; }.dialog footer { margin-top: 22px; }
+.importLink { display: inline-block; padding: 9px 12px; background: var(--management-success, #08734e); color: white; text-decoration: none; border-radius: 5px; font-weight: 600; }.dialog footer { margin-top: 22px; }

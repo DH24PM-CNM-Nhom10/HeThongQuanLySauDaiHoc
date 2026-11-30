@@ -1,3 +1,7 @@
+import {SystemManagementController} from './system-management/system-management.controller';
+import {TrainingOfficeGuard} from './common/training-office.guard';
+import {AccountManagementService} from './account-management/account-management.service';
+import {AccountManagementController} from './account-management/account-management.controller';
 import { GradeStatisticsController } from './teacher-auth/grade-statistics.controller';
 import { StudentDocumentsController } from './student-records/student-documents.controller';
 import { StudentDocumentsService } from './student-records/student-documents.service';
@@ -17,7 +21,7 @@ import { TrainingOfficeService } from './training-office/training-office.service
 
 @Module({
   imports: [],
-  controllers: [GradeStatisticsController, StudentDocumentsController, OfficeNoticesController, TeacherAuthController, TrainingOfficeController, StudentRecordsController, EntitiesController],
-  providers: [StudentDocumentsService, OfficeNoticesService, StoreService, EntitiesService, TeacherAuthService, TeacherGradesService, TrainingOfficeService, StudentRecordsService],
+  controllers: [SystemManagementController, AccountManagementController, GradeStatisticsController, StudentDocumentsController, OfficeNoticesController, TeacherAuthController, TrainingOfficeController, StudentRecordsController, EntitiesController],
+  providers: [TrainingOfficeGuard, AccountManagementService, StudentDocumentsService, OfficeNoticesService, StoreService, EntitiesService, TeacherAuthService, TeacherGradesService, TrainingOfficeService, StudentRecordsService],
 })
 export class AppModule {}

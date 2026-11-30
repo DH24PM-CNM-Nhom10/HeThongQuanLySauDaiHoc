@@ -1,6 +1,5 @@
 import { requireStudentManager } from './student-manager';
 import { NextResponse } from "next/server";
-import { requireAdmin } from "./admin-api";
 
 export type NoticeInput = {
   tieu_de: string; noi_dung: string; ten_file: string; duong_dan_file: string;
@@ -13,14 +12,6 @@ export function noticeResponse(body: unknown, status = 200) {
 
 export function noticeError(message: string, status: number) {
   return noticeResponse({ success: false, message }, status);
-}
-
-export function requireNoticeAdmin(request: Request) {
-  const denied = requireAdmin(request);
-  if (denied) return denied;
-  const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin) return noticeError("Origin không hợp lệ.", 403);
-  return null;
 }
 
 export function parseNotice(raw: unknown): NoticeInput | null {

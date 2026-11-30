@@ -1,4 +1,5 @@
 "use client";
+import ManagementHeader from "../shared/ManagementHeader";
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { normalizeTeacher } from "../../../shared/teacher-profile.cjs";
@@ -104,6 +105,12 @@ function TeacherEditor({
             Đóng
           </button>
         </header>
+        {!teacher && (
+          <p>
+            Tài khoản được tạo tự động bằng email. Mật khẩu là họ tên viết liền,
+            chữ thường, không dấu.
+          </p>
+        )}
         <div className={styles.editFields}>
           {fields.map(({ key, label }) => (
             <label key={key}>
@@ -118,7 +125,10 @@ function TeacherEditor({
                 <input
                   name={key}
                   defaultValue={teacher?.[key] || ""}
-                  required={["shcc", "hoten", "t_dvi"].includes(key)}
+                  required={
+                    ["shcc", "hoten", "t_dvi"].includes(key) ||
+                    (key === "email" && !teacher)
+                  }
                   readOnly={key === "shcc" && !!teacher}
                   maxLength={255}
                   type={key === "email" ? "email" : "text"}
@@ -132,7 +142,11 @@ function TeacherEditor({
           <button type="button" onClick={close} disabled={busy}>
             Hủy
           </button>
-          <button className={styles.addButton} disabled={busy}>
+          <button
+            data-variant="primary"
+            className={styles.addButton}
+            disabled={busy}
+          >
             {busy ? "Đang lưu..." : "Lưu giảng viên"}
           </button>
         </footer>
@@ -241,11 +255,17 @@ export default function TeacherManagement() {
     }
   }
   return (
-    <section className={`${styles.management} ${layout.page}`}>
-      <header className={styles.toolbar}>
-        <h1>Quản lý giảng viên</h1>
+    <section
+      data-management-page
+      className={`${styles.management} ${layout.page}`}
+    >
+      <ManagementHeader
+        title="Quản lý giảng viên"
+        description="Quản lý hồ sơ, đơn vị công tác và chuyên môn của giảng viên."
+      >
         <div className={styles.actions}>
           <button
+            data-variant="success"
             className={styles.uploadButton}
             disabled={loading || !!error || !filtered.length || exporting}
             onClick={() => void exportExcel()}
@@ -253,6 +273,7 @@ export default function TeacherManagement() {
             {exporting ? "Đang xuất..." : "Xuất Excel theo bộ lọc"}
           </button>
           <button
+            data-variant="primary"
             className={styles.addButton}
             onClick={() => {
               setEditing(null);
@@ -263,6 +284,7 @@ export default function TeacherManagement() {
           </button>
 
           <button
+            data-variant="primary"
             className={styles.addButton}
             disabled={loading}
             onClick={() => void load()}
@@ -270,7 +292,7 @@ export default function TeacherManagement() {
             Tải lại dữ liệu
           </button>
         </div>
-      </header>
+      </ManagementHeader>
       <div className={layout.filters}>
         <label>
           Tìm kiếm
@@ -398,12 +420,14 @@ export default function TeacherManagement() {
                   <td className={styles.actionCell}>
                     <div className={styles.rowActions}>
                       <button
+                        data-variant="info"
                         className={styles.detailButton}
                         onClick={() => setSelected(row)}
                       >
                         Chi tiết
                       </button>
                       <button
+                        data-variant="warning"
                         className={styles.editButton}
                         onClick={() => {
                           setEditing(row);
@@ -413,6 +437,7 @@ export default function TeacherManagement() {
                         Sửa
                       </button>
                       <button
+                        data-variant="danger"
                         className={styles.deleteButton}
                         disabled={deleting}
                         onClick={() => void remove(row)}

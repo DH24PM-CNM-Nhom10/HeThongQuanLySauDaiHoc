@@ -9,7 +9,10 @@ describe('Đăng nhập và đổi mật khẩu học viên', () => {
   let root: string;
   let oldRoot: string | undefined;
   let oldSecret: string | undefined;
+  let oldProvisioning: string | undefined;
   beforeEach(() => {
+    oldProvisioning = process.env.ENABLE_LEGACY_ACCOUNT_PROVISIONING;
+    process.env.ENABLE_LEGACY_ACCOUNT_PROVISIONING = "true";
     oldRoot = process.env.QLDT_DATA_ROOT;
     oldSecret = process.env.STUDENT_DEMO_AUTH_SECRET;
     root = fs.mkdtempSync(path.join(os.tmpdir(), 'qldt-login-'));
@@ -22,6 +25,8 @@ describe('Đăng nhập và đổi mật khẩu học viên', () => {
     process.env.STUDENT_DEMO_AUTH_SECRET = 'fixture-student-secret-at-least-32-characters';
   });
   afterEach(() => {
+    if (oldProvisioning === undefined) delete process.env.ENABLE_LEGACY_ACCOUNT_PROVISIONING;
+    else process.env.ENABLE_LEGACY_ACCOUNT_PROVISIONING = oldProvisioning;
     if (oldRoot === undefined) delete process.env.QLDT_DATA_ROOT;
     else process.env.QLDT_DATA_ROOT = oldRoot;
     if (oldSecret === undefined) delete process.env.STUDENT_DEMO_AUTH_SECRET;

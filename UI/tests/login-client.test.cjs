@@ -17,11 +17,13 @@ function client(fetch) {
 test('Homepage credentials route all four roles to the correct authentication API', async () => {
   for (const [username, role, endpoint] of [
     [' ADMIN ', 'admin', '/api/auth/login'],
+    ['root.it@agu.edu.vn', 'admin', '/api/auth/login'],
     ['admin@agu.edu.vn', 'admin', '/api/auth/login'],
-    ['phongdaotao@agu.edu.vn', 'training_office', '/api/training-office/login'],
-    ['teacher@teacher.agu.edu.vn', 'teacher', '/api/teacher-auth/login'],
-    ['CH259421@agu.edu.vn', 'student', '/api/student-records/login'],
-    ['CH259421', 'student', '/api/student-records/login'],
+    ['canbo.moi@agu.edu.vn', 'training_office', '/api/auth/login'],
+    ['phongdaotao@agu.edu.vn', 'training_office', '/api/auth/login'],
+    ['teacher@teacher.agu.edu.vn', 'teacher', '/api/auth/login'],
+    ['CH259421@agu.edu.vn', 'student', '/api/auth/login'],
+    ['CH259421', 'student', '/api/auth/login'],
   ]) {
     const login = client(async (url, options) => {
       assert.equal(url, endpoint);
@@ -41,10 +43,10 @@ test('Invalid credentials preserve the server error', async () => {
 
 test('Network and non-JSON server failures are explained without logging in', async () => {
   await assert.rejects(client(async () => { throw new Error('offline'); })('admin', 'password'), /Không kết nối/);
-  await assert.rejects(client(async () => new Response('Bad Gateway', { status: 502 }))('S001', 'password'), /3001/);
+  await assert.rejects(client(async () => new Response('Bad Gateway', { status: 502 }))('S001', 'password'), /chưa sẵn sàng/);
 });
 
 test('Unexpected authentication roles are rejected', async () => {
-  const login = client(async () => Response.json({ user: { role: 'student' } }));
+  const login = client(async () => Response.json({ user: { role: 'superadmin' } }));
   await assert.rejects(login('admin', 'password'), /không hợp lệ/);
 });

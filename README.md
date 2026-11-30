@@ -73,11 +73,11 @@ Hồ sơ chấp nhận PDF, JPEG, PNG tối đa 10 MB mỗi file, lưu riêng t�
 ## Nghiệp vụ quản lý đã bổ sung
 
 - `/teachers`: thêm, sửa, xóa có kiểm tra liên kết, xem chi tiết, lọc và xuất Excel. Mã giảng viên không đổi khi sửa; không đổi tên khi còn hồ sơ liên kết.
-- `/assignment`: Admin và Phòng đào tạo dùng chung phân công `teachingAssignments`; cho đổi giảng viên khi chưa có điểm và không trùng lịch, hoặc hủy phân công chưa phát sinh điểm.
+- `/assignment`: Phòng đào tạo quản lý phân công `teachingAssignments`; cho đổi giảng viên khi chưa có điểm và không trùng lịch, hoặc hủy phân công chưa phát sinh điểm.
 - `/schedule`: chỉ nhập Excel, không xếp lịch trực tiếp. Tải mẫu, mỗi dòng là một ngày học; nhập mã phân công hoặc đầy đủ năm học/học kỳ/lớp/học phần/giảng viên, ngày học, tiết bắt đầu/kết thúc, phòng. Kiểm tra và xem trước rồi xác nhận; giữ lịch cũ, bỏ trùng, không lưu nếu có lỗi.
 - `/thesis`: nút Xét duyệt mở đăng ký đề tài, gia hạn, đề nghị bảo vệ và hội đồng (chủ tịch, phản biện). Chặn giảng viên hướng dẫn làm chủ tịch/phản biện. Duyệt bảo vệ cần cán bộ đối chiếu điều kiện và ghi ý kiến xác nhận; chưa phải bộ máy tự xét đầy đủ mọi điều kiện tốt nghiệp.
 - Học viên gửi và theo dõi yêu cầu luận văn. Chương trình đào tạo, quy chế GPA và tiến độ tín chỉ thuộc hệ thống riêng, chưa tích hợp API.
-- `/admin/thong-bao` và `/phong-dao-tao/thong-bao`: tải PDF/DOCX/XLSX/JPG/PNG tối đa 10 MB. File lưu tại `api/storage/notice-attachments`; khách chỉ tải được file gắn với thông báo đã công bố. Thông báo vẫn cần database MySQL hiện có.
+- `/phong-dao-tao/thong-bao`: tải PDF/DOCX/XLSX/JPG/PNG tối đa 10 MB. File lưu tại `api/storage/notice-attachments`; khách chỉ tải được file gắn với thông báo đã công bố. Thông báo vẫn cần database MySQL hiện có.
 
 Phòng đào tạo có quyền với các nghiệp vụ trên qua menu riêng. Dữ liệu và tệp hồ sơ cần ổ đĩa bền vững trên host; các thay đổi này chưa chuyển dữ liệu sang Supabase.
 
@@ -112,3 +112,60 @@ Trang `/chuong-trinh-dao-tao` tra cứu danh mục thạc sĩ từ https://pgd.a
 Danh mục học phần hiện có đã chuẩn hóa tên/mã ngành và bổ sung liên kết nguồn theo ngành. Nội dung học phần trích từ scan vẫn giữ cờ cần đối chiếu, chưa tự coi là quy chế áp dụng cho mọi khóa; không thay đổi điểm hoặc hồ sơ cũ.
 
 Chi tiết chương trình được lưu tại `UI/public/training-programmes`, gồm HTML đã loại bỏ mã thực thi/liên kết ngoài và PDF gốc; chỉ mục tại `UI/data/agu_programme_documents.json`. Hiện có 37/38 phiên bản có nội dung; Công nghệ thực phẩm 2021–2023 chưa có nội dung ở nguồn, không dùng tài liệu khóa khác thay thế. Khi triển khai cần giữ cả thư mục tài liệu này. Cập nhật thủ công bằng `python scripts/sync-training-details.py` (cần truy cập mạng); đây không phải chức năng cấu hình chương trình hoặc GPA.
+
+## Quản lý tài khoản theo cấp quyền
+
+- Admin dùng `/admin/tai-khoan` để cấp/sửa tài khoản cán bộ Phòng đào tạo, khóa/mở khóa và đặt lại mật khẩu. Hỗ trợ nhiều cán bộ; tệp tài khoản Phòng đào tạo cũ dạng object vẫn đọc được, lần cập nhật sẽ lưu thành mảng.
+- Phòng đào tạo dùng `/phong-dao-tao/tai-khoan` để cấp tài khoản cho hồ sơ giảng viên/học viên có sẵn, sửa tên đăng nhập giảng viên, khóa/mở khóa và đặt lại mật khẩu. API chặn Admin quản lý tài khoản giảng viên/học viên và chặn Phòng đào tạo quản lý tài khoản Phòng đào tạo/Admin.
+- Danh sách tìm/lọc trạng thái, 20 tài khoản mỗi trang, dạng bảng Excel. Hồ sơ chọn cấp tài khoản có tìm kiếm; không tạo trùng hoặc liên kết tới nhiều hồ sơ cùng mã.
+- Khóa, mở khóa, đổi tên đăng nhập hoặc đặt lại mật khẩu tăng sessionVersion, khiến cookie cũ mất hiệu lực. Mật khẩu chỉ lưu scrypt; không trả hash hoặc mật khẩu qua API danh sách. Để trống mật khẩu khi cấp/đặt lại cho học viên hoặc giảng viên sẽ dùng mã hồ sơ; cán bộ Phòng đào tạo phải nhập mật khẩu từ 8–128 ký tự.
+- Trang chủ dùng chung `/api/auth/login`; máy chủ nhận diện Admin theo cấu hình và xác thực tài khoản còn lại qua `/api/account-management/login`, không đoán quyền ở trình duyệt. Đăng nhập thành công xóa cookie của các vai trò cũ.
+- Mặc định đăng nhập không tự cấp tài khoản mới. Những hồ sơ chưa có tài khoản cần Phòng đào tạo cấp trước. `ENABLE_LEGACY_ACCOUNT_PROVISIONING=true` chỉ là lựa chọn tương thích luồng demo cũ, không bật trong vận hành có quản lý cấp tài khoản. Không bắt buộc đổi mật khẩu ở lần đầu đăng nhập.
+- Dùng chung các tệp tài khoản hiện có tại `api/`; ghi file nguyên tử với khóa và kiểm tra bản đọc cũ. Metadata cập nhật và managementHistory nằm trong bản ghi tài khoản, không ghi mật khẩu vào lịch sử. Tệp riêng tư không được commit.
+- Kiểm tra HTTP chức năng này trên dữ liệu tạm: `npm run build:api` rồi `node api/test/accounts.http.cjs`.
+
+## Phân chia quyền quản lý hiện tại
+
+| Quyền | Khu vực và trách nhiệm |
+|---|---|
+| Admin | `/admin`: thống kê trạng thái tài khoản hệ thống; `/admin/tai-khoan`: quản lý tài khoản Phòng đào tạo; `/admin/nhat-ky`: nhật ký thao tác chỉ đọc, không trả bản chụp hồ sơ/điểm hoặc mật khẩu. |
+| Phòng đào tạo | `/phong-dao-tao`: báo cáo tổng hợp; hồ sơ học viên, giảng viên, danh mục ngành/khóa/lớp, phân công, nhập lịch Excel, thống kê điểm, luận văn, minh chứng và thông báo. Quản lý tài khoản giảng viên/học viên tại `/phong-dao-tao/tai-khoan`. |
+| Giảng viên | Xem lịch và hồ sơ của mình; nhập/sửa điểm lớp được phân công. |
+| Học viên | Xem lịch, điểm và hồ sơ của mình; nộp minh chứng và đề nghị luận văn; cập nhật thông tin liên hệ được phép. |
+
+Các API nghiệp vụ chỉ xác thực Phòng đào tạo, không dùng Admin làm quyền bao trùm. API hệ thống chỉ nhận Admin; API tài khoản vẫn giữ quan hệ Admin → Phòng đào tạo → giảng viên/học viên. Các API điểm/hồ sơ cá nhân giữ giới hạn theo người đang đăng nhập.
+
+Danh mục đào tạo ở `/phong-dao-tao/danh-muc`. Các đường dẫn nghiệp vụ cũ dưới `/admin` chuyển về khu vực Phòng đào tạo, không mở lại quyền nghiệp vụ cho Admin. Đăng nhập Phòng đào tạo đi đến báo cáo tổng hợp. Sidebar quản lý không tải lại khi đổi trang được phép.
+
+`/api/clear` và `/api/reset` đã ngừng sử dụng (Admin nhận HTTP 410, các quyền khác bị từ chối); không có thao tác xóa toàn bộ dữ liệu đào tạo từ khu vực Admin. Chưa bổ sung giao diện cấu hình máy chủ hoặc sao lưu/khôi phục; những công việc kỹ thuật đó tiếp tục nằm ở vận hành máy chủ.
+
+## Đăng nhập và menu quản lý
+
+Mọi tài khoản đăng nhập cùng biểu mẫu ở trang chủ. Admin đến `/admin`; cán bộ Phòng đào tạo đến `/phong-dao-tao`; giảng viên và học viên tiếp tục dùng cổng thông tin của mình. Tên Admin cấu hình riêng vẫn đăng nhập được; thiếu cấu hình Admin trên production không chặn tài khoản Phòng đào tạo/giảng viên/học viên.
+
+Menu quản lý định nghĩa tại `UI/lib/management-navigation.ts`: Admin có Tổng quan, Quản trị và Điều hướng; Phòng đào tạo có Tổng quan, Hồ sơ đào tạo, Tổ chức giảng dạy, Kết quả đào tạo, Danh mục và thông báo, Tài khoản, Điều hướng. Header và sidebar ghi rõ tên khu vực, không dùng chung nhãn Admin Phòng đào tạo. Sidebar giữ trạng thái khi chuyển trang được phép.
+
+## Khởi động giao diện và backend
+
+Chạy `npm run dev` từ thư mục gốc để mở frontend cổng 3000 và backend cổng 3001. Lệnh kiểm tra cổng và giữ nguyên tiến trình đã chạy; Ctrl+C chỉ dừng các dịch vụ do lệnh đó khởi động. Khi chỉ chạy `npm run dev:ui`, vẫn cần backend (`npm run dev:api`) để đăng nhập học viên/giảng viên/Phòng đào tạo và xem trang quản trị. Các dịch vụ chạy mới bởi lệnh chung được đặt đúng PORT tương ứng.
+
+
+## Hồ sơ bổ sung, tốt nghiệp và chuẩn đầu ra ngoại ngữ
+
+Phòng đào tạo cập nhật tại Học viên → Thêm/Sửa hồ sơ:
+- Dân tộc (nhập theo hồ sơ), năm tuyển sinh và ngày hiệu lực trạng thái học. Khi đổi trạng thái học của hồ sơ hiện có phải ghi ngày hiệu lực.
+- Phần Quyết định và kết quả tốt nghiệp tách ngày tốt nghiệp, số/ngày quyết định tốt nghiệp và loại/xếp loại. Số và ngày quyết định phải nhập cùng nhau.
+- Phần Công nhận chuẩn đầu ra ngoại ngữ ghi trạng thái, chuẩn được công nhận, ngày công nhận, số quyết định và căn cứ/ghi chú. Đã công nhận bắt buộc có chuẩn và ngày hợp lệ. Duyệt tệp chứng chỉ không tự công nhận chuẩn đầu ra; ghi nhận ngoại ngữ hay quyết định không tự đổi trạng thái tốt nghiệp.
+
+Các trường được lưu trong hồ sơ học viên với lịch sử sửa, hiển thị trong chi tiết và xuất Excel theo bộ lọc. Học viên xem kết quả trên trang thông tin cá nhân, không được tự sửa trường công nhận hoặc tốt nghiệp. Các bản ghi cũ được giữ nguyên; chưa tự nhập dữ liệu từ workbook mới, không suy đoán dân tộc, năm tuyển sinh hoặc ngày/số quyết định còn thiếu. Chức năng này không tính GPA hoặc tự xét điều kiện tốt nghiệp.
+
+
+## Tự tạo tài khoản khi thêm hồ sơ
+
+Thêm học viên tại `/students` hoặc giảng viên tại `/teachers` yêu cầu email hợp lệ và tạo tài khoản ngay khi lưu hồ sơ thành công:
+- Tên đăng nhập là email được chuẩn hóa chữ thường.
+- Mật khẩu học viên là mã học viên; mật khẩu giảng viên là toàn bộ họ tên viết liền, chữ thường, bỏ dấu (ví dụ Nguyễn Văn Đạt → nguyenvandat).
+- Mật khẩu được băm scrypt, không trả mật khẩu/hash trong phản hồi và không lưu trong lịch sử.
+- Kiểm tra email trùng tài khoản/hồ sơ, kể cả khác vai trò; không ghi đè tài khoản đã có. Khi lưu hồ sơ thất bại, tài khoản vừa tạo được hoàn tác trong cùng khóa ghi tài khoản.
+
+Quy tắc này áp dụng hồ sơ thêm mới, không cấp lại hàng loạt hoặc đổi mật khẩu các tài khoản cũ. Email và tên giảng viên bắt buộc điền từ thông tin chính thức; không tự đoán email từ họ tên. Việc đăng nhập vẫn không tự tạo tài khoản. Tài khoản cũ chưa được cấp vẫn có thể được Phòng đào tạo quản lý riêng.

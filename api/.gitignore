@@ -79,3 +79,8 @@ teacher-credentials.local.csv
 .student-accounts.local.json*
 .student-auth-backups/
 /storage/
+
+# Atomic private account writes
+.accounts-write.lock/
+.teacher-accounts.local.json.*.tmp
+.training-office-account.local.json.*.tmp

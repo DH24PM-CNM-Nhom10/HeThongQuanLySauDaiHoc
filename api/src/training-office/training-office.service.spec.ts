@@ -10,12 +10,16 @@ describe('TrainingOfficeService demo login', () => {
   let oldCwd: string;
   let oldNodeEnv: string | undefined;
   let oldSecret: string | undefined;
+  let oldRoot: string | undefined;
 
   beforeEach(() => {
+    oldRoot = process.env.QLDT_DATA_ROOT;
     oldCwd = process.cwd();
     oldNodeEnv = process.env.NODE_ENV;
     oldSecret = process.env.TRAINING_OFFICE_AUTH_SECRET;
     root = fs.mkdtempSync(path.join(os.tmpdir(), 'qldt-training-office-'));
+    process.env.QLDT_DATA_ROOT = root;
+    fs.mkdirSync(path.join(root,"api"));
     process.chdir(root);
     process.env.NODE_ENV = 'test';
     process.env.TRAINING_OFFICE_AUTH_SECRET = 'fixture-training-office-secret-at-least-32-characters';
@@ -23,6 +27,7 @@ describe('TrainingOfficeService demo login', () => {
 
   afterEach(() => {
     process.chdir(oldCwd);
+    if(oldRoot===undefined)delete process.env.QLDT_DATA_ROOT;else process.env.QLDT_DATA_ROOT=oldRoot;
     if (oldNodeEnv === undefined) delete process.env.NODE_ENV;
     else process.env.NODE_ENV = oldNodeEnv;
     if (oldSecret === undefined) delete process.env.TRAINING_OFFICE_AUTH_SECRET;

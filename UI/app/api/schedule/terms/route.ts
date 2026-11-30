@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireStudentManager } from "../../../../lib/student-manager";
+import { requireStudentManager, studentManagerActor } from "../../../../lib/student-manager";
 import { getStore, saveStoreToFile } from "../../../../lib/store";
 import { validateTerm } from "../../../../../shared/academic-calendar.cjs";
 import { dateISO } from "../../../../../shared/thesis-progress.cjs";
@@ -50,6 +50,7 @@ export async function POST(req: NextRequest) {
     s.academicTerms.push({ ...term, revision: (old?.revision || 0) + 1 });
     s.scheduleHistory.push({
       action: "term-config",
+      actor: studentManagerActor(req),
       before: old || null,
       after: term,
       at: new Date().toISOString(),

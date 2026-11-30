@@ -1,0 +1,422 @@
+import {
+  ConflictException,
+  ForbiddenException,
+  UnauthorizedException,
+  BadRequestException,
+} from '@nestjs/common';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import type { Request, Response } from 'express';
+import { AccountManagementService } from './account-management.service';
+import { AccountManagementController } from './account-management.controller';
+import { TrainingOfficeService } from '../training-office/training-office.service';
+import { TeacherAuthService } from '../teacher-auth/teacher-auth.service';
+import { StudentRecordsService } from '../student-records/student-records.service';
+import {
+  hashPassword,
+  provisionProfileAccount,
+  teacherInitialPassword,
+  readAccounts,
+  writeAccounts,
+} from '../../../shared/account-files.cjs';
+
+describe('Quản lý tài khoản theo cấp quyền', () => {
+  let root: string,
+    oldEnv: NodeJS.ProcessEnv,
+    office: TrainingOfficeService,
+    service: AccountManagementService,
+    teacher: TeacherAuthService,
+    student: StudentRecordsService,
+    admin: Request,
+    staff: Request;
+  beforeEach(() => {
+    oldEnv = { ...process.env };
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'qldt-accounts-'));
+    fs.mkdirSync(path.join(root, 'UI'));
+    fs.mkdirSync(path.join(root, 'api'));
+    process.env.QLDT_DATA_ROOT = root;
+    process.env.NODE_ENV = 'test';
+    delete process.env.ENABLE_LEGACY_ACCOUNT_PROVISIONING;
+    process.env.AGU_SESSION_SECRET =
+      'test-admin-secret-longer-than-32-characters';
+    process.env.TRAINING_OFFICE_AUTH_SECRET =
+      'test-office-secret-longer-than-32-characters';
+    process.env.TEACHER_AUTH_SECRET =
+      'test-teacher-secret-longer-than-32-characters';
+    process.env.STUDENT_DEMO_AUTH_SECRET =
+      'test-student-secret-longer-than-32-characters';
+    fs.writeFileSync(
+      path.join(root, 'UI/db.json'),
+      JSON.stringify({
+        students: [
+          {
+            maHocVien: 'S1',
+            hoTen: 'Học viên 1',
+            lop: 'L1',
+            trinhDo: 'Thạc sĩ',
+          },
+          { maHocVien: 'NCS1', hoTen: 'Ngoài phạm vi', trinhDo: 'Tiến sĩ' },
+        ],
+        teachers: [{ shcc: 'T1', hoten: 'Giảng viên 1', t_dvi: 'Khoa' }],
+      }),
+    );
+    fs.writeFileSync(
+      path.join(root, 'api/.training-office-account.local.json'),
+      JSON.stringify({
+        role: 'training_office',
+        username: 'office@agu.edu.vn',
+        displayName: 'Cán bộ',
+        passwordHash: hashPassword('OfficePass123'),
+        active: true,
+      }),
+    );
+    const body = Buffer.from(
+      JSON.stringify({
+        user: { role: 'admin' },
+        exp: Math.floor(Date.now() / 1000) + 600,
+      }),
+    ).toString('base64url');
+    admin = {
+      headers: {
+        cookie:
+          'agu_session=' +
+          body +
+          '.' +
+          crypto
+            .createHmac('sha256', process.env.AGU_SESSION_SECRET)
+            .update(body)
+            .digest('base64url'),
+      },
+    } as Request;
+    office = new TrainingOfficeService();
+    const login = office.login('office@agu.edu.vn', 'OfficePass123', 'test');
+    staff = {
+      headers: { cookie: office.cookieName() + '=' + login.session },
+    } as Request;
+    service = new AccountManagementService(office);
+    teacher = new TeacherAuthService();
+    student = new StudentRecordsService();
+  });
+  afterEach(() => {
+    for (const key of Object.keys(process.env))
+      if (!(key in oldEnv)) delete process.env[key];
+    Object.assign(process.env, oldEnv);
+    if (
+      !path
+        .resolve(root)
+        .startsWith(path.resolve(os.tmpdir()) + path.sep + 'qldt-accounts-')
+    )
+      throw new Error('Unsafe cleanup');
+    fs.rmSync(root, { recursive: true });
+  });
+  it('tạo tài khoản email khi lưu hồ sơ, đăng nhập được và không ghi đè tài khoản cũ', () => {
+    const file = path.join(root, 'UI/db.json');
+    const store = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const sv = {
+      maHocVien: 'CHNEW1',
+      hoTen: 'Học viên mới',
+      trinhDo: 'Thạc sĩ',
+      email: 'new.student@example.edu.vn',
+    };
+    const gv = {
+      shcc: 'GVNEW1',
+      hoten: 'Nguyễn Văn Đạt',
+      email: 'new.teacher@example.edu.vn',
+    };
+    store.students.push(sv);
+    store.teachers.push(gv);
+    const save = () => fs.writeFileSync(file, JSON.stringify(store));
+    provisionProfileAccount('student', sv, store, 'office', save);
+    provisionProfileAccount('teacher', gv, store, 'office', save);
+    expect(teacherInitialPassword('  ĐẶNG  Thị Ánh  ')).toBe('dangthianh');
+    expect(student.login(sv.email, 'CHNEW1', 'test').user.maHocVien).toBe(
+      'CHNEW1',
+    );
+    expect(
+      teacher.login(gv.email, 'nguyenvandat', 'test').identity.teacherId,
+    ).toBe('GVNEW1');
+    expect(service.list(staff, { role: 'student' }).data[0].username).toBe(
+      sv.email,
+    );
+    const before = JSON.stringify(readAccounts('teacher'));
+    expect(() =>
+      provisionProfileAccount('teacher', gv, store, 'office', save),
+    ).toThrow();
+    expect(JSON.stringify(readAccounts('teacher'))).toBe(before);
+    expect(() =>
+      provisionProfileAccount(
+        'teacher',
+        { ...gv, shcc: 'GVNEW2', email: sv.email },
+        store,
+        'office',
+        save,
+      ),
+    ).toThrow();
+  });
+  it('hoàn tác tài khoản nếu lưu hồ sơ thất bại và nhả khóa để thử lại', () => {
+    const profile = {
+      shcc: 'GVNEW2',
+      hoten: 'Lê Minh',
+      email: 'rollback@example.edu.vn',
+    };
+    const store = { students: [], teachers: [profile] };
+    expect(() =>
+      provisionProfileAccount('teacher', profile, store, 'office', () => {
+        throw new Error('Save failed');
+      }),
+    ).toThrow('Save failed');
+    expect(readAccounts('teacher')).toHaveLength(0);
+    provisionProfileAccount('teacher', profile, store, 'office', () => {});
+    expect(readAccounts('teacher')).toHaveLength(1);
+  });
+  it('Admin chỉ quản lý Phòng đào tạo; Phòng đào tạo chỉ quản lý giảng viên/học viên', () => {
+    expect(service.list(admin, { role: 'training_office' }).total).toBe(1);
+    for (const role of ['teacher', 'student']) {
+      expect(() => service.list(admin, { role })).toThrow(ForbiddenException);
+      expect(service.list(staff, { role }).total).toBe(0);
+    }
+    expect(() => service.list(staff, { role: 'training_office' })).toThrow(
+      ForbiddenException,
+    );
+    expect(() =>
+      service.list({ headers: {} } as Request, { role: 'teacher' }),
+    ).toThrow(UnauthorizedException);
+    expect(() => service.create(staff, { role: 'admin' })).toThrow(
+      BadRequestException,
+    );
+  });
+  it('cấp nhiều tài khoản Phòng đào tạo và đăng nhập ngay từ trang chủ', () => {
+    service.create(admin, {
+      role: 'training_office',
+      username: 'canbo2@agu.edu.vn',
+      displayName: 'Cán bộ 2',
+      password: 'StaffPass123',
+    });
+    expect(
+      office.login('office@agu.edu.vn', 'OfficePass123', 'test').identity
+        .username,
+    ).toBe('office@agu.edu.vn');
+    const controller = new AccountManagementController(
+        service,
+        office,
+        teacher,
+        student,
+      ),
+      cookie = jest.fn();
+    const result = controller.login(
+      { headers: {}, ip: 'test' } as Request,
+      { username: 'canbo2@agu.edu.vn', password: 'StaffPass123' },
+      { cookie } as unknown as Response,
+    );
+    expect(result.user.role).toBe('training_office');
+    expect(cookie.mock.calls[0][0]).toBe(office.cookieName());
+    const json = JSON.stringify(
+      service.list(admin, { role: 'training_office' }),
+    );
+    expect(json).not.toContain('passwordHash');
+    expect(json).not.toContain('StaffPass123');
+  });
+  it('chỉ cấp tài khoản gắn một hồ sơ có sẵn và chặn trùng tên đăng nhập', () => {
+    expect(() =>
+      service.create(staff, { role: 'student', key: 'MISSING' }),
+    ).toThrow(BadRequestException);
+    expect(() =>
+      service.create(staff, { role: 'student', key: 'NCS1' }),
+    ).toThrow(BadRequestException);
+    service.create(staff, { role: 'student', key: 'S1' });
+    expect(student.login('S1', 'S1', 'test').user.maHocVien).toBe('S1');
+    expect(() => service.create(staff, { role: 'student', key: 'S1' })).toThrow(
+      ConflictException,
+    );
+    expect(() =>
+      service.create(staff, {
+        role: 'teacher',
+        key: 'T1',
+        username: 's1@agu.edu.vn',
+      }),
+    ).toThrow(ConflictException);
+    service.create(staff, {
+      role: 'teacher',
+      key: 'T1',
+      username: 'gv1@agu.edu.vn',
+    });
+    expect(
+      teacher.login('gv1@agu.edu.vn', 'T1', 'test').identity.teacherId,
+    ).toBe('T1');
+    expect(
+      service.list(staff, { role: 'student', candidates: 'true' }).data,
+    ).toHaveLength(0);
+  });
+  it('đăng nhập không tự tạo tài khoản khi chưa được cấp', () => {
+    expect(() => student.login('S1', 'S1', 'test')).toThrow(
+      UnauthorizedException,
+    );
+    expect(() =>
+      teacher.login('giangvien1@teacher.agu.edu.vn', 'T1', 'test'),
+    ).toThrow(UnauthorizedException);
+    expect(readAccounts('student')).toHaveLength(0);
+    expect(readAccounts('teacher')).toHaveLength(0);
+  });
+  it('khóa, mở khóa và đặt lại mật khẩu học viên thu hồi phiên cũ, không khôi phục tài khoản bằng đăng nhập', () => {
+    const created = service.create(staff, { role: 'student', key: 'S1' }).data;
+    const first = student.login('S1', 'S1', 'test');
+    const req = {
+      headers: { cookie: student.cookieName() + '=' + first.session },
+    } as Request;
+    const locked = service.update(staff, {
+      role: 'student',
+      key: 'S1',
+      revision: created.revision,
+      action: 'status',
+      active: false,
+    }).data;
+    expect(() => student.fromRequest(req)).toThrow(UnauthorizedException);
+    expect(() => student.login('S1', 'S1', 'other')).toThrow(
+      UnauthorizedException,
+    );
+    const unlocked = service.update(staff, {
+      role: 'student',
+      key: 'S1',
+      revision: locked.revision,
+      action: 'status',
+      active: true,
+    }).data;
+    expect(() => student.fromRequest(req)).toThrow(UnauthorizedException);
+    service.update(staff, {
+      role: 'student',
+      key: 'S1',
+      revision: unlocked.revision,
+      action: 'reset-password',
+      password: 'NewStudent123',
+    });
+    expect(() => student.login('S1', 'S1', 'new')).toThrow(
+      UnauthorizedException,
+    );
+    expect(student.login('S1', 'NewStudent123', 'new').user.maHocVien).toBe(
+      'S1',
+    );
+  });
+  it('sửa tên đăng nhập giảng viên, đổi mật khẩu và khóa thu hồi phiên cũ', () => {
+    let row = service.create(staff, {
+      role: 'teacher',
+      key: 'T1',
+      username: 'teacher1@agu.edu.vn',
+    }).data;
+    const first = teacher.login(row.username, 'T1', 'test'),
+      req = {
+        headers: { cookie: teacher.cookieName() + '=' + first.session },
+      } as Request;
+    row = service.update(staff, {
+      role: 'teacher',
+      key: 'T1',
+      revision: row.revision,
+      action: 'edit',
+      username: 'newteacher@agu.edu.vn',
+    }).data;
+    expect(() => teacher.fromRequest(req)).toThrow(UnauthorizedException);
+    expect(() => teacher.login('teacher1@agu.edu.vn', 'T1', 'a')).toThrow(
+      UnauthorizedException,
+    );
+    row = service.update(staff, {
+      role: 'teacher',
+      key: 'T1',
+      revision: row.revision,
+      action: 'reset-password',
+      password: 'NewTeacher123',
+    }).data;
+    const latest = teacher.login(row.username, 'NewTeacher123', 'b'),
+      request = {
+        headers: { cookie: teacher.cookieName() + '=' + latest.session },
+      } as Request;
+    service.update(staff, {
+      role: 'teacher',
+      key: 'T1',
+      revision: row.revision,
+      action: 'status',
+      active: false,
+    });
+    expect(() => teacher.fromRequest(request)).toThrow(UnauthorizedException);
+  });
+  it('đặt lại mật khẩu hoặc khóa Phòng đào tạo làm mất hiệu lực quyền quản lý', () => {
+    let row = service.list(admin, { role: 'training_office' }).data[0];
+    row = service.update(admin, {
+      role: 'training_office',
+      key: row.key,
+      revision: row.revision,
+      action: 'reset-password',
+      password: 'NewOffice123',
+    }).data;
+    expect(() => service.list(staff, { role: 'student' })).toThrow(
+      UnauthorizedException,
+    );
+    expect(() =>
+      office.login('office@agu.edu.vn', 'OfficePass123', 'a'),
+    ).toThrow(UnauthorizedException);
+    const login = office.login('office@agu.edu.vn', 'NewOffice123', 'b'),
+      req = {
+        headers: { cookie: office.cookieName() + '=' + login.session },
+      } as Request;
+    service.update(admin, {
+      role: 'training_office',
+      key: row.key,
+      revision: row.revision,
+      action: 'status',
+      active: false,
+    });
+    expect(() => office.fromRequest(req)).toThrow(UnauthorizedException);
+  });
+  it('giữ kiểm tra phiên bản, chống ghi đè và không trả hash/mật khẩu', () => {
+    service.create(staff, { role: 'student', key: 'S1' });
+    service.update(staff, {
+      role: 'student',
+      key: 'S1',
+      revision: 0,
+      action: 'status',
+      active: false,
+    });
+    expect(() =>
+      service.update(staff, {
+        role: 'student',
+        key: 'S1',
+        revision: 0,
+        action: 'status',
+        active: true,
+      }),
+    ).toThrow(ConflictException);
+    const first = readAccounts('student'),
+      stale = readAccounts('student');
+    first[0].sessionVersion++;
+    writeAccounts('student', first);
+    expect(() => writeAccounts('student', stale)).toThrow('đã thay đổi');
+    expect(
+      JSON.stringify(service.list(staff, { role: 'student' })),
+    ).not.toContain('scrypt$');
+  });
+  it('tài khoản đã được cấp đăng nhập production không cần bật chế độ demo', () => {
+    service.create(staff, { role: 'student', key: 'S1' });
+    process.env.NODE_ENV = 'production';
+    delete process.env.ENABLE_DEMO_STUDENT_AUTH;
+    expect(student.login('S1', 'S1', 'p').user.maHocVien).toBe('S1');
+  });
+  it('không cấp tài khoản trùng tên Admin được cấu hình riêng', () => {
+    process.env.AGU_ADMIN_USERNAME = 'root.it@agu.edu.vn';
+    expect(() =>
+      service.create(staff, {
+        role: 'teacher',
+        key: 'T1',
+        username: 'root.it@agu.edu.vn',
+      }),
+    ).toThrow(BadRequestException);
+    expect(() =>
+      service.create(admin, {
+        role: 'training_office',
+        username: 'root.it@agu.edu.vn',
+        displayName: 'Office',
+        password: 'OfficePass123',
+      }),
+    ).toThrow(BadRequestException);
+    expect(readAccounts('teacher')).toHaveLength(0);
+  });
+});

@@ -1,5 +1,4 @@
 import { isMasterStudent } from '../../../../shared/masters-scope.cjs';
-import { requireAdmin } from "../../../lib/admin-api";
 import { NextRequest, NextResponse } from "next/server";
 import * as XLSX from "xlsx";
 import { getStore } from "../../../lib/store";
@@ -10,7 +9,7 @@ import { filterStudents } from "../../../../shared/student-profile.cjs";
 
 export async function GET(req: NextRequest) {
   const requestedEntity = req.nextUrl.searchParams.get("entity");
-  const denied = requestedEntity === "students" ? await requireStudentManager(req) : requireAdmin(req);
+  const denied = await requireStudentManager(req);
   if (denied) return denied;
   try {
     const memoryStore = getStore();

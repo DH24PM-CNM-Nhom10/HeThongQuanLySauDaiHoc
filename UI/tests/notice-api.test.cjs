@@ -1,3 +1,4 @@
+global.fetch=async(_url,options)=>Response.json({user:{role:'training_office'}},{status:options?.headers?.cookie?.includes('agu_training_office_session=fixture')?200:401});
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -36,9 +37,9 @@ const collection = load(path.join(root, 'app/api/thong-bao/route.ts'));
 const detail = load(path.join(root, 'app/api/thong-bao/[id]/route.ts'));
 const auth = load(path.join(root, 'lib/agu-auth.ts'));
 const draft = { tieu_de: 'Thông báo thử', noi_dung: 'Nội dung thử', ten_file: '', duong_dan_file: '', trang_thai: 'nhap' };
-function request(method, suffix = '', body, role = 'admin', origin) {
+function request(method, suffix = '', body, role = 'office', origin) {
   const headers = { 'Content-Type': 'application/json' };
-  if (role) headers.cookie = `${auth.AGU_SESSION_COOKIE}=${auth.createAguSession({ role })}`;
+  if (role) headers.cookie = role==='office'?'agu_training_office_session=fixture':`${auth.AGU_SESSION_COOKIE}=${auth.createAguSession({ role })}`;
   if (origin) headers.origin = origin;
   return new NextRequest('http://localhost:3000/api/thong-bao' + suffix, {
     method, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) }),
@@ -47,9 +48,9 @@ function request(method, suffix = '', body, role = 'admin', origin) {
 const context = id => ({ params: Promise.resolve({ id }) });
 function reset(...responses) { calls = []; results = responses; }
 
-test('Guests and non-admin roles cannot read drafts or mutate notices', async () => {
+test('Guests, Admin and forged staff sessions cannot read drafts or mutate notices', async () => {
   reset();
-  for (const role of [null, 'student', 'teacher', 'training_office']) {
+  for (const role of [null, 'student', 'teacher', 'training_office', 'admin']) {
     assert.equal((await collection.GET(request('GET', '?admin=1', undefined, role))).status, 403);
     assert.equal((await collection.POST(request('POST', '', draft, role))).status, 403);
     assert.equal((await detail.PUT(request('PUT', '/1', draft, role), context('1'))).status, 403);
@@ -58,7 +59,7 @@ test('Guests and non-admin roles cannot read drafts or mutate notices', async ()
   assert.equal(calls.length, 0);
 });
 
-test('Public list filters published notices, admin list includes drafts and content', async () => {
+test('Public list filters published notices, office list includes drafts and content', async () => {
   reset([{ ma_thong_bao: '1', ...draft }], [{ ma_thong_bao: '1', ...draft }]);
   assert.equal((await collection.GET(request('GET', '?limit=5', undefined, null))).status, 200);
   assert.match(calls[0].sql, /WHERE trang_thai = 'da_dang'/);
@@ -69,7 +70,7 @@ test('Public list filters published notices, admin list includes drafts and cont
   assert.match(response.headers.get('cache-control'), /no-store/);
 });
 
-test('Admin can create, edit, publish and delete notices using parameterized SQL', async () => {
+test('Training office can create, edit, publish and delete notices using parameterized SQL', async () => {
   reset({ insertId: 9 }, { affectedRows: 1 }, { affectedRows: 1 });
   assert.equal((await collection.POST(request('POST', '', draft))).status, 201);
   assert.match(calls[0].sql, /INSERT INTO thong_bao/);

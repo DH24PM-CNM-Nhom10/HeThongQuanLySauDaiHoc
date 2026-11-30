@@ -1,6 +1,5 @@
 import { requireStudentManager } from "../../../lib/student-manager";
 import { NextResponse } from "next/server";
-import { requireAdmin } from "../../../lib/admin-api";
 import { getStore, saveStoreToFile } from "../../../lib/store";
 import { normalize } from "../../../../shared/system-store.cjs";
 
@@ -11,7 +10,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const denied = requireAdmin(request);
+  const denied = await requireStudentManager(request);
   if (denied) return denied;
   try {
     const input = await request.json();

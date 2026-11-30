@@ -1,0 +1,4565 @@
+{
+  "notes": [
+    "Đây là đề xuất PostgreSQL phù hợp hướng Supabase; không mô tả rằng các bảng này đã tồn tại. Chưa thực thi SQL và chưa sửa code dùng dữ liệu.",
+    "Hiện có 5 bảng trong file SQL MySQL cũ; luồng hiện tại chỉ được xác nhận đọc/ghi bảng thong_bao qua SQL. Phần chính đọc UI/db.json và các tệp tài khoản.",
+    "Phạm vi nghiệp vụ là quản lý đào tạo thạc sĩ. Không tạo bảng quản lý nghiên cứu sinh, quy chế GPA, duyệt/công bố điểm, xếp lịch tự động hoặc ánh xạ dữ liệu chung.",
+    "Chương trình, tài liệu và môn học chỉ là dữ liệu tham chiếu phục vụ tra cứu/phân công. Không phục hồi cấu hình GPA/CTĐT đã gỡ.",
+    "Mỗi cột trong thiết kế có kiểu dữ liệu và đánh dấu NULL/NOT NULL, PK, UNIQUE, FK. TIMESTAMPTZ dùng thời điểm thực, DATE chỉ dùng ngày; mã/CCCD/điện thoại dùng VARCHAR.",
+    "Các bộ đếm báo cáo, GPA tính toán và tỷ lệ học viên không tạo thành bảng riêng. Lấy từ truy vấn/view; không lưu tổng học viên, phần trăm hoặc điểm trung bình thử nghiệm.",
+    "Không tự gắn tài liệu 2025 cho mọi khóa, không suy ra hoàn thành luận văn từ ngày dự kiến, không dùng tên giảng viên làm khóa ngoại.",
+    "Học viên chuyển lớp vẫn giữ danh sách học phần/điểm cũ. Mã ngành có thể trùng giữa trường đào tạo khác nhau; chương trình BS-MS là lộ trình riêng, không nhân đôi ngành.",
+    "Giữ các dòng/trường tiến sĩ và quy chế cũ trong vùng lưu trữ khi di chuyển; không đưa vào thao tác thạc sĩ, không xóa dữ liệu lịch sử.",
+    "Các bảng tham chiếu loai_chuong_trinh/hinh_thuc_dao_tao/vai_tro cần nạp dữ liệu trước hồ sơ. Trình độ Thạc sĩ là phạm vi hệ thống nên không cần bảng trinh_do độc lập.",
+    "JSONB chỉ dùng cho ảnh chụp lịch sử, dữ liệu cũ chưa chuẩn và thông tin nhập Excel; danh sách học viên, điểm, yêu cầu và hội đồng đã tách thành bảng quan hệ.",
+    "Kiểm tra trùng tiết giữa lớp/giảng viên/phòng, ngày thuộc học kỳ, người hướng dẫn không làm hội đồng, đúng quyền tài khoản và xác nhận điều kiện bảo vệ vẫn phải được bảo đảm trong transaction/trigger và API. Các FK/CHECK trong bản đề xuất chưa bao quát các quy tắc liên bảng này.",
+    "Tài khoản đề xuất tiếp tục mô hình xác thực riêng hiện tại. Nếu chuyển sang Supabase Auth, dùng auth.users cho danh tính, không lưu thêm mật khẩu vào bảng hồ sơ; chưa tích hợp Auth trong đề xuất này.",
+    "Giới hạn upload 10 MB của hồ sơ/thông báo nằm ở API; không áp lên tài liệu chương trình tham chiếu có thể lớn hơn. File đặt trong Storage, DB chỉ giữ metadata và liên kết.",
+    "Các cột hoat_dong/dang_giang_day/phien_ban ở một số bảng và dot_nhap_excel là phần chuẩn hóa/bổ sung đề xuất, không khẳng định đã có đủ trong JSON hiện tại.",
+    "Nghiệp vụ đào tạo thuộc Phòng đào tạo; Admin chỉ quản lý hệ thống/tài khoản Phòng đào tạo và xem metadata nhật ký, không sửa hồ sơ hoặc điểm.",
+    "Quản lý tài khoản theo cấp: Admin quản lý tài khoản Phòng đào tạo; Phòng đào tạo quản lý giảng viên/học viên. Không tự cấp tài khoản mới khi đăng nhập trong cấu hình mặc định.",
+    "Bản nháp phân công đang ở localStorage trình duyệt, không phải phân công đã lưu ở server. currentUser và qldt_* là trạng thái/cache, không tạo bảng phiên đăng nhập hay bảng cache bắt buộc.",
+    "StudentCertificates/model.ts còn mô hình chứng chỉ thử nghiệm trong React state, nhưng không được trang hiện tại sử dụng; luồng đang dùng StudentDocuments. Không tạo thêm bộ bảng xét chứng chỉ trùng với ho_so_minh_chung.",
+    "Tên đăng nhập có UNIQUE theo lower(ten_dang_nhap). Các FK dùng ON DELETE RESTRICT; không cascade xóa học viên rồi mất điểm/hồ sơ/lịch sử.",
+    "Khi chuyển dữ liệu phải chuẩn hóa ngày dạng Excel serial/chuỗi Việt Nam, xử lý mã trùng, GV trùng tên, actor không còn tài khoản và liên kết thiếu. Không tự đổi dữ liệu không đối chiếu được."
+  ],
+  "tables": [
+    {
+      "name": "vai_tro",
+      "title": "Vai trò",
+      "source": "Bốn quyền trong code: admin, student, teacher, training_office.",
+      "columns": [
+        {
+          "name": "ma_vai_tro",
+          "type": "varchar(30)",
+          "note": "admin / student / teacher / training_office.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "ten_vai_tro",
+          "type": "varchar(100)",
+          "note": "Tên hiển thị.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [],
+      "optional": false
+    },
+    {
+      "name": "tai_khoan",
+      "title": "Tài khoản đăng nhập",
+      "source": "Hợp nhất tài khoản học viên, giảng viên, Phòng đào tạo trong JSON và Admin trong biến môi trường.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "note": "Khóa chính nội bộ; không thay mã nghiệp vụ.",
+          "required": true,
+          "ref": null,
+          "default": "gen_random_uuid()",
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "ten_dang_nhap",
+          "type": "varchar(255)",
+          "note": "Chuẩn hóa không phân biệt hoa thường; mã hoặc email.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "mat_khau_bam",
+          "type": "text",
+          "note": "Chỉ lưu passwordHash, không lưu mật khẩu rõ.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ma_vai_tro",
+          "type": "varchar(30)",
+          "note": "Một quyền/tài khoản theo mô hình hiện tại.",
+          "required": true,
+          "ref": [
+            "vai_tro",
+            "ma_vai_tro"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ten_hien_thi",
+          "type": "varchar(150)",
+          "note": "displayName / hoTen của tài khoản quản lý.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "email",
+          "type": "varchar(255)",
+          "note": "Email đăng nhập/liên hệ nếu có.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "hoat_dong",
+          "type": "boolean",
+          "note": "active.",
+          "required": true,
+          "ref": null,
+          "default": "true",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "phien_ban_phien",
+          "type": "integer",
+          "note": "sessionVersion: thu hồi phiên khi đổi mật khẩu, khóa/mở khóa hoặc sửa tên đăng nhập.",
+          "required": true,
+          "ref": null,
+          "default": "0",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "phien_ban",
+          "type": "integer",
+          "note": "revision: chống ghi đè khi quản lý tài khoản.",
+          "required": true,
+          "ref": null,
+          "default": "0",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "dang_nhap_cuoi_luc",
+          "type": "timestamptz",
+          "note": "Đề xuất bổ sung theo dõi đăng nhập.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm tạo.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm cập nhật; ứng dụng/trigger phải cập nhật.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [
+        "CHECK (phien_ban_phien >= 0)",
+        "CHECK (phien_ban >= 0)"
+      ],
+      "optional": false
+    },
+    {
+      "name": "don_vi",
+      "title": "Đơn vị/bộ môn giảng viên",
+      "source": "Chuẩn hóa teachers.t_dvi; tên đơn vị trong SQL cũ.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "note": "Khóa chính nội bộ; không thay mã nghiệp vụ.",
+          "required": true,
+          "ref": null,
+          "default": "gen_random_uuid()",
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "ma_don_vi",
+          "type": "varchar(50)",
+          "note": "Mã nội bộ nếu có.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": true
+        },
+        {
+          "name": "ten_don_vi",
+          "type": "varchar(255)",
+          "note": "Tên đơn vị.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm tạo.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm cập nhật; ứng dụng/trigger phải cập nhật.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [],
+      "optional": false
+    },
+    {
+      "name": "truong_dao_tao",
+      "title": "Trường đào tạo",
+      "source": "agu_training_programmes.json: institution. Phân biệt cùng ngành tại các trường khác nhau.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "note": "Khóa chính nội bộ; không thay mã nghiệp vụ.",
+          "required": true,
+          "ref": null,
+          "default": "gen_random_uuid()",
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "ma_truong",
+          "type": "varchar(50)",
+          "note": "Mã trường nội bộ.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": true
+        },
+        {
+          "name": "ten_truong",
+          "type": "varchar(255)",
+          "note": "Tên trường.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm tạo.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm cập nhật; ứng dụng/trigger phải cập nhật.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [],
+      "optional": false
+    },
+    {
+      "name": "nganh_dao_tao",
+      "title": "Ngành đào tạo",
+      "source": "catalogs.kind=major, students.maNganh/tenNganh và danh mục trường.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "note": "Khóa chính nội bộ; không thay mã nghiệp vụ.",
+          "required": true,
+          "ref": null,
+          "default": "gen_random_uuid()",
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "truong_id",
+          "type": "uuid",
+          "note": "Trường quản lý ngành.",
+          "required": true,
+          "ref": [
+            "truong_dao_tao",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ma_nganh",
+          "type": "varchar(20)",
+          "note": "Giữ dạng chuỗi, không ép số.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ten_nganh",
+          "type": "varchar(255)",
+          "note": "Tên ngành chuẩn hóa.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ma_nguon",
+          "type": "varchar(100)",
+          "note": "ID ngành ở nguồn tham chiếu.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "url_nguon",
+          "type": "text",
+          "note": "Lưu để đối chiếu; không bắt buộc hiển thị liên kết ra ngoài.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm tạo.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm cập nhật; ứng dụng/trigger phải cập nhật.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [
+        "UNIQUE (truong_id, ma_nganh)"
+      ],
+      "optional": false
+    },
+    {
+      "name": "khoa_dao_tao",
+      "title": "Khóa đào tạo",
+      "source": "catalogs.kind=cohort, students.khoaHoc; không đồng nhất khóa với một lớp.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "note": "Khóa chính nội bộ; không thay mã nghiệp vụ.",
+          "required": true,
+          "ref": null,
+          "default": "gen_random_uuid()",
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "ma_khoa",
+          "type": "varchar(50)",
+          "note": "Mã khóa.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": true
+        },
+        {
+          "name": "ten_khoa",
+          "type": "varchar(100)",
+          "note": "Tên khóa.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "nam_tuyen_sinh",
+          "type": "smallint",
+          "note": "Năm tuyển sinh; NULL nếu chưa xác định.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm tạo.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm cập nhật; ứng dụng/trigger phải cập nhật.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [],
+      "optional": false
+    },
+    {
+      "name": "loai_chuong_trinh",
+      "title": "Loại chương trình/định hướng",
+      "source": "catalogs.kind=program; trainingTrack.",
+      "columns": [
+        {
+          "name": "ma_loai",
+          "type": "varchar(30)",
+          "note": "Ví dụ nghien_cuu, ung_dung.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "ten_loai",
+          "type": "varchar(100)",
+          "note": "Tên loại chương trình.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [],
+      "optional": false
+    },
+    {
+      "name": "hinh_thuc_dao_tao",
+      "title": "Hình thức đào tạo",
+      "source": "catalogs.kind=study_mode; mode trong danh mục chương trình.",
+      "columns": [
+        {
+          "name": "ma_hinh_thuc",
+          "type": "varchar(30)",
+          "note": "Mã hình thức.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "ten_hinh_thuc",
+          "type": "varchar(100)",
+          "note": "Chính quy toàn thời gian / Vừa làm vừa học.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [],
+      "optional": false
+    },
+    {
+      "name": "chuong_trinh_tham_chieu",
+      "title": "Phiên bản chương trình để tra cứu",
+      "source": "agu_training_programmes.json: programmes[]. Chỉ là bản tham chiếu, không cấu hình GPA.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "note": "Khóa chính nội bộ; không thay mã nghiệp vụ.",
+          "required": true,
+          "ref": null,
+          "default": "gen_random_uuid()",
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "nganh_id",
+          "type": "uuid",
+          "note": "Ngành + trường đào tạo.",
+          "required": true,
+          "ref": [
+            "nganh_dao_tao",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ma_nguon",
+          "type": "varchar(100)",
+          "note": "ID phiên bản tại nguồn.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": true
+        },
+        {
+          "name": "ma_chuong_trinh",
+          "type": "varchar(50)",
+          "note": "Mã nguồn, có thể chứa (BS-MS).",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ten_chuong_trinh",
+          "type": "varchar(500)",
+          "note": "Tên đầy đủ, gồm khóa/năm nếu nguồn công bố.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ma_hinh_thuc",
+          "type": "varchar(30)",
+          "note": "Hình thức công bố.",
+          "required": false,
+          "ref": [
+            "hinh_thuc_dao_tao",
+            "ma_hinh_thuc"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "lo_trinh",
+          "type": "varchar(30)",
+          "note": "thong_thuong / lien_thong_bs_ms.",
+          "required": true,
+          "ref": null,
+          "default": "'thong_thuong'",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "nam_bat_dau",
+          "type": "smallint",
+          "note": "NULL nếu nguồn không ghi năm; không tự suy đoán.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "nam_ket_thuc",
+          "type": "smallint",
+          "note": "NULL nếu chưa rõ.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "url_nguon",
+          "type": "text",
+          "note": "URL nguồn dùng đối chiếu.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ngay_doi_chieu",
+          "type": "date",
+          "note": "checkedAt.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm tạo.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm cập nhật; ứng dụng/trigger phải cập nhật.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [
+        "CHECK (lo_trinh IN ('thong_thuong','lien_thong_bs_ms'))",
+        "CHECK (nam_ket_thuc IS NULL OR nam_bat_dau IS NULL OR nam_ket_thuc >= nam_bat_dau)"
+      ],
+      "optional": false
+    },
+    {
+      "name": "tep_tin",
+      "title": "Kho metadata tệp dùng chung",
+      "source": "studentDocuments, noticeAttachments và tài liệu chương trình cục bộ. File thực đặt trong Storage/ổ đĩa.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "note": "Khóa chính nội bộ; không thay mã nghiệp vụ.",
+          "required": true,
+          "ref": null,
+          "default": "gen_random_uuid()",
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "ten_goc",
+          "type": "varchar(255)",
+          "note": "Tên file người dùng nhìn thấy.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "bucket",
+          "type": "varchar(100)",
+          "note": "Tên bucket hoặc nhóm thư mục.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "duong_dan_luu",
+          "type": "varchar(1024)",
+          "note": "Object key/đường dẫn ổn định, không lưu signed URL hết hạn.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "duoi_tep",
+          "type": "varchar(10)",
+          "note": "pdf, html, jpg, png, docx, xlsx...",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "mime_type",
+          "type": "varchar(150)",
+          "note": "Loại nội dung.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "kich_thuoc_byte",
+          "type": "bigint",
+          "note": "Kích thước file.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "sha256",
+          "type": "char(64)",
+          "note": "Checksum chống trùng; có thể NULL cho file cũ.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "che_do_truy_cap",
+          "type": "varchar(20)",
+          "note": "rieng_tu / cong_khai; hồ sơ học viên luôn riêng tư.",
+          "required": true,
+          "ref": null,
+          "default": "'rieng_tu'",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tai_len_boi",
+          "type": "uuid",
+          "note": "Tài khoản tải lên; NULL nếu đồng bộ tham chiếu.",
+          "required": false,
+          "ref": [
+            "tai_khoan",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "xoa_luc",
+          "type": "timestamptz",
+          "note": "Thu hồi mềm.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm tạo.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm cập nhật; ứng dụng/trigger phải cập nhật.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [
+        "CHECK (kich_thuoc_byte >= 0)",
+        "CHECK (che_do_truy_cap IN ('rieng_tu','cong_khai'))",
+        "UNIQUE (bucket, duong_dan_luu)"
+      ],
+      "optional": false
+    },
+    {
+      "name": "tai_lieu_chuong_trinh",
+      "title": "Tài liệu chi tiết của phiên bản chương trình",
+      "source": "agu_programme_documents.json và public/training-programmes.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "note": "Khóa chính nội bộ; không thay mã nghiệp vụ.",
+          "required": true,
+          "ref": null,
+          "default": "gen_random_uuid()",
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "chuong_trinh_id",
+          "type": "uuid",
+          "note": "Phiên bản chương trình.",
+          "required": true,
+          "ref": [
+            "chuong_trinh_tham_chieu",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tep_id",
+          "type": "uuid",
+          "note": "Tệp HTML/PDF; cho NULL khi chưa có tài liệu.",
+          "required": false,
+          "ref": [
+            "tep_tin",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "dinh_dang",
+          "type": "varchar(10)",
+          "note": "html / pdf.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "co_noi_dung",
+          "type": "boolean",
+          "note": "available; không mở trang trắng khi false.",
+          "required": true,
+          "ref": null,
+          "default": "false",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ngay_doi_chieu",
+          "type": "date",
+          "note": "Ngày lưu/kiểm tra nguồn.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm tạo.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm cập nhật; ứng dụng/trigger phải cập nhật.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [
+        "CHECK (NOT co_noi_dung OR tep_id IS NOT NULL)"
+      ],
+      "optional": false
+    },
+    {
+      "name": "mon_hoc_tham_chieu",
+      "title": "Danh mục môn học tham chiếu",
+      "source": "agu_masters_curriculum.json và courses cũ; không có màn hình cấu hình môn/GPA.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "note": "Khóa chính nội bộ; không thay mã nghiệp vụ.",
+          "required": true,
+          "ref": null,
+          "default": "gen_random_uuid()",
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "nganh_id",
+          "type": "uuid",
+          "note": "Phạm vi ngành cho mã môn.",
+          "required": true,
+          "ref": [
+            "nganh_dao_tao",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ma_mon",
+          "type": "varchar(50)",
+          "note": "code.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ten_mon",
+          "type": "varchar(500)",
+          "note": "name.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "can_doi_chieu",
+          "type": "boolean",
+          "note": "needsReview, không tự coi scan là dữ liệu đã xác minh.",
+          "required": true,
+          "ref": null,
+          "default": "false",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ghi_chu_doi_chieu",
+          "type": "text",
+          "note": "reviewNote.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm tạo.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm cập nhật; ứng dụng/trigger phải cập nhật.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [
+        "UNIQUE (nganh_id, ma_mon)"
+      ],
+      "optional": false
+    },
+    {
+      "name": "mon_hoc_chuong_trinh",
+      "title": "Liên kết môn với phiên bản/định hướng/học kỳ tham chiếu",
+      "source": "Dàn phẳng semesters[] trong agu_masters_curriculum.json; không tự gán phiên bản khi chưa có bằng chứng.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "note": "Khóa chính nội bộ; không thay mã nghiệp vụ.",
+          "required": true,
+          "ref": null,
+          "default": "gen_random_uuid()",
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "mon_hoc_id",
+          "type": "uuid",
+          "note": "Môn học.",
+          "required": true,
+          "ref": [
+            "mon_hoc_tham_chieu",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "chuong_trinh_id",
+          "type": "uuid",
+          "note": "Cho NULL khi dữ liệu cũ chưa chỉ rõ phiên bản.",
+          "required": false,
+          "ref": [
+            "chuong_trinh_tham_chieu",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ma_loai",
+          "type": "varchar(30)",
+          "note": "track.",
+          "required": true,
+          "ref": [
+            "loai_chuong_trinh",
+            "ma_loai"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "hoc_ky_chuong_trinh",
+          "type": "smallint",
+          "note": "Một dòng cho một phần tử semesters[].",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "so_tin_chi",
+          "type": "numeric(5,2)",
+          "note": "credits tham chiếu, không phải trọng số GPA.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tu_nam_tuyen_sinh",
+          "type": "smallint",
+          "note": "validFromAdmissionYear.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ten_tai_lieu_nguon",
+          "type": "varchar(255)",
+          "note": "source.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "trang_nguon",
+          "type": "smallint",
+          "note": "sourcePage.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ma_ban_ghi_nguon",
+          "type": "varchar(100)",
+          "note": "id của học phần tham chiếu.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm tạo.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm cập nhật; ứng dụng/trigger phải cập nhật.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [
+        "CHECK (hoc_ky_chuong_trinh > 0)",
+        "CHECK (so_tin_chi IS NULL OR so_tin_chi >= 0)",
+        "UNIQUE (chuong_trinh_id, mon_hoc_id, ma_loai, hoc_ky_chuong_trinh)"
+      ],
+      "optional": false
+    },
+    {
+      "name": "lop_hoc",
+      "title": "Lớp quản lý học viên",
+      "source": "catalogs.kind=class và classes suy ra từ học viên; các thông tin chương trình chỉ tham chiếu.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "note": "Khóa chính nội bộ; không thay mã nghiệp vụ.",
+          "required": true,
+          "ref": null,
+          "default": "gen_random_uuid()",
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "ma_lop",
+          "type": "varchar(50)",
+          "note": "Mã lớp.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": true
+        },
+        {
+          "name": "nganh_id",
+          "type": "uuid",
+          "note": "Ngành đào tạo.",
+          "required": true,
+          "ref": [
+            "nganh_dao_tao",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "khoa_id",
+          "type": "uuid",
+          "note": "Khóa đào tạo.",
+          "required": false,
+          "ref": [
+            "khoa_dao_tao",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "chuong_trinh_id",
+          "type": "uuid",
+          "note": "Phiên bản đã đối chiếu, nếu có.",
+          "required": false,
+          "ref": [
+            "chuong_trinh_tham_chieu",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ma_loai",
+          "type": "varchar(30)",
+          "note": "Định hướng.",
+          "required": false,
+          "ref": [
+            "loai_chuong_trinh",
+            "ma_loai"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ma_hinh_thuc",
+          "type": "varchar(30)",
+          "note": "Hình thức.",
+          "required": false,
+          "ref": [
+            "hinh_thuc_dao_tao",
+            "ma_hinh_thuc"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "nam_nhap_hoc",
+          "type": "smallint",
+          "note": "admissionYear.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "hoc_ky_bat_dau",
+          "type": "smallint",
+          "note": "startSemester từ dữ liệu tham chiếu nếu có.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "so_hoc_ky_tham_chieu",
+          "type": "smallint",
+          "note": "durationSemesters đã lưu; không phải màn hình cấu hình CTĐT.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm tạo.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm cập nhật; ứng dụng/trigger phải cập nhật.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [
+        "CHECK (hoc_ky_bat_dau IS NULL OR hoc_ky_bat_dau IN (1,2))",
+        "CHECK (so_hoc_ky_tham_chieu IS NULL OR so_hoc_ky_tham_chieu > 0)"
+      ],
+      "optional": false
+    },
+    {
+      "name": "hoc_vien",
+      "title": "Hồ sơ cá nhân học viên",
+      "source": "students: tách thông tin học tập và luận văn ra bảng riêng.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "note": "Khóa chính nội bộ; không thay mã nghiệp vụ.",
+          "required": true,
+          "ref": null,
+          "default": "gen_random_uuid()",
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "tai_khoan_id",
+          "type": "uuid",
+          "note": "Tài khoản học viên; hồ sơ có thể tồn tại trước tài khoản.",
+          "required": false,
+          "ref": [
+            "tai_khoan",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": true
+        },
+        {
+          "name": "ma_hoc_vien",
+          "type": "varchar(30)",
+          "note": "maHocVien, không đổi khi sửa.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": true
+        },
+        {
+          "name": "cccd",
+          "type": "varchar(20)",
+          "note": "CCCD/CMND, giữ số 0 đầu; cần rà soát dữ liệu cũ trước UNIQUE.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ho_ten",
+          "type": "varchar(150)",
+          "note": "hoTen.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ngay_sinh",
+          "type": "date",
+          "note": "Ngày sinh thật, không lưu chuỗi/Excel serial.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "gioi_tinh",
+          "type": "varchar(3)",
+          "note": "Nam / Nữ; NULL nếu dữ liệu cũ thiếu.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "email",
+          "type": "varchar(255)",
+          "note": "Email liên hệ.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "so_dien_thoai",
+          "type": "varchar(25)",
+          "note": "Giữ số 0/+.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "dia_chi",
+          "type": "varchar(1000)",
+          "note": "Địa chỉ.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "noi_sinh",
+          "type": "varchar(255)",
+          "note": "Nơi sinh.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "dan_toc",
+          "type": "varchar(50)",
+          "note": "Có trong SQL cũ, chưa có trong biểu mẫu chính.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "don_vi_cong_tac",
+          "type": "varchar(255)",
+          "note": "Đơn vị công tác.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "du_lieu_cu",
+          "type": "jsonb",
+          "note": "Giữ alias/id/ho_lot/ten và trường ngoài luồng hiện tại khi di chuyển, không thay cột nghiệp vụ.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "phien_ban",
+          "type": "integer",
+          "note": "Chống ghi đè hồ sơ.",
+          "required": true,
+          "ref": null,
+          "default": "0",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm tạo.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm cập nhật; ứng dụng/trigger phải cập nhật.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [
+        "CHECK (gioi_tinh IS NULL OR gioi_tinh IN ('Nam','Nữ'))",
+        "CHECK (phien_ban >= 0)"
+      ],
+      "optional": false
+    },
+    {
+      "name": "ho_so_hoc_tap",
+      "title": "Thông tin đào tạo của học viên",
+      "source": "Phần học tập trong students; trình độ hệ thống giới hạn thạc sĩ.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "note": "Khóa chính nội bộ; không thay mã nghiệp vụ.",
+          "required": true,
+          "ref": null,
+          "default": "gen_random_uuid()",
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "hoc_vien_id",
+          "type": "uuid",
+          "note": "Một hồ sơ học tập hiện tại cho mỗi học viên.",
+          "required": true,
+          "ref": [
+            "hoc_vien",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": true
+        },
+        {
+          "name": "lop_id",
+          "type": "uuid",
+          "note": "Lớp đang quản lý.",
+          "required": false,
+          "ref": [
+            "lop_hoc",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ngay_nhap_hoc",
+          "type": "date",
+          "note": "ngayNhapHoc.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "trang_thai",
+          "type": "varchar(30)",
+          "note": "studying, overdue, graduated, completed, reserved, paused, left, withdrawn, other.",
+          "required": true,
+          "ref": null,
+          "default": "'other'",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ngay_chuyen_trang_thai",
+          "type": "date",
+          "note": "Có trong SQL cũ.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "thoi_gian_dao_tao_thang",
+          "type": "smallint",
+          "note": "thoiGianDaoTao.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ngay_du_kien_hoan_thanh",
+          "type": "date",
+          "note": "ngayDuKienTotNghiep.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "han_dao_tao",
+          "type": "date",
+          "note": "ngayHetHan, cập nhật theo gia hạn được duyệt.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ngay_tot_nghiep",
+          "type": "date",
+          "note": "Ngày tốt nghiệp thực tế.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "so_quyet_dinh_tot_nghiep",
+          "type": "varchar(100)",
+          "note": "so_qdtn từ dữ liệu cũ.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ngay_quyet_dinh_tot_nghiep",
+          "type": "date",
+          "note": "ngay_qdtn từ dữ liệu cũ.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "loai_tot_nghiep",
+          "type": "varchar(50)",
+          "note": "Dữ liệu lịch sử, không tự tính GPA/xếp loại.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "du_lieu_cu",
+          "type": "jsonb",
+          "note": "Lưu chuẩn đầu ra TA/ngày công nhận, điểm TB cũ, ngày gia hạn... nếu chưa có màn hình nghiệp vụ.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm tạo.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm cập nhật; ứng dụng/trigger phải cập nhật.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [
+        "CHECK (trang_thai IN ('studying','overdue','graduated','completed','reserved','paused','left','withdrawn','other'))",
+        "CHECK (thoi_gian_dao_tao_thang IS NULL OR thoi_gian_dao_tao_thang BETWEEN 1 AND 600)"
+      ],
+      "optional": false
+    },
+    {
+      "name": "giang_vien",
+      "title": "Hồ sơ giảng viên",
+      "source": "teachers; các trường bổ sung đối chiếu bảng giang_vien SQL cũ.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "note": "Khóa chính nội bộ; không thay mã nghiệp vụ.",
+          "required": true,
+          "ref": null,
+          "default": "gen_random_uuid()",
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "tai_khoan_id",
+          "type": "uuid",
+          "note": "Tài khoản giảng viên.",
+          "required": false,
+          "ref": [
+            "tai_khoan",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": true
+        },
+        {
+          "name": "ma_giang_vien",
+          "type": "varchar(50)",
+          "note": "shcc.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": true
+        },
+        {
+          "name": "ho_ten",
+          "type": "varchar(150)",
+          "note": "hoten.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "gioi_tinh",
+          "type": "varchar(3)",
+          "note": "Nam / Nữ; NULL nếu chưa có.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ngay_sinh",
+          "type": "date",
+          "note": "Chỉ có trong SQL cũ.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "don_vi_id",
+          "type": "uuid",
+          "note": "t_dvi.",
+          "required": false,
+          "ref": [
+            "don_vi",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "hoc_vi",
+          "type": "varchar(100)",
+          "note": "t_tdcmon; vẫn cho giảng viên trình độ tiến sĩ.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "hoc_ham",
+          "type": "varchar(100)",
+          "note": "t_hham.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "chuyen_mon",
+          "type": "varchar(255)",
+          "note": "t_cmdtao.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "email",
+          "type": "varchar(255)",
+          "note": "Email liên hệ.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "so_dien_thoai",
+          "type": "varchar(25)",
+          "note": "sdt.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "dang_giang_day",
+          "type": "boolean",
+          "note": "Đề xuất quản lý giảng viên đang giảng dạy.",
+          "required": true,
+          "ref": null,
+          "default": "true",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "du_lieu_cu",
+          "type": "jsonb",
+          "note": "Bảo toàn dvi_ten, ma_ngach, ten_ngach, ten_qg, linh_vuc, nhom_nganh, nganh... của SQL cũ.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "phien_ban",
+          "type": "integer",
+          "note": "Chống ghi đè.",
+          "required": true,
+          "ref": null,
+          "default": "0",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm tạo.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm cập nhật; ứng dụng/trigger phải cập nhật.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [
+        "CHECK (gioi_tinh IS NULL OR gioi_tinh IN ('Nam','Nữ'))",
+        "CHECK (phien_ban >= 0)"
+      ],
+      "optional": false
+    },
+    {
+      "name": "ho_so_minh_chung",
+      "title": "Hồ sơ nhập học, văn bằng, chứng chỉ, minh chứng",
+      "source": "studentDocuments; metadata file chuyển sang tep_tin.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "note": "Khóa chính nội bộ; không thay mã nghiệp vụ.",
+          "required": true,
+          "ref": null,
+          "default": "gen_random_uuid()",
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "hoc_vien_id",
+          "type": "uuid",
+          "note": "Chủ hồ sơ.",
+          "required": true,
+          "ref": [
+            "hoc_vien",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tep_id",
+          "type": "uuid",
+          "note": "Tệp riêng tư.",
+          "required": true,
+          "ref": [
+            "tep_tin",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "loai_ho_so",
+          "type": "varchar(30)",
+          "note": "admission / bachelor / language / informatics / evidence.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tieu_de",
+          "type": "varchar(255)",
+          "note": "title.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "so_hieu",
+          "type": "varchar(255)",
+          "note": "serial.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "don_vi_cap",
+          "type": "varchar(255)",
+          "note": "issuer.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ngay_cap",
+          "type": "date",
+          "note": "issuedAt.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "trang_thai",
+          "type": "varchar(20)",
+          "note": "submitted / approved / rejected.",
+          "required": true,
+          "ref": null,
+          "default": "'submitted'",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "y_kien_xet_duyet",
+          "type": "text",
+          "note": "reviewReason.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "xet_duyet_boi",
+          "type": "uuid",
+          "note": "reviewedBy.",
+          "required": false,
+          "ref": [
+            "tai_khoan",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "xet_duyet_luc",
+          "type": "timestamptz",
+          "note": "reviewedAt.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "phien_ban",
+          "type": "integer",
+          "note": "revision.",
+          "required": true,
+          "ref": null,
+          "default": "0",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "thu_hoi_luc",
+          "type": "timestamptz",
+          "note": "deletedAt: giữ lịch sử.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm tạo.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm cập nhật; ứng dụng/trigger phải cập nhật.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [
+        "CHECK (loai_ho_so IN ('admission','bachelor','language','informatics','evidence'))",
+        "CHECK (trang_thai IN ('submitted','approved','rejected'))",
+        "CHECK (phien_ban >= 0)"
+      ],
+      "optional": false
+    },
+    {
+      "name": "hoc_ky",
+      "title": "Lịch học kỳ",
+      "source": "academicTerms.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "note": "Khóa chính nội bộ; không thay mã nghiệp vụ.",
+          "required": true,
+          "ref": null,
+          "default": "gen_random_uuid()",
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "nam_bat_dau",
+          "type": "smallint",
+          "note": "Tách schoolYear thành hai năm.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "nam_ket_thuc",
+          "type": "smallint",
+          "note": "Năm bắt đầu + 1.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "so_hoc_ky",
+          "type": "smallint",
+          "note": "semester: 1 hoặc 2.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ngay_bat_dau",
+          "type": "date",
+          "note": "startDate.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ngay_ket_thuc",
+          "type": "date",
+          "note": "endDate.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "phien_ban",
+          "type": "integer",
+          "note": "revision.",
+          "required": true,
+          "ref": null,
+          "default": "0",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm tạo.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm cập nhật; ứng dụng/trigger phải cập nhật.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [
+        "UNIQUE (nam_bat_dau, so_hoc_ky)",
+        "CHECK (nam_ket_thuc = nam_bat_dau + 1)",
+        "CHECK (so_hoc_ky IN (1,2))",
+        "CHECK (ngay_ket_thuc >= ngay_bat_dau)",
+        "CHECK (phien_ban >= 0)"
+      ],
+      "optional": false
+    },
+    {
+      "name": "phan_cong_giang_day",
+      "title": "Phân công giảng dạy/lớp học phần",
+      "source": "teachingAssignments. Một lớp + một môn + một học kỳ có một phân công hiện tại.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "note": "Khóa chính nội bộ; không thay mã nghiệp vụ.",
+          "required": true,
+          "ref": null,
+          "default": "gen_random_uuid()",
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "lop_id",
+          "type": "uuid",
+          "note": "classCode.",
+          "required": true,
+          "ref": [
+            "lop_hoc",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "mon_hoc_id",
+          "type": "uuid",
+          "note": "courseCode.",
+          "required": true,
+          "ref": [
+            "mon_hoc_tham_chieu",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "hoc_ky_id",
+          "type": "uuid",
+          "note": "schoolYear + semester.",
+          "required": true,
+          "ref": [
+            "hoc_ky",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "giang_vien_id",
+          "type": "uuid",
+          "note": "teacherId.",
+          "required": true,
+          "ref": [
+            "giang_vien",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "hoc_ky_chuong_trinh",
+          "type": "smallint",
+          "note": "programSemester tại lúc phân công.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "xac_nhan_mo_lop_luc",
+          "type": "timestamptz",
+          "note": "openingConfirmedAt.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tao_boi",
+          "type": "uuid",
+          "note": "createdBy.",
+          "required": false,
+          "ref": [
+            "tai_khoan",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "phien_ban",
+          "type": "integer",
+          "note": "Đề xuất chống ghi đè; thay so sánh previousTeacherId.",
+          "required": true,
+          "ref": null,
+          "default": "0",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "anh_chup_tham_chieu",
+          "type": "jsonb",
+          "note": "Bảo toàn teacherName, department, courseName, majorName, track, admissionYear tại lúc phân công.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm tạo.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm cập nhật; ứng dụng/trigger phải cập nhật.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [
+        "UNIQUE (lop_id, mon_hoc_id, hoc_ky_id)",
+        "CHECK (phien_ban >= 0)"
+      ],
+      "optional": false
+    },
+    {
+      "name": "bang_diem",
+      "title": "Bảng điểm và phiên bản",
+      "source": "gradebooks. Bỏ quy trình duyệt/công bố; lưu điểm trực tiếp.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "note": "Khóa chính nội bộ; không thay mã nghiệp vụ.",
+          "required": true,
+          "ref": null,
+          "default": "gen_random_uuid()",
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "phan_cong_id",
+          "type": "uuid",
+          "note": "assignmentId.",
+          "required": true,
+          "ref": [
+            "phan_cong_giang_day",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": true
+        },
+        {
+          "name": "phien_ban",
+          "type": "integer",
+          "note": "revision chống ghi đè.",
+          "required": true,
+          "ref": null,
+          "default": "0",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "quy_che_tham_chieu_da_luu",
+          "type": "jsonb",
+          "note": "Ảnh chụp gradingPolicy/publishedPolicy có sẵn; NULL nếu chưa có. Không phải cấu hình quy chế/GPA mới.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "du_lieu_diem_cong_bo_cu",
+          "type": "jsonb",
+          "note": "Chỉ lưu ảnh chụp publishedScores/status cũ phục vụ đối chiếu, không dùng làm quy trình mới.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_boi",
+          "type": "uuid",
+          "note": "Giảng viên lưu điểm.",
+          "required": false,
+          "ref": [
+            "tai_khoan",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm tạo.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm cập nhật; ứng dụng/trigger phải cập nhật.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [
+        "CHECK (phien_ban >= 0)"
+      ],
+      "optional": false
+    },
+    {
+      "name": "danh_sach_hoc_phan",
+      "title": "Danh sách học viên của bảng điểm",
+      "source": "gradebooks.roster[]. Đây là roster, không bổ sung chức năng tự đăng ký môn.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "note": "Khóa chính nội bộ; không thay mã nghiệp vụ.",
+          "required": true,
+          "ref": null,
+          "default": "gen_random_uuid()",
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "bang_diem_id",
+          "type": "uuid",
+          "note": "Bảng điểm.",
+          "required": true,
+          "ref": [
+            "bang_diem",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "hoc_vien_id",
+          "type": "uuid",
+          "note": "Học viên.",
+          "required": true,
+          "ref": [
+            "hoc_vien",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ho_ten_luc_ghi_nhan",
+          "type": "varchar(150)",
+          "note": "Snapshot roster.hoTen.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ma_lop_luc_ghi_nhan",
+          "type": "varchar(50)",
+          "note": "Snapshot roster.lop, giữ khi chuyển lớp.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm tạo.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm cập nhật; ứng dụng/trigger phải cập nhật.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [
+        "UNIQUE (bang_diem_id, hoc_vien_id)"
+      ],
+      "optional": false
+    },
+    {
+      "name": "ket_qua_hoc_tap",
+      "title": "Điểm từng học viên trong lớp học phần",
+      "source": "gradebooks.scores[]; teacherGrades/grades cũ di chuyển sau đối chiếu.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "note": "Khóa chính nội bộ; không thay mã nghiệp vụ.",
+          "required": true,
+          "ref": null,
+          "default": "gen_random_uuid()",
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "danh_sach_id",
+          "type": "uuid",
+          "note": "Một bộ điểm hiện tại cho mỗi học viên của bảng điểm.",
+          "required": true,
+          "ref": [
+            "danh_sach_hoc_phan",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": true
+        },
+        {
+          "name": "diem_qua_trinh",
+          "type": "numeric(4,2)",
+          "note": "processScore: NULL là chưa nhập, 0 là điểm thật.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "diem_thi",
+          "type": "numeric(4,2)",
+          "note": "examScore.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "diem_tong_ket",
+          "type": "numeric(4,2)",
+          "note": "totalScore, chỉ có khi có quy chế tham chiếu phù hợp hoặc điểm lịch sử.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "diem_chu",
+          "type": "varchar(10)",
+          "note": "letterGrade; NULL nếu chưa quy đổi.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "diem_lich_su",
+          "type": "numeric(4,2)",
+          "note": "legacyScore không đủ thành phần.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_boi",
+          "type": "uuid",
+          "note": "Người lưu.",
+          "required": false,
+          "ref": [
+            "tai_khoan",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm tạo.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm cập nhật; ứng dụng/trigger phải cập nhật.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [
+        "CHECK (diem_qua_trinh IS NULL OR diem_qua_trinh BETWEEN 0 AND 10)",
+        "CHECK (diem_thi IS NULL OR diem_thi BETWEEN 0 AND 10)",
+        "CHECK (diem_tong_ket IS NULL OR diem_tong_ket BETWEEN 0 AND 10)",
+        "CHECK (diem_lich_su IS NULL OR diem_lich_su BETWEEN 0 AND 10)"
+      ],
+      "optional": false
+    },
+    {
+      "name": "dot_nhap_excel",
+      "title": "Lần nhập Excel",
+      "source": "Đề xuất chuẩn hóa scheduleHistory và lần nhập điểm; không phải ánh xạ dữ liệu chung.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "note": "Khóa chính nội bộ; không thay mã nghiệp vụ.",
+          "required": true,
+          "ref": null,
+          "default": "gen_random_uuid()",
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "loai_nhap",
+          "type": "varchar(20)",
+          "note": "thoi_khoa_bieu / diem.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tep_id",
+          "type": "uuid",
+          "note": "Chỉ liên kết nếu có lưu file nguồn.",
+          "required": false,
+          "ref": [
+            "tep_tin",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ten_tep_nguon",
+          "type": "varchar(255)",
+          "note": "fileName.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "thuc_hien_boi",
+          "type": "uuid",
+          "note": "Người nhập.",
+          "required": false,
+          "ref": [
+            "tai_khoan",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "so_dong_them",
+          "type": "integer",
+          "note": "Số dòng thêm.",
+          "required": true,
+          "ref": null,
+          "default": "0",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "so_dong_trung",
+          "type": "integer",
+          "note": "Số dòng bỏ trùng.",
+          "required": true,
+          "ref": null,
+          "default": "0",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "so_dong_loi",
+          "type": "integer",
+          "note": "Số dòng lỗi.",
+          "required": true,
+          "ref": null,
+          "default": "0",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "trang_thai",
+          "type": "varchar(20)",
+          "note": "da_luu / tu_choi.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "chi_tiet",
+          "type": "jsonb",
+          "note": "Danh sách lỗi/ID dòng đã nhập phục vụ đối chiếu.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm tạo.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm cập nhật; ứng dụng/trigger phải cập nhật.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [
+        "CHECK (loai_nhap IN ('thoi_khoa_bieu','diem'))",
+        "CHECK (trang_thai IN ('da_luu','tu_choi'))",
+        "CHECK (so_dong_them >= 0 AND so_dong_trung >= 0 AND so_dong_loi >= 0)"
+      ],
+      "optional": false
+    },
+    {
+      "name": "thoi_khoa_bieu",
+      "title": "Buổi học nhập từ Excel",
+      "source": "schedule sau prepareSchedule; không bổ sung chức năng xếp lịch trực tiếp.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "note": "Khóa chính nội bộ; không thay mã nghiệp vụ.",
+          "required": true,
+          "ref": null,
+          "default": "gen_random_uuid()",
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "phan_cong_id",
+          "type": "uuid",
+          "note": "assignmentId, suy ra lớp/môn/học kỳ/giảng viên.",
+          "required": true,
+          "ref": [
+            "phan_cong_giang_day",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ngay_hoc",
+          "type": "date",
+          "note": "date.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tiet_bat_dau",
+          "type": "smallint",
+          "note": "startPeriod, từ 1 đến 20.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tiet_ket_thuc",
+          "type": "smallint",
+          "note": "endPeriod, từ 1 đến 20.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "phong",
+          "type": "varchar(150)",
+          "note": "room; có thể là phòng/online.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "dot_nhap_id",
+          "type": "uuid",
+          "note": "Lần nhập tương ứng.",
+          "required": false,
+          "ref": [
+            "dot_nhap_excel",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm tạo.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm cập nhật; ứng dụng/trigger phải cập nhật.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [
+        "UNIQUE (phan_cong_id, ngay_hoc, tiet_bat_dau, tiet_ket_thuc, phong)",
+        "CHECK (tiet_bat_dau BETWEEN 1 AND 20 AND tiet_ket_thuc BETWEEN tiet_bat_dau AND 20)"
+      ],
+      "optional": false
+    },
+    {
+      "name": "luan_van",
+      "title": "Tiến độ luận văn/đề án hiện tại",
+      "source": "Trường tenLuanVan, gvHuongDan*, ngayQD, trangThaiLv, ngayBaoVe trong students + revision của thesisWorkflows.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "note": "Khóa chính nội bộ; không thay mã nghiệp vụ.",
+          "required": true,
+          "ref": null,
+          "default": "gen_random_uuid()",
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "hoc_vien_id",
+          "type": "uuid",
+          "note": "Một hồ sơ luận văn hiện tại cho học viên.",
+          "required": true,
+          "ref": [
+            "hoc_vien",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": true
+        },
+        {
+          "name": "loai_de_tai",
+          "type": "varchar(20)",
+          "note": "luan_van / de_an.",
+          "required": true,
+          "ref": null,
+          "default": "'luan_van'",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ten_de_tai",
+          "type": "text",
+          "note": "Tên đề tài; cho NULL khi chưa đăng ký.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "huong_dan_1_id",
+          "type": "uuid",
+          "note": "Không dùng tên GV làm khóa liên kết.",
+          "required": false,
+          "ref": [
+            "giang_vien",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "huong_dan_2_id",
+          "type": "uuid",
+          "note": "GV hướng dẫn thứ hai nếu có.",
+          "required": false,
+          "ref": [
+            "giang_vien",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "so_quyet_dinh_giao_de_tai",
+          "type": "varchar(100)",
+          "note": "Có trong SQL cũ.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ngay_quyet_dinh_giao_de_tai",
+          "type": "date",
+          "note": "ngayQD.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "trang_thai",
+          "type": "varchar(50)",
+          "note": "Trạng thái được cán bộ xác nhận; không suy ra hoàn thành từ ngày dự kiến.",
+          "required": true,
+          "ref": null,
+          "default": "'chua_dang_ky'",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ngay_bao_ve",
+          "type": "date",
+          "note": "ngayBaoVe.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ngay_bao_ve_cap_truong",
+          "type": "date",
+          "note": "Dữ liệu cũ nếu có.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "so_quyet_dinh_cham",
+          "type": "varchar(100)",
+          "note": "so_qd_cham_lv cũ.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ngay_quyet_dinh_cham",
+          "type": "date",
+          "note": "ngay_qd_cham_lv cũ.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "phien_ban",
+          "type": "integer",
+          "note": "revision quy trình và chỉnh sửa tiến độ.",
+          "required": true,
+          "ref": null,
+          "default": "0",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm tạo.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm cập nhật; ứng dụng/trigger phải cập nhật.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [
+        "CHECK (huong_dan_1_id IS NULL OR huong_dan_2_id IS NULL OR huong_dan_1_id <> huong_dan_2_id)",
+        "CHECK (loai_de_tai IN ('luan_van','de_an'))",
+        "CHECK (phien_ban >= 0)"
+      ],
+      "optional": false
+    },
+    {
+      "name": "yeu_cau_luan_van",
+      "title": "Đăng ký đề tài, gia hạn, đề nghị bảo vệ",
+      "source": "thesisWorkflows.requests[]. Duyệt luận văn vẫn có; duyệt điểm đã bỏ.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "note": "Khóa chính nội bộ; không thay mã nghiệp vụ.",
+          "required": true,
+          "ref": null,
+          "default": "gen_random_uuid()",
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "luan_van_id",
+          "type": "uuid",
+          "note": "Hồ sơ luận văn.",
+          "required": true,
+          "ref": [
+            "luan_van",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "loai_yeu_cau",
+          "type": "varchar(20)",
+          "note": "topic / extension / defense.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "trang_thai",
+          "type": "varchar(20)",
+          "note": "pending / approved / rejected.",
+          "required": true,
+          "ref": null,
+          "default": "'pending'",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ten_de_tai_de_nghi",
+          "type": "text",
+          "note": "title khi đăng ký đề tài.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "han_de_nghi",
+          "type": "date",
+          "note": "deadline khi gia hạn.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "noi_dung_de_nghi",
+          "type": "text",
+          "note": "reason khi gửi.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "gui_boi",
+          "type": "uuid",
+          "note": "createdBy.",
+          "required": false,
+          "ref": [
+            "tai_khoan",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "xet_duyet_boi",
+          "type": "uuid",
+          "note": "reviewedBy.",
+          "required": false,
+          "ref": [
+            "tai_khoan",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "xet_duyet_luc",
+          "type": "timestamptz",
+          "note": "reviewedAt.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "y_kien_xet_duyet",
+          "type": "text",
+          "note": "reviewReason.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ngay_quyet_dinh",
+          "type": "date",
+          "note": "Ngày quyết định khi duyệt đề tài.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "da_doi_chieu_dieu_kien",
+          "type": "boolean",
+          "note": "Đề xuất lưu xác nhận eligibilityConfirmed khi duyệt bảo vệ; không tự xét GPA.",
+          "required": true,
+          "ref": null,
+          "default": "false",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm tạo.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm cập nhật; ứng dụng/trigger phải cập nhật.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [
+        "CHECK (loai_yeu_cau IN ('topic','extension','defense'))",
+        "CHECK (trang_thai IN ('pending','approved','rejected'))"
+      ],
+      "optional": false
+    },
+    {
+      "name": "hoi_dong_luan_van",
+      "title": "Hội đồng luận văn",
+      "source": "thesisWorkflows.council. Hiện chỉ có chủ tịch và phản biện.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "note": "Khóa chính nội bộ; không thay mã nghiệp vụ.",
+          "required": true,
+          "ref": null,
+          "default": "gen_random_uuid()",
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "luan_van_id",
+          "type": "uuid",
+          "note": "Hội đồng hiện tại của luận văn.",
+          "required": true,
+          "ref": [
+            "luan_van",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": true
+        },
+        {
+          "name": "so_quyet_dinh",
+          "type": "varchar(100)",
+          "note": "decision.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ngay_quyet_dinh",
+          "type": "date",
+          "note": "Đề xuất bổ sung ngày quyết định.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "lap_boi",
+          "type": "uuid",
+          "note": "Người lập hội đồng.",
+          "required": false,
+          "ref": [
+            "tai_khoan",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm tạo.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm cập nhật; ứng dụng/trigger phải cập nhật.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [],
+      "optional": false
+    },
+    {
+      "name": "thanh_vien_hoi_dong",
+      "title": "Thành viên hội đồng",
+      "source": "Tách council.chair/reviewer thành quan hệ có khóa ngoại.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "note": "Khóa chính nội bộ; không thay mã nghiệp vụ.",
+          "required": true,
+          "ref": null,
+          "default": "gen_random_uuid()",
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "hoi_dong_id",
+          "type": "uuid",
+          "note": "Hội đồng.",
+          "required": true,
+          "ref": [
+            "hoi_dong_luan_van",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "giang_vien_id",
+          "type": "uuid",
+          "note": "Giảng viên.",
+          "required": true,
+          "ref": [
+            "giang_vien",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "vai_tro",
+          "type": "varchar(20)",
+          "note": "chu_tich / phan_bien.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm tạo.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm cập nhật; ứng dụng/trigger phải cập nhật.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [
+        "UNIQUE (hoi_dong_id, vai_tro)",
+        "UNIQUE (hoi_dong_id, giang_vien_id)",
+        "CHECK (vai_tro IN ('chu_tich','phan_bien'))"
+      ],
+      "optional": false
+    },
+    {
+      "name": "luan_van_thu_vien",
+      "title": "Kho luận văn lịch sử",
+      "source": "thesis trong JSON và luan_van_thu_vien SQL; không đồng nhất với tiến độ học viên hiện tại.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "note": "Khóa chính nội bộ; không thay mã nghiệp vụ.",
+          "required": true,
+          "ref": null,
+          "default": "gen_random_uuid()",
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "hoc_vien_id",
+          "type": "uuid",
+          "note": "Chỉ gắn khi đối chiếu chắc chắn, không dò tên rồi tự gắn.",
+          "required": false,
+          "ref": [
+            "hoc_vien",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "nhan_de",
+          "type": "text",
+          "note": "tenLuanVan / nhan_de.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tac_gia",
+          "type": "varchar(255)",
+          "note": "hoTen / tac_gia.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ten_nguoi_huong_dan",
+          "type": "varchar(255)",
+          "note": "Tên GV trong tư liệu lịch sử, không bắt buộc có hồ sơ GV.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ten_chuyen_nganh",
+          "type": "varchar(255)",
+          "note": "tenNganh / chuyen_nganh.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "phan_loai",
+          "type": "varchar(100)",
+          "note": "Phân loại thư viện cũ.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "nam_xuat_ban",
+          "type": "varchar(20)",
+          "note": "Giữ dạng chuỗi cho dữ liệu thư viện chưa chuẩn.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "so_dang_ky_ca_biet",
+          "type": "varchar(50)",
+          "note": "Số đăng ký thư viện.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "dien_tu",
+          "type": "boolean",
+          "note": "Có bản điện tử.",
+          "required": true,
+          "ref": null,
+          "default": "false",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tep_id",
+          "type": "uuid",
+          "note": "Bản điện tử nếu có.",
+          "required": false,
+          "ref": [
+            "tep_tin",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ma_nguon_cu",
+          "type": "varchar(100)",
+          "note": "id bản ghi JSON/SQL cũ.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm tạo.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm cập nhật; ứng dụng/trigger phải cập nhật.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [],
+      "optional": false
+    },
+    {
+      "name": "thong_bao",
+      "title": "Thông báo công khai",
+      "source": "Bảng MySQL thong_bao; hợp nhất hai service đang dùng cùng một bảng.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "note": "Khóa chính nội bộ; không thay mã nghiệp vụ.",
+          "required": true,
+          "ref": null,
+          "default": "gen_random_uuid()",
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "ma_thong_bao_cu",
+          "type": "bigint",
+          "note": "ma_thong_bao MySQL, để giữ liên kết cũ.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": true
+        },
+        {
+          "name": "tieu_de",
+          "type": "varchar(255)",
+          "note": "tieu_de.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "noi_dung",
+          "type": "text",
+          "note": "noi_dung.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "trang_thai",
+          "type": "varchar(20)",
+          "note": "nhap / da_dang.",
+          "required": true,
+          "ref": null,
+          "default": "'nhap'",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ngay_dang",
+          "type": "timestamptz",
+          "note": "ngay_dang.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tep_id",
+          "type": "uuid",
+          "note": "Một tệp đính kèm theo giao diện hiện tại.",
+          "required": false,
+          "ref": [
+            "tep_tin",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ten_tep_cu",
+          "type": "varchar(255)",
+          "note": "ten_file cũ nếu chưa chuyển sang tep_tin.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "duong_dan_tep_cu",
+          "type": "varchar(1024)",
+          "note": "duong_dan_file cũ nếu chưa đối chiếu được tệp.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tao_boi",
+          "type": "uuid",
+          "note": "Người tạo.",
+          "required": false,
+          "ref": [
+            "tai_khoan",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_boi",
+          "type": "uuid",
+          "note": "Người cập nhật.",
+          "required": false,
+          "ref": [
+            "tai_khoan",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "phien_ban",
+          "type": "integer",
+          "note": "Đề xuất chống ghi đè.",
+          "required": true,
+          "ref": null,
+          "default": "0",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tao_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm tạo.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "cap_nhat_luc",
+          "type": "timestamptz",
+          "note": "Thời điểm cập nhật; ứng dụng/trigger phải cập nhật.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [
+        "CHECK (trang_thai IN ('nhap','da_dang'))",
+        "CHECK (phien_ban >= 0)"
+      ],
+      "optional": false
+    },
+    {
+      "name": "nhat_ky_thay_doi",
+      "title": "Lịch sử thay đổi dùng chung",
+      "source": "Hợp nhất studentHistory, teacherHistory, gradeHistory, assignmentHistory, scheduleHistory, documentHistory, thesisHistory; academicHistory cũ chỉ lưu trữ.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint generated always as identity",
+          "note": "Khóa chính nhật ký.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "ten_bang",
+          "type": "varchar(100)",
+          "note": "Tên bảng/nhóm dữ liệu bị thay đổi.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "khoa_ban_ghi",
+          "type": "varchar(100)",
+          "note": "UUID/mã cũ; không phải FK đa hình giả.",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "hanh_dong",
+          "type": "varchar(50)",
+          "note": "create/update/delete/save/sync_roster/import/reassign/approve/reject...",
+          "required": true,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "thuc_hien_boi",
+          "type": "uuid",
+          "note": "Tài khoản thực hiện; NULL nếu lịch sử cũ không có tài khoản.",
+          "required": false,
+          "ref": [
+            "tai_khoan",
+            "id"
+          ],
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ten_tac_nhan_cu",
+          "type": "varchar(255)",
+          "note": "Giữ nguyên actor cũ để đối chiếu.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "du_lieu_truoc",
+          "type": "jsonb",
+          "note": "before gồm cả snapshot lồng nhau.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "du_lieu_sau",
+          "type": "jsonb",
+          "note": "after.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ly_do",
+          "type": "text",
+          "note": "reason nếu có.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "phien_ban_ban_ghi",
+          "type": "integer",
+          "note": "revision tại thời điểm thay đổi.",
+          "required": false,
+          "ref": null,
+          "default": null,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "thuc_hien_luc",
+          "type": "timestamptz",
+          "note": "at.",
+          "required": true,
+          "ref": null,
+          "default": "now()",
+          "pk": false,
+          "unique": false
+        }
+      ],
+      "constraints": [],
+      "optional": false
+    }
+  ],
+  "current": [
+    {
+      "name": "students",
+      "source": "UI/db.json",
+      "count": 625,
+      "fields": {
+        "id": [
+          "str"
+        ],
+        "cccd": [
+          "str"
+        ],
+        "lop": [
+          "str"
+        ],
+        "maHocVien": [
+          "str"
+        ],
+        "hoTen": [
+          "str"
+        ],
+        "maNganh": [
+          "str"
+        ],
+        "tenNganh": [
+          "str"
+        ],
+        "loaiChuongTrinh": [
+          "str"
+        ],
+        "trinhDo": [
+          "str"
+        ],
+        "ngayNhapHoc": [
+          "str"
+        ],
+        "trangThai": [
+          "str"
+        ],
+        "ngaySinh": [
+          "str"
+        ],
+        "gioiTinh": [
+          "str"
+        ],
+        "tenLuanVan": [
+          "str"
+        ],
+        "gvHuongDan1": [
+          "str"
+        ],
+        "gvHuongDan2": [
+          "str"
+        ],
+        "ngayQD": [
+          "str"
+        ],
+        "trangThaiLv": [
+          "str"
+        ]
+      },
+      "ui_fields": [
+        "cccd",
+        "lop",
+        "maHocVien",
+        "hoTen",
+        "maNganh",
+        "tenNganh",
+        "loaiChuongTrinh",
+        "trinhDo",
+        "ngayNhapHoc",
+        "trangThai",
+        "ngaySinh",
+        "gioiTinh",
+        "email",
+        "soDienThoai",
+        "diaChi",
+        "noiSinh",
+        "donViCongTac",
+        "khoaHoc",
+        "hinhThucDaoTao",
+        "thoiGianDaoTao",
+        "ngayDuKienTotNghiep",
+        "ngayHetHan",
+        "tenLuanVan",
+        "gvHuongDan1",
+        "gvHuongDan2",
+        "ngayQD",
+        "trangThaiLv",
+        "ngayBaoVe",
+        "ngayTotNghiep"
+      ]
+    },
+    {
+      "name": "teachers",
+      "source": "UI/db.json",
+      "count": 116,
+      "fields": {
+        "id": [
+          "str"
+        ],
+        "shcc": [
+          "str"
+        ],
+        "hoten": [
+          "str"
+        ],
+        "gioitinh": [
+          "str"
+        ],
+        "t_dvi": [
+          "str"
+        ],
+        "t_tdcmon": [
+          "str"
+        ],
+        "t_cmdtao": [
+          "str"
+        ],
+        "t_hham": [
+          "str"
+        ]
+      },
+      "ui_fields": [
+        "shcc",
+        "hoten",
+        "gioitinh",
+        "t_dvi",
+        "t_tdcmon",
+        "t_hham",
+        "t_cmdtao",
+        "email",
+        "sdt"
+      ]
+    },
+    {
+      "name": "thesis",
+      "source": "UI/db.json",
+      "count": 286,
+      "fields": {
+        "id": [
+          "str"
+        ],
+        "hoTen": [
+          "str"
+        ],
+        "tenLuanVan": [
+          "str"
+        ],
+        "gvHuongDan1": [
+          "str"
+        ],
+        "tenNganh": [
+          "str"
+        ],
+        "namXuatBan": [
+          "str"
+        ]
+      },
+      "ui_fields": [
+        "maHocVien",
+        "hoTen",
+        "tenLuanVan",
+        "gvHuongDan1",
+        "gvHuongDan2",
+        "ngayQD",
+        "trangThai",
+        "ngayBaoVe",
+        "ngayTotNghiep",
+        "tenNganh",
+        "namXuatBan"
+      ]
+    },
+    {
+      "name": "schedule",
+      "source": "UI/db.json",
+      "count": 0,
+      "fields": {},
+      "writer_fields": "id:uuid assignmentId:uuid schoolYear:string semester:string classCode:string courseCode:string teacherId:string teacherName:string courseName:string date:date-string startPeriod:integer endPeriod:integer room:string",
+      "ui_fields": [
+        "hocKy",
+        "maMon",
+        "tenMon",
+        "soTC",
+        "maGV",
+        "tenGV",
+        "thoiGian",
+        "phong",
+        "nganh"
+      ]
+    },
+    {
+      "name": "grades",
+      "source": "UI/db.json",
+      "count": 0,
+      "fields": {},
+      "writer_fields": "maHocVien:string hoTen:string maMon:string tenMon:string diemQT:number|string diemThi:number|string diemTK:number|string xepLoai:string hocKy:string",
+      "ui_fields": [
+        "maHocVien",
+        "hoTen",
+        "maMon",
+        "tenMon",
+        "diemQT",
+        "diemThi",
+        "diemTK",
+        "xepLoai",
+        "hocKy"
+      ]
+    },
+    {
+      "name": "assignments",
+      "source": "UI/db.json",
+      "count": 0,
+      "fields": {},
+      "writer_fields": "hocKy:string maMon:string tenMon:string loaiHP:string soTC:number|string maGV:string tenGV:string hocVi:string hocHam:string nganh:string",
+      "ui_fields": [
+        "hocKy",
+        "maMon",
+        "tenMon",
+        "loaiHP",
+        "soTC",
+        "maGV",
+        "tenGV",
+        "hocVi",
+        "hocHam",
+        "nganh"
+      ]
+    },
+    {
+      "name": "teachingAssignments",
+      "source": "UI/db.json",
+      "count": 2,
+      "fields": {
+        "id": [
+          "str"
+        ],
+        "teacherId": [
+          "str"
+        ],
+        "teacherName": [
+          "str"
+        ],
+        "department": [
+          "str"
+        ],
+        "classCode": [
+          "str"
+        ],
+        "courseCode": [
+          "str"
+        ],
+        "courseName": [
+          "str"
+        ],
+        "schoolYear": [
+          "str"
+        ],
+        "semester": [
+          "str"
+        ],
+        "trainingTrack": [
+          "str"
+        ],
+        "admissionYear": [
+          "int"
+        ],
+        "programSemester": [
+          "int"
+        ],
+        "majorCode": [
+          "str"
+        ],
+        "majorName": [
+          "str"
+        ],
+        "createdAt": [
+          "str"
+        ],
+        "createdBy": [
+          "str"
+        ],
+        "openingConfirmedAt": [
+          "str"
+        ]
+      }
+    },
+    {
+      "name": "teacherGrades",
+      "source": "UI/db.json",
+      "count": 0,
+      "fields": {},
+      "writer_fields": "assignmentId:uuid maHocVien:string processScore:number|null examScore:number|null totalScore:number|null letterGrade:string|null score:number|null"
+    },
+    {
+      "name": "gradebooks",
+      "source": "UI/db.json",
+      "count": 2,
+      "fields": {
+        "assignmentId": [
+          "str"
+        ],
+        "revision": [
+          "int"
+        ],
+        "status": [
+          "str"
+        ],
+        "roster": [
+          "list"
+        ],
+        "scores": [
+          "list"
+        ],
+        "updatedAt": [
+          "str"
+        ]
+      }
+    },
+    {
+      "name": "gradeHistory",
+      "source": "UI/db.json",
+      "count": 0,
+      "fields": {},
+      "writer_fields": "assignmentId:uuid action:string actor:string at:timestamp revision:integer before:object added:string[] reason:string"
+    },
+    {
+      "name": "studentHistory",
+      "source": "UI/db.json",
+      "count": 0,
+      "fields": {},
+      "writer_fields": "action:string code:string actor:string at:timestamp before:object after:object"
+    },
+    {
+      "name": "catalogs",
+      "source": "UI/db.json",
+      "count": 50,
+      "fields": {
+        "id": [
+          "str"
+        ],
+        "kind": [
+          "str"
+        ],
+        "code": [
+          "str"
+        ],
+        "name": [
+          "str"
+        ],
+        "majorCode": [
+          "str"
+        ]
+      }
+    },
+    {
+      "name": "academicTerms",
+      "source": "Nhóm được khởi tạo/ghi trong shared/system-store.cjs và service/route tương ứng",
+      "count": 0,
+      "fields": {},
+      "writer_fields": "schoolYear:string semester:string startDate:date-string endDate:date-string revision:integer"
+    },
+    {
+      "name": "courses",
+      "source": "Nhóm được khởi tạo/ghi trong shared/system-store.cjs và service/route tương ứng",
+      "count": 0,
+      "fields": {},
+      "writer_fields": "code:string name:string majorCode:string majorName:string track:string semesters:integer[] credits:number gpaWeight:number processWeight:number examWeight:number policyId:string revision:integer"
+    },
+    {
+      "name": "studentDocuments",
+      "source": "Nhóm được khởi tạo/ghi trong shared/system-store.cjs và service/route tương ứng",
+      "count": 0,
+      "fields": {},
+      "writer_fields": "id:uuid maHocVien:string hoTen:string kind:string title:string serial:string issuer:string issuedAt:date-string fileName:string mimeType:string size:integer storedName:string checksum:string status:string revision:integer createdAt:timestamp uploadedBy:string reviewReason:string reviewedAt:timestamp reviewedBy:string deletedAt:timestamp"
+    },
+    {
+      "name": "documentHistory",
+      "source": "Nhóm được khởi tạo/ghi trong shared/system-store.cjs và service/route tương ứng",
+      "count": 0,
+      "fields": {},
+      "writer_fields": "documentId:uuid action:string actor:string at:timestamp before:object reason:string"
+    },
+    {
+      "name": "teacherHistory",
+      "source": "Nhóm được khởi tạo/ghi trong shared/system-store.cjs và service/route tương ứng",
+      "count": 0,
+      "fields": {},
+      "writer_fields": "action:string code:string actor:string at:timestamp before:object after:object"
+    },
+    {
+      "name": "assignmentHistory",
+      "source": "Nhóm được khởi tạo/ghi trong shared/system-store.cjs và service/route tương ứng",
+      "count": 0,
+      "fields": {},
+      "writer_fields": "action:string actor:string at:timestamp before:object after:object"
+    },
+    {
+      "name": "scheduleHistory",
+      "source": "Nhóm được khởi tạo/ghi trong shared/system-store.cjs và service/route tương ứng",
+      "count": 0,
+      "fields": {},
+      "writer_fields": "action:string at:timestamp fileName:string ids:uuid[] before:object after:object"
+    },
+    {
+      "name": "thesisWorkflows",
+      "source": "Nhóm được khởi tạo/ghi trong shared/system-store.cjs và service/route tương ứng",
+      "count": 0,
+      "fields": {},
+      "writer_fields": "maHocVien:string revision:integer requests:object[] council:object|null"
+    },
+    {
+      "name": "thesisHistory",
+      "source": "Nhóm được khởi tạo/ghi trong shared/system-store.cjs và service/route tương ứng",
+      "count": 0,
+      "fields": {},
+      "writer_fields": "code:string action:string actor:string at:timestamp before:object after:object"
+    },
+    {
+      "name": "noticeAttachments",
+      "source": "Nhóm được khởi tạo/ghi trong shared/system-store.cjs và service/route tương ứng",
+      "count": 0,
+      "fields": {},
+      "writer_fields": "id:uuid ext:string mime:string name:string createdAt:timestamp"
+    },
+    {
+      "name": "academicPolicies",
+      "source": "Nhóm được khởi tạo/ghi trong shared/system-store.cjs và service/route tương ứng",
+      "count": 0,
+      "fields": {},
+      "writer_fields": "legacy:object"
+    },
+    {
+      "name": "academicPlans",
+      "source": "Nhóm được khởi tạo/ghi trong shared/system-store.cjs và service/route tương ứng",
+      "count": 0,
+      "fields": {},
+      "writer_fields": "legacy:object"
+    },
+    {
+      "name": "academicHistory",
+      "source": "Nhóm được khởi tạo/ghi trong shared/system-store.cjs và service/route tương ứng",
+      "count": 0,
+      "fields": {},
+      "writer_fields": "legacy:object"
+    },
+    {
+      "name": "gradebooks.roster[]",
+      "source": "teacher-grades.service.ts",
+      "fields": {
+        "maHocVien": [
+          "string"
+        ],
+        "hoTen": [
+          "string"
+        ],
+        "lop": [
+          "string"
+        ]
+      }
+    },
+    {
+      "name": "gradebooks.scores[] / publishedScores[]",
+      "source": "teacher-grades.service.ts",
+      "fields": {
+        "processScore": [
+          "number|null"
+        ],
+        "examScore": [
+          "number|null"
+        ],
+        "totalScore": [
+          "number|null"
+        ],
+        "legacyScore": [
+          "number|null"
+        ],
+        "maHocVien": [
+          "string"
+        ],
+        "letterGrade": [
+          "string|null"
+        ]
+      }
+    },
+    {
+      "name": "gradebooks.gradingPolicy / publishedPolicy",
+      "source": "teacher-grade-policy.ts, shared/course-grading.cjs; ảnh chụp tham chiếu lịch sử",
+      "fields": {
+        "id": [
+          "number|string|object[]|null"
+        ],
+        "description": [
+          "number|string|object[]|null"
+        ],
+        "processWeight": [
+          "number|string|object[]|null"
+        ],
+        "examWeight": [
+          "number|string|object[]|null"
+        ],
+        "thresholds": [
+          "number|string|object[]|null"
+        ],
+        "passScore": [
+          "number|string|object[]|null"
+        ],
+        "scaleId": [
+          "number|string|object[]|null"
+        ],
+        "courseCode": [
+          "number|string|object[]|null"
+        ],
+        "gpaWeight": [
+          "number|string|object[]|null"
+        ],
+        "credits": [
+          "number|string|object[]|null"
+        ]
+      }
+    },
+    {
+      "name": "thesisWorkflows.requests[]",
+      "source": "shared/thesis-workflow.cjs",
+      "fields": {
+        "id": [
+          "string"
+        ],
+        "kind": [
+          "string"
+        ],
+        "status": [
+          "string"
+        ],
+        "title": [
+          "string"
+        ],
+        "deadline": [
+          "string"
+        ],
+        "reason": [
+          "string"
+        ],
+        "createdAt": [
+          "string"
+        ],
+        "createdBy": [
+          "string"
+        ],
+        "reviewReason": [
+          "string"
+        ],
+        "reviewedAt": [
+          "string"
+        ],
+        "reviewedBy": [
+          "string"
+        ]
+      }
+    },
+    {
+      "name": "thesisWorkflows.council",
+      "source": "shared/thesis-workflow.cjs",
+      "fields": {
+        "chair": [
+          "string"
+        ],
+        "reviewer": [
+          "string"
+        ],
+        "chairName": [
+          "string"
+        ],
+        "reviewerName": [
+          "string"
+        ],
+        "decision": [
+          "string"
+        ],
+        "createdAt": [
+          "string"
+        ]
+      }
+    },
+    {
+      "name": ".student-accounts.local.json",
+      "source": "api/.student-accounts.local.json",
+      "fields": {
+        "maHocVien": [
+          "str"
+        ],
+        "passwordHash": [
+          "str"
+        ],
+        "mustChangePassword": [
+          "bool"
+        ],
+        "sessionVersion": [
+          "int"
+        ],
+        "active": [
+          "bool"
+        ]
+      }
+    },
+    {
+      "name": ".teacher-accounts.local.json",
+      "source": "api/.teacher-accounts.local.json",
+      "fields": {
+        "teacherId": [
+          "str"
+        ],
+        "hoTen": [
+          "str"
+        ],
+        "shcc": [
+          "str"
+        ],
+        "username": [
+          "str"
+        ],
+        "passwordHash": [
+          "str"
+        ],
+        "active": [
+          "bool"
+        ]
+      }
+    },
+    {
+      "name": ".training-office-account.local.json",
+      "source": "api/.training-office-account.local.json",
+      "fields": {
+        "role": [
+          "str"
+        ],
+        "displayName": [
+          "str"
+        ],
+        "username": [
+          "str"
+        ],
+        "passwordHash": [
+          "str"
+        ],
+        "active": [
+          "bool"
+        ]
+      }
+    },
+    {
+      "name": "agu_masters_curriculum.json[]",
+      "source": "UI/data; tham chiếu",
+      "fields": {
+        "id": [
+          "string"
+        ],
+        "majorName": [
+          "string"
+        ],
+        "majorCode": [
+          "string"
+        ],
+        "track": [
+          "string"
+        ],
+        "code": [
+          "string"
+        ],
+        "name": [
+          "string"
+        ],
+        "credits": [
+          "number"
+        ],
+        "semesters": [
+          "integer[]"
+        ],
+        "validFromAdmissionYear": [
+          "integer|null"
+        ],
+        "needsReview": [
+          "boolean"
+        ],
+        "reviewNote": [
+          "string"
+        ],
+        "source": [
+          "string"
+        ],
+        "sourcePage": [
+          "integer|null"
+        ],
+        "programmeSourceUrl": [
+          "string"
+        ]
+      }
+    },
+    {
+      "name": "agu_training_programmes.json",
+      "source": "UI/data; tham chiếu",
+      "fields": {
+        "source": [
+          "string"
+        ],
+        "checkedAt": [
+          "date-string"
+        ],
+        "majors[]": [
+          "id:number name:string institution:string url:string programmes:object[]"
+        ],
+        "programmes[]": [
+          "code:string name:string mode:string url:string"
+        ]
+      }
+    },
+    {
+      "name": "agu_programme_documents.json",
+      "source": "UI/data; chỉ mục tài liệu",
+      "fields": {
+        "<programme-id>": [
+          "available:boolean path:string format:html|pdf"
+        ]
+      }
+    },
+    {
+      "name": "Admin/session",
+      "source": "Biến môi trường và cookie; không phải bảng hiện tại",
+      "fields": {
+        "admin": [
+          "ADMIN_USERNAME, ADMIN_PASSWORD (không trích giá trị)"
+        ],
+        "session": [
+          "sub/exp/v hoặc user/exp/nonce ký HMAC"
+        ],
+        "secret": [
+          "Không đưa khóa bí mật vào từ điển dữ liệu hoặc bảng nghiệp vụ"
+        ]
+      }
+    },
+    {
+      "name": "Bản nháp phân công / cache trình duyệt",
+      "source": "TrainingOfficeAssignmentContent.tsx và UI/lib/db.ts; không phải server database",
+      "fields": {
+        "drafts": [
+          "id, teacherId, teacherName, department, classCode, courseCode, courseName, schoolYear, semester, trainingTrack, admissionYear, programSemester, majorCode, majorName"
+        ],
+        "qldt_*": [
+          "Bản sao dữ liệu API để hiển thị, không phải nguồn chuẩn"
+        ],
+        "currentUser": [
+          "Snapshot hiển thị phiên; không được dùng thay xác thực server"
+        ]
+      }
+    },
+    {
+      "name": "CertificateRecord (component cũ chưa được trang hiện tại sử dụng)",
+      "source": "UI/components/students/certificates/model.ts; React state, không có kho dữ liệu server cho mô hình này",
+      "fields": {
+        "record": [
+          "id:string kind:language|informatics|other status:draft|reviewing|supplement|recognized|rejected form:object attachments:object[] updatedAt:string"
+        ],
+        "form": [
+          "title, level, issuer, issuedAt, serial, fullName, birthDate, birthPlace, phone, studentCode, className, major, faculty, course, identityNumber, identityIssuedAt, note (string)"
+        ],
+        "attachments[]": [
+          "id:string file:File purpose:certificate|application"
+        ]
+      }
+    }
+  ]
+}

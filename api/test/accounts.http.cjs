@@ -1,0 +1,44 @@
+// Uses only isolated fixture data, temporary files and an ephemeral localhost port.
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+const root=fs.mkdtempSync(path.join(os.tmpdir(),'qldt-accounts-http-'));
+process.env.QLDT_DATA_ROOT=root;process.env.NODE_ENV='test';delete process.env.ENABLE_LEGACY_ACCOUNT_PROVISIONING;
+process.env.AGU_SESSION_SECRET='isolated-accounts-admin-secret-longer-than-32';
+process.env.TRAINING_OFFICE_AUTH_SECRET='isolated-office-auth-secret-longer-than-32';
+process.env.TEACHER_AUTH_SECRET='isolated-teacher-auth-secret-longer-than-32';
+process.env.STUDENT_DEMO_AUTH_SECRET='isolated-student-auth-secret-longer-than-32';
+fs.mkdirSync(path.join(root,'UI'));fs.mkdirSync(path.join(root,'api'));
+fs.writeFileSync(path.join(root,'UI/db.json'),JSON.stringify({students:[{maHocVien:'S1',hoTen:'Student',trinhDo:'Thạc sĩ',lop:'L1'}],teachers:[{shcc:'T1',hoten:'Teacher',t_dvi:'Dept'}]}));
+const payload=Buffer.from(JSON.stringify({user:{role:'admin'},exp:Math.floor(Date.now()/1000)+600})).toString('base64url');
+const admin='agu_session='+payload+'.'+crypto.createHmac('sha256',process.env.AGU_SESSION_SECRET).update(payload).digest('base64url');
+let app;
+(async()=>{
+ const {NestFactory}=require('@nestjs/core');const {AppModule}=require('../dist/app.module.js');
+ app=await NestFactory.create(AppModule,{logger:false});await app.listen(0,'127.0.0.1');const base=await app.getUrl();
+ const call=async(method,url,cookie,body)=>{const r=await fetch(base+url,{method,headers:{cookie:cookie||'','content-type':'application/json'},body:body?JSON.stringify(body):undefined});return {status:r.status,data:await r.json(),cookie:r.headers.get('set-cookie')?.split(';')[0]};};
+ let r=await call('POST','/api/account-management',admin,{role:'training_office',username:'new.office@agu.edu.vn',displayName:'Office user',password:'OfficePass123'});assert.equal(r.status,201);
+ r=await call('POST','/api/account-management/login','',{username:'new.office@agu.edu.vn',password:'OfficePass123'});assert.equal(r.status,201);assert.equal(r.data.user.role,'training_office');const office=r.cookie;
+ for(const url of ['/api/training-office/assignments','/api/training-office/catalog','/api/grade-statistics','/api/student-documents','/api/students','/api/teachers','/api/schedule','/api/office-notices'])assert.equal((await call('GET',url,admin)).status,403,url);
+ assert.equal((await call('GET','/api/system-management/overview',admin)).status,200);
+ assert.equal((await call('GET','/api/system-management/history',admin)).status,200);
+ assert.equal((await call('GET','/api/system-management/overview',office)).status,401);
+ assert.equal((await call('GET','/api/students',office)).status,200);
+ assert.equal((await call('GET','/api/teachers',office)).status,200);
+ assert.equal((await call('GET','/api/grade-statistics',office)).status,200);
+
+ assert.equal((await call('GET','/api/account-management?role=teacher',admin)).status,403);
+ assert.equal((await call('GET','/api/account-management?role=training_office',office)).status,403);
+ r=await call('POST','/api/account-management',office,{role:'student',key:'S1'});assert.equal(r.status,201);assert.equal(r.data.data.revision,0);assert.ok(!JSON.stringify(r.data).includes('passwordHash'));
+ assert.equal((await call('POST','/api/account-management',office,{role:'teacher',key:'T1',username:'new.teacher@agu.edu.vn'})).status,201);
+ r=await call('POST','/api/account-management/login','',{username:'new.teacher@agu.edu.vn',password:'T1'});assert.equal(r.data.user.role,'teacher');assert.ok(r.cookie.startsWith('agu_teacher_session='));
+ r=await call('POST','/api/account-management/login','',{username:'S1',password:'S1'});assert.equal(r.data.user.role,'student');const student=r.cookie;
+ assert.equal((await call('GET','/api/student-records/me',student)).status,200);
+ assert.equal((await call('PATCH','/api/account-management',office,{role:'student',key:'S1',revision:0,action:'status',active:false})).status,200);
+ assert.equal((await call('GET','/api/student-records/me',student)).status,401);
+ assert.equal((await call('POST','/api/account-management/login','',{username:'S1',password:'S1'})).status,401);
+ assert.equal((await call('PATCH','/api/account-management',office,{role:'student',key:'S1',revision:0,action:'status',active:true})).status,409);
+ await call('PATCH','/api/account-management',office,{role:'student',key:'S1',revision:1,action:'status',active:true});
+ await call('PATCH','/api/account-management',office,{role:'student',key:'S1',revision:2,action:'reset-password',password:'NewStudent123'});
+ assert.equal((await call('POST','/api/account-management/login','',{username:'S1',password:'NewStudent123'})).status,201);
+ assert.equal((await call('GET','/api/account-management?role=student',student)).status,401);
+ console.log('PASS: HTTP role hierarchy; new office/teacher usernames; provisioned student login; no leaked hash; lock/reset/session revocation; stale revision rejection.');
+})().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{if(app)await app.close();if(!path.resolve(root).startsWith(path.resolve(os.tmpdir())+path.sep+'qldt-accounts-http-'))throw new Error('Unsafe cleanup');fs.rmSync(root,{recursive:true});});

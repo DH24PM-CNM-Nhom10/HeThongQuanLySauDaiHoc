@@ -1,10 +1,9 @@
 import { isMasterStudent } from '../../../../../shared/masters-scope.cjs';
 import { councilConflict } from '../../../../../shared/thesis-workflow.cjs';
 import { NextRequest, NextResponse } from 'next/server';
-import { requireStudentManager } from '../../../../lib/student-manager';
+import { requireStudentManager, studentManagerActor } from '../../../../lib/student-manager';
 import { getStore, saveStoreToFile } from '../../../../lib/store';
 import { FIELDS, dateISO, thesisValues } from '../../../../../shared/thesis-progress.cjs';
-import { AGU_SESSION_COOKIE, readAguSession } from '../../../../lib/agu-auth';
 
 export async function PATCH(request: NextRequest) {
   const denied = await requireStudentManager(request); if (denied) return denied;
@@ -33,7 +32,7 @@ export async function PATCH(request: NextRequest) {
     if (!hasTitle && (next.gvHuongDan1 || next.gvHuongDan2 || next.ngayQD || next.ngayBaoVe || next.ngayTotNghiep || next.trangThaiLv && next.trangThaiLv !== 'Chưa đăng ký')) return fail('Hãy nhập tên đề tài trước khi cập nhật giảng viên và các mốc luận văn.');
     if (councilConflict(store,code,[next.gvHuongDan1,next.gvHuongDan2])) return fail("Giảng viên hướng dẫn không được trùng chủ tịch hoặc phản biện hội đồng đã lập.");
     const updated = { ...row, ...changes };
-    const actor = readAguSession(request.cookies.get(AGU_SESSION_COOKIE)?.value)?.role === 'admin' ? 'admin' : 'phongdaotao@agu.edu.vn';
+    const actor = studentManagerActor(request);
     store.studentHistory.push({ action: 'update-thesis', code, at: new Date().toISOString(), actor, before: { ...row }, after: updated });
     store.students[store.students.indexOf(row)] = updated;
     saveStoreToFile(store);

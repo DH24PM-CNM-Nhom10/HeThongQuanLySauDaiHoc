@@ -4,6 +4,7 @@
   "private": true,
   "description": "Workspace commands for the Next.js UI and NestJS API",
   "scripts": {
+    "dev": "node scripts/dev.cjs",
     "install:apps": "npm --prefix UI ci && npm --prefix api ci",
     "dev:ui": "npm --prefix UI run dev",
     "dev:api": "npm --prefix api run start:dev",

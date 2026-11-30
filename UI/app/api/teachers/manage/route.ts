@@ -1,6 +1,10 @@
+import { provisionProfileAccount } from "../../../../../shared/account-files.cjs";
 import { normalizeTeacher } from "../../../../../shared/teacher-profile.cjs";
 import { NextRequest, NextResponse } from "next/server";
-import { requireStudentManager } from "../../../../lib/student-manager";
+import {
+  requireStudentManager,
+  studentManagerActor,
+} from "../../../../lib/student-manager";
 import { getStore, saveStoreToFile } from "../../../../lib/store";
 import { teacherDeletionConflict } from "../../../../../shared/teacher-links.cjs";
 import { ENTITY_SCHEMAS } from "../../../../lib/schemas";
@@ -54,6 +58,9 @@ async function mutate(req: NextRequest) {
         return fail("Nhập họ tên và đơn vị/bộ môn.");
       if (Object.values(input).some((v) => v.length > 255))
         return fail("Mỗi trường tối đa 255 ký tự.");
+      if (method === "POST" && !input.email)
+        return fail("Nhập email để tự động tạo tài khoản giảng viên.");
+      input.email = input.email.toLowerCase();
       if (input.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email))
         return fail("Email không hợp lệ.");
       if (input.sdt && !/^[+\d\s().-]{7,25}$/.test(input.sdt))
@@ -85,6 +92,7 @@ async function mutate(req: NextRequest) {
     }
     store.teacherHistory.push({
       action: method,
+      actor: studentManagerActor(req),
       code,
       at: new Date().toISOString(),
       before: current || null,
@@ -93,10 +101,24 @@ async function mutate(req: NextRequest) {
           ? null
           : store.teachers.find((t) => t.shcc === code),
     });
-    saveStoreToFile(store);
-    return NextResponse.json({ success: true });
-  } catch {
-    return fail("Không lưu được hồ sơ. Hãy tải lại và thử lại.", 409);
+    const account =
+      method === "POST"
+        ? provisionProfileAccount(
+            "teacher",
+            store.teachers.find((t) => t.shcc === code)!,
+            store,
+            studentManagerActor(req),
+            () => saveStoreToFile(store),
+          )
+        : (saveStoreToFile(store), undefined);
+    return NextResponse.json({ success: true, account });
+  } catch (error) {
+    return fail(
+      error instanceof Error
+        ? error.message
+        : "Không lưu được hồ sơ. Hãy tải lại và thử lại.",
+      409,
+    );
   }
 }
 export const POST = mutate,

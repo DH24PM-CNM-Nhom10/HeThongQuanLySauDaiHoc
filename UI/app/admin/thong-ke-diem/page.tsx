@@ -1,2 +1,2 @@
-import GradeStatistics from '../../../components/grades/GradeStatistics';
-export default function Page() { return <GradeStatistics />; }
+import {redirect} from "next/navigation";
+export default function Page(){redirect("/phong-dao-tao/thong-ke-diem");}

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./management.css";
 import "./data-grid.css";
+import "./workspace.css";
 import AuthGuard from "../components/auth/AuthGuard";
 
 export const metadata: Metadata = {

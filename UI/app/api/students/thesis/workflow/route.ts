@@ -1,6 +1,6 @@
 import { isMasterStudent } from '../../../../../../shared/masters-scope.cjs';
 import { NextRequest, NextResponse } from "next/server";
-import { requireStudentManager } from "../../../../../lib/student-manager";
+import { requireStudentManager, studentManagerActor } from "../../../../../lib/student-manager";
 import { getStore, saveStoreToFile } from "../../../../../lib/store";
 import {
   workflowView,
@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
         String(body.code || "")
           .trim()
           .toUpperCase(),
-        { manager: true, name: "student-manager" },
+        { manager: true, name: studentManagerActor(req) },
         body,
       );
     saveStoreToFile(s);

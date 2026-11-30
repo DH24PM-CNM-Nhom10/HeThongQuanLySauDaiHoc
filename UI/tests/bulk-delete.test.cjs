@@ -45,59 +45,13 @@ function fixture(extra = {}) {
   writes = 0; reads = 0;
 }
 
-test('Linked records block student/teacher deletion and reset without changing data', async () => {
-  for (const key of ['thesis', 'schedule', 'assignments', 'teachingAssignments', 'teacherGrades', 'gradebooks']) {
-    fixture({ [key]: [{ roster: [{ maHocVien: 'S001' }], scores: [] }] });
-    const before = JSON.stringify(store);
-    for (const entityKey of ['students', 'teachers']) {
-      assert.equal((await clear(request({ entityKey }))).status, 409, key);
-    }
-    assert.equal((await reset(request({}))).status, 409, key);
-    assert.equal(JSON.stringify(store), before);
-    assert.equal(writes, 0);
-  }
+test('Retired bulk wipe endpoints never read or modify training records',async()=>{
+ for(const payload of [{all:true},{entityKey:'students'},{entityKey:'teachers'},{},{entityKey:'unknown'},null]){
+  for(const handler of [clear,reset])assert.equal((await handler(request(payload))).status,410);
+ }
+ assert.equal(reads,0);assert.equal(writes,0);
 });
-
-test('Explicit full clear refuses to erase gradebooks or historical evidence', async () => {
-  for (const key of ['gradebooks', 'grades', 'gradeHistory', 'studentHistory']) {
-    fixture({ [key]: [{ assignmentId: 'A001', scores: [] }] });
-    const before = JSON.stringify(store);
-    assert.equal((await clear(request({ all: true }))).status, 409);
-    assert.equal(JSON.stringify(store), before);
-    assert.equal(writes, 0);
-  }
-});
-
-test('Malformed JSON, unknown entities and ambiguous scope cannot trigger a wipe', async () => {
-  fixture();
-  for (const body of [null, [], {}, { entityKey: '' }, { entityKey: 'gradebooks' }, { entityKey: '__proto__' }, { all: false }]) {
-    assert.equal((await clear(request(body))).status, 400);
-  }
-  assert.equal((await clear(request('{', 'admin', true))).status, 400);
-  assert.equal(reads, 0);
-  assert.equal(writes, 0);
-});
-
-test('Unlinked data can be cleared with the intended scope', async () => {
-  fixture();
-  assert.equal((await clear(request({ entityKey: 'students' }))).status, 200);
-  assert.equal(store.students.length, 0);
-  assert.equal(store.teachers.length, 1);
-  assert.equal(writes, 1);
-  fixture();
-  assert.equal((await reset(request({}))).status, 200);
-  assert.equal(store.students.length + store.teachers.length, 0);
-  fixture();
-  assert.equal((await clear(request({ all: true }))).status, 200);
-  assert.ok(Object.values(store).every(rows => rows.length === 0));
-});
-
-test('Non-admin roles cannot perform either bulk operation', async () => {
-  fixture();
-  for (const role of [null, 'student', 'teacher', 'training_office']) {
-    assert.equal((await clear(request({ all: true }, role))).status, 403);
-    assert.equal((await reset(request({}, role))).status, 403);
-  }
-  assert.equal(reads, 0);
-  assert.equal(writes, 0);
+test('Non-admin sessions cannot invoke retired system wipe endpoints',async()=>{
+ for(const role of ['student','teacher','training_office'])for(const handler of [clear,reset])assert.equal((await handler(request({all:true},role))).status,403);
+ assert.equal(reads,0);assert.equal(writes,0);
 });

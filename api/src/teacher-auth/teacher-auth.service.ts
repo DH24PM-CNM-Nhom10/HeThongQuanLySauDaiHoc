@@ -1,3 +1,4 @@
+import {readAccounts,writeAccounts} from '../../../shared/account-files.cjs';
 import { BadRequestException, Injectable, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
 import * as crypto from 'node:crypto';
 import * as fs from 'node:fs';
@@ -43,6 +44,7 @@ type TeacherAccount = {
   mustChangePassword?: boolean;
   sessionVersion?: number;
   active: boolean;
+  revision?: number;
 };
 
 type SessionPayload = { sub: string; exp: number; v?: number };
@@ -51,31 +53,12 @@ const SESSION_SECONDS = 8 * 60 * 60;
 
 @Injectable()
 export class TeacherAuthService {
-  private readonly accountsFile = path.join(projectRoot(), 'api', '.teacher-accounts.local.json');
   private readonly secretFile = path.join(projectRoot(), 'api', '.teacher-auth-secret');
   private secret: Buffer | null = null;
   private readonly failures = new Map<string, { count: number; until: number }>();
 
-  private accounts(): TeacherAccount[] {
-    if (!fs.existsSync(this.accountsFile)) return [];
-    try {
-      const parsed: unknown = JSON.parse(fs.readFileSync(this.accountsFile, 'utf8'));
-      return Array.isArray(parsed) ? parsed as TeacherAccount[] : [];
-    } catch {
-      throw new ServiceUnavailableException('Không đọc được kho tài khoản giảng viên');
-    }
-  }
-
-  private saveAccounts(accounts: TeacherAccount[]) {
-    fs.mkdirSync(path.dirname(this.accountsFile), { recursive: true, mode: 0o700 });
-    const temporary = `${this.accountsFile}.${crypto.randomUUID()}.tmp`;
-    try {
-      fs.writeFileSync(temporary, JSON.stringify(accounts, null, 2) + '\n', { mode: 0o600, flag: 'wx' });
-      fs.renameSync(temporary, this.accountsFile);
-    } finally {
-      if (fs.existsSync(temporary)) fs.unlinkSync(temporary);
-    }
-  }
+  private accounts(): TeacherAccount[] { return readAccounts('teacher') as TeacherAccount[]; }
+  private saveAccounts(accounts: TeacherAccount[]) { writeAccounts('teacher', accounts); }
 
   private getSecret(): Buffer {
     if (this.secret) return this.secret;
@@ -153,7 +136,7 @@ export class TeacherAuthService {
     }
     const accounts = this.accounts();
     let account = accounts.find((item) => item.username === normalized && item.active);
-    if (!account && process.env.NODE_ENV !== 'production') {
+    if (!account && process.env.NODE_ENV !== 'production' && process.env.ENABLE_LEGACY_ACCOUNT_PROVISIONING === 'true') {
       const candidate = this.accountFromSource(normalized, accounts);
       if (candidate && this.matchesInitialPassword(password, candidate.teacherId)) {
         candidate.passwordHash = this.hashPassword(candidate.teacherId);
@@ -216,6 +199,7 @@ export class TeacherAuthService {
     }
     account.passwordHash = this.hashPassword(newPassword);
     account.mustChangePassword = false;
+    account.revision = (account.revision ?? 0) + 1;
     const sessionVersion = (account.sessionVersion ?? 0) + 1;
     account.sessionVersion = sessionVersion;
     this.saveAccounts(accounts);

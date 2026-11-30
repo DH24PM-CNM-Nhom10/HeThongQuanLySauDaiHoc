@@ -15,6 +15,7 @@ import TeacherGradebook from "../teachers/TeacherGradebook";
 import TrainingOfficeAssignmentReadonly from "../training-office/TrainingOfficeAssignmentReadonly";
 import { verifySession, logoutSessions } from "../../lib/session-client";
 import { loginAccount } from "../../lib/login-client";
+import { loginDestination } from "../../lib/management-navigation";
 import { useRouter } from "next/navigation";
 
 // Có thể thay bằng /images/logo-agu.jpg khi lưu logo vào public/images.
@@ -43,6 +44,9 @@ const teacherLinks = [
 
 // Menu chuyên biệt Phòng đào tạo: giữ trang chủ, thông báo, giới thiệu, liên hệ.
 const trainingOfficeLinks = [
+  {href:"/phong-dao-tao",label:"Báo cáo tổng hợp",page:"office-overview"},
+  {href:"/phong-dao-tao/danh-muc",label:"Danh mục đào tạo",page:"office-catalogs"},
+  {href: "/phong-dao-tao/tai-khoan", label: "Quản lý tài khoản", page: "accounts-management"},
   { href: "/students", label: "Quản lý học viên", page: "student-management" },
   { href: "/teachers", label: "Giảng viên", page: "teacher-management" },
   { href: "/schedule", label: "Nhập lịch Excel", page: "schedule-import" },
@@ -235,7 +239,6 @@ export default function PublicHome({ page = "home" }: { page?: PublicPage }) {
     setLoginError("");
     try {
       const session = await loginAccount(inputUser, password);
-      await logoutSessions(session.role);
       localStorage.setItem("currentUser", JSON.stringify(session));
       localStorage.removeItem("aguAuthSource");
       window.dispatchEvent(new Event("agu-auth-changed"));
@@ -245,8 +248,7 @@ export default function PublicHome({ page = "home" }: { page?: PublicPage }) {
       setPassword("");
       setUsername("");
       setMenuMo(false);
-      if (session.role === "admin") router.replace("/admin");
-      else if (session.role === "training_office") router.replace("/assignment");
+      if (session.role === "admin" || session.role === "training_office") router.replace(loginDestination(session.role));
       else if (window.location.pathname === "/") router.refresh();
       else router.replace("/");
     } catch (error) {

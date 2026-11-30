@@ -1,2 +1,2 @@
-import TrainingCatalogs from "../../../components/catalogs/TrainingCatalogs";
-export default function Page() { return <TrainingCatalogs />; }
+import {redirect} from "next/navigation";
+export default function Page(){redirect("/phong-dao-tao/danh-muc");}

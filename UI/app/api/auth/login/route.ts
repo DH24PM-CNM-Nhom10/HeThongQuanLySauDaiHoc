@@ -1,98 +1,151 @@
 import { NextRequest, NextResponse } from "next/server";
 import { scryptSync, timingSafeEqual } from "node:crypto";
-import { getStore } from "../../../../lib/store";
 import {
   AGU_SESSION_COOKIE,
   AGU_SESSION_MAX_AGE,
   createAguSession,
   safeEqual,
-  type AguUser,
 } from "../../../../lib/agu-auth";
 
 export const runtime = "nodejs";
-
-// TÀI KHOẢN THỬ NGHIỆM CHO MÔI TRƯỜNG PHÁT TRIỂN.
-// Đăng nhập thật cần bảng tài khoản (mật khẩu hash) hoặc SSO của trường.
+const cookies = {
+  admin: AGU_SESSION_COOKIE,
+  training_office: "agu_training_office_session",
+  teacher: "agu_teacher_session",
+  student: "agu_student_grades_session",
+};
+const options = () => ({
+  path: "/",
+  httpOnly: true,
+  sameSite: "lax" as const,
+  secure: process.env.NODE_ENV === "production",
+});
+function reply(message: string, status: number) {
+  return NextResponse.json(
+    { message },
+    { status, headers: { "Cache-Control": "private, no-store" } },
+  );
+}
+function clearOtherSessions(
+  response: NextResponse,
+  keep: keyof typeof cookies,
+) {
+  for (const [role, name] of Object.entries(cookies))
+    if (role !== keep)
+      response.cookies.set(name, "", { ...options(), maxAge: 0 });
+}
 export async function POST(request: NextRequest) {
-  if (process.env.NODE_ENV === "production" && !process.env.AGU_ADMIN_PASSWORD_HASH) {
-    return NextResponse.json(
-      { message: "Chưa cấu hình hệ thống xác thực chính thức." },
-      { status: 503 },
-    );
-  }
-
-  const form: unknown = await request.json().catch(() => null);
-  if (!form || typeof form !== "object") {
-    return NextResponse.json({ message: "Dữ liệu đăng nhập không hợp lệ." }, { status: 400 });
-  }
-  const input = form as Record<string, unknown>;
-  const username = typeof input.username === "string" ? input.username.trim() : "";
-  const password = typeof input.password === "string" ? input.password : "";
-  if (!username || !password || username.length > 150 || password.length > 200) {
-    return NextResponse.json({ message: "Vui lòng nhập tài khoản và mật khẩu hợp lệ." }, { status: 400 });
-  }
-
-  const isProduction = process.env.NODE_ENV === "production";
-  const adminName = process.env.AGU_ADMIN_USERNAME || process.env.AGU_DEMO_ADMIN_USERNAME ||
-    (isProduction ? "" : "admin");
-  const adminPass = process.env.AGU_DEMO_ADMIN_PASSWORD ?? (isProduction ? "" : "admin");
-  const studentName = process.env.AGU_DEMO_STUDENT_USERNAME ?? "";
-  const studentPass = process.env.AGU_DEMO_STUDENT_PASSWORD ?? "";
-  if (process.env.NODE_ENV === "production" &&
-    (!process.env.AGU_SESSION_SECRET || process.env.AGU_SESSION_SECRET.length < 32 || process.env.AGU_SESSION_SECRET.startsWith("THAY_BANG_"))) {
-    return NextResponse.json({ message: "Chưa cấu hình AGU_SESSION_SECRET trên máy chủ." }, { status: 503 });
-  }
-  if ((!adminName && !studentName) || adminPass.startsWith("DAT_MAT_KHAU_") || studentPass.startsWith("DAT_MAT_KHAU_")) {
-    return NextResponse.json({ message: "Chưa cấu hình tài khoản thử nghiệm trong .env.local." }, { status: 503 });
-  }
-
-  let user: AguUser | null = null;
-  const encoded = process.env.AGU_ADMIN_PASSWORD_HASH || "";
-  const [algorithm, salt, expectedHash] = encoded.split(":");
-  let validAdminPassword = false;
-  if (algorithm === "scrypt" && /^[a-f0-9]{32}$/.test(salt || "") && /^[a-f0-9]{128}$/.test(expectedHash || "")) {
-    validAdminPassword = timingSafeEqual(scryptSync(password, Buffer.from(salt, "hex"), 64), Buffer.from(expectedHash, "hex"));
-  } else if (process.env.NODE_ENV !== "production" && adminPass) {
-    validAdminPassword = safeEqual(password, adminPass);
-  }
-  const normalizedUsername = username.toLowerCase();
-  const adminAliases = adminName.toLowerCase() === "admin"
-    ? ["admin", "admin@agu.edu.vn", "admin@student.agu.edu.vn"]
-    : [adminName.toLowerCase()];
-  if (adminName && adminAliases.includes(normalizedUsername) && validAdminPassword) {
-    user = { role: "admin", hoTen: "Quản lý Phòng Đào tạo" };
-  } else if (process.env.NODE_ENV !== "production" && studentName && studentPass && username.toLowerCase() === studentName.toLowerCase() && safeEqual(password, studentPass)) {
-    const lookup = (process.env.AGU_DEMO_STUDENT_CODE ?? studentName).trim().toLowerCase();
-    const students = getStore().students ?? [];
-    const found = students.find((row) =>
-      String(row.maHocVien ?? row.ma_hoc_vien ?? "").trim().toLowerCase() === lookup ||
-      String(row.email ?? "").trim().toLowerCase() === lookup,
-    );
-    if (!found) {
-      return NextResponse.json(
-        { message: "Tài khoản thử nghiệm chưa khớp học viên trong UI/db.json. Kiểm tra AGU_DEMO_STUDENT_CODE." },
-        { status: 503 },
+  const origin = request.headers.get("origin");
+  if (origin && origin !== request.nextUrl.origin)
+    return reply("Yêu cầu đăng nhập không hợp lệ.", 403);
+  const body: unknown = await request.json().catch(() => null);
+  if (!body || typeof body !== "object" || Array.isArray(body))
+    return reply("Vui lòng nhập tài khoản và mật khẩu hợp lệ.", 400);
+  const input = body as Record<string, unknown>,
+    username =
+      typeof input.username === "string"
+        ? input.username.trim().toLowerCase()
+        : "",
+    password = typeof input.password === "string" ? input.password : "";
+  if (!username || !password || username.length > 200 || password.length > 200)
+    return reply("Vui lòng nhập tài khoản và mật khẩu hợp lệ.", 400);
+  const adminName = (
+    process.env.AGU_ADMIN_USERNAME ||
+    process.env.AGU_DEMO_ADMIN_USERNAME ||
+    "admin"
+  )
+    .trim()
+    .toLowerCase();
+  const adminAliases =
+    adminName === "admin"
+      ? ["admin", "admin@agu.edu.vn", "admin@student.agu.edu.vn"]
+      : [adminName];
+  if (adminAliases.includes(username)) {
+    const production = process.env.NODE_ENV === "production",
+      encoded = process.env.AGU_ADMIN_PASSWORD_HASH || "";
+    if (
+      production &&
+      (!encoded ||
+        !process.env.AGU_SESSION_SECRET ||
+        process.env.AGU_SESSION_SECRET.length < 32 ||
+        process.env.AGU_SESSION_SECRET.startsWith("THAY_BANG_"))
+    )
+      return reply("Tài khoản quản trị chưa được cấu hình trên máy chủ.", 503);
+    let valid = false;
+    if (encoded) {
+      const [algorithm, salt, digest, ...extra] = encoded.split(
+        encoded.startsWith("scrypt$") ? "$" : ":",
       );
-    }
-    user = {
-      role: "student",
-      maHocVien: String(found.maHocVien ?? found.ma_hoc_vien ?? ""),
-      hoTen: String(found.hoTen ?? found.ho_ten ?? "Học viên"),
-      email: typeof found.email === "string" ? found.email : undefined,
-    };
+      if (
+        algorithm !== "scrypt" ||
+        extra.length ||
+        !/^[a-f0-9]{32}$/.test(salt || "") ||
+        !/^[a-f0-9]{128}$/.test(digest || "")
+      )
+        return reply("Cấu hình tài khoản quản trị không hợp lệ.", 503);
+      valid = timingSafeEqual(
+        scryptSync(password, Buffer.from(salt, "hex"), 64),
+        Buffer.from(digest, "hex"),
+      );
+    } else if (!production)
+      valid = safeEqual(
+        password,
+        process.env.AGU_DEMO_ADMIN_PASSWORD ?? "admin",
+      );
+    if (!valid) return reply("Tên đăng nhập hoặc mật khẩu không đúng.", 401);
+    const user = { role: "admin" as const, hoTen: "Quản trị hệ thống" },
+      response = NextResponse.json(
+        { success: true, user },
+        { headers: { "Cache-Control": "private, no-store" } },
+      );
+    clearOtherSessions(response, "admin");
+    response.cookies.set(AGU_SESSION_COOKIE, createAguSession(user), {
+      ...options(),
+      maxAge: AGU_SESSION_MAX_AGE,
+    });
+    return response;
   }
-
-  if (!user) {
-    return NextResponse.json({ message: "Tên đăng nhập hoặc mật khẩu không đúng." }, { status: 401 });
+  try {
+    const base = (process.env.NEST_API_URL || "http://127.0.0.1:3001").replace(
+      /\/$/,
+      "",
+    );
+    const upstream = await fetch(base + "/api/account-management/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password }),
+      cache: "no-store",
+      redirect: "manual",
+      signal: AbortSignal.timeout(15000),
+    });
+    const result = await upstream.json().catch(() => null);
+    if (!upstream.ok)
+      return reply(
+        typeof result?.message === "string"
+          ? result.message
+          : "Không thể đăng nhập. Vui lòng thử lại.",
+        upstream.status >= 400 ? upstream.status : 502,
+      );
+    const role = result?.user?.role;
+    if (!["training_office", "teacher", "student"].includes(role))
+      return reply("Phản hồi đăng nhập không hợp lệ.", 502);
+    const cookieName = cookies[role as keyof typeof cookies],
+      session = upstream.headers
+        .getSetCookie()
+        .find((value) => value.startsWith(cookieName + "="));
+    if (!session)
+      return reply("Không tạo được phiên đăng nhập. Vui lòng thử lại.", 502);
+    const response = NextResponse.json(
+      { success: true, user: result.user },
+      { headers: { "Cache-Control": "private, no-store" } },
+    );
+    clearOtherSessions(response, role);
+    response.headers.append("Set-Cookie", session);
+    return response;
+  } catch {
+    return reply(
+      "Không kết nối được máy chủ đăng nhập. Vui lòng thử lại.",
+      502,
+    );
   }
-
-  const response = NextResponse.json({ success: true, user });
-  response.cookies.set(AGU_SESSION_COOKIE, createAguSession(user), {
-    path: "/",
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: AGU_SESSION_MAX_AGE,
-  });
-  return response;
 }

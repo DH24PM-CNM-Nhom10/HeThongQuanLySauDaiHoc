@@ -3,50 +3,24 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { GraduationCap } from "lucide-react";
+import { managementNavigation } from "../../lib/management-navigation";
 
 const MOBILE_BREAKPOINT = 900;
 
-const adminGroups = [
-  {
-    label: "Tổng quan",
-    items: [{ href: "/admin", label: "Bảng điều khiển" }],
-  },
-  {
-    label: "Hồ sơ đào tạo",
-    items: [
-      { href: "/students", label: "Quản lý học viên" },
-      { href: "/teachers", label: "Quản lý giảng viên" },
-    ],
-  },
-  {
-    label: "Điều hành đào tạo",
-    items: [
-      { href: "/assignment", label: "Phân công giảng dạy" },
-      { href: "/schedule", label: "Quản lý thời khóa biểu" },
-      { href: "/thesis", label: "Tiến độ luận văn" },
-      { href: "/admin/thong-ke-diem", label: "Thống kê điểm số" },
-      { href: "/admin/thong-bao", label: "Quản lý thông báo" },
-      { href: "/kiem-tra-van-bang", label: "Hồ sơ và minh chứng" },
-    ],
-  },
-  {
-    label: "Dữ liệu",
-    items: [{ href: "/courses", label: "Danh mục môn học" },
-      { href: "/admin/danh-muc", label: "Danh mục đào tạo" }],
-  },
-  {
-    label: "Trang công khai",
-    items: [{ href: "/", label: "Cổng thông tin" }],
-  },
-];
+const adminGroups = managementNavigation.admin.groups;
+const officeGroups = managementNavigation.training_office.groups;
 
 const menuStudent = [
   { href: "/home", label: "Trang chủ thông báo", icon: "🏠", page: "home" },
   { href: "/profile", label: "Hồ sơ học viên", icon: "👤", page: "profile" },
   { href: "/grades", label: "Kết quả học tập", icon: "📝", page: "grades" },
   { href: "/schedule", label: "Thời khóa biểu", icon: "🗓️", page: "schedule" },
-  { href: "/tien-do-hoc-tap", label: "Tiến độ học tập", icon: "📈", page: "progress" },
+  {
+    href: "/tien-do-hoc-tap",
+    label: "Tiến độ học tập",
+    icon: "📈",
+    page: "progress",
+  },
 ];
 
 function isMobileViewport() {
@@ -57,25 +31,22 @@ function isMobileViewport() {
 export default function Sidebar({ role = "admin" }: { role?: string }) {
   const pathname = usePathname();
   const isStudent = role === "student";
-  const groups = role === "teacher"
-    ? [{ label: "Giảng dạy", items: [
-        { href: "/", label: "Cổng thông tin" },
-        { href: "/giang-vien/tra-cuu-diem", label: "Bảng điểm" },
-      ] }]
-    : role === "training_office"
-      ? [{ label: "Phòng đào tạo", items: [
-          { href: "/students", label: "Quản lý học viên" },
-          { href: "/teachers", label: "Quản lý giảng viên" },
-          { href: "/schedule", label: "Nhập thời khóa biểu Excel" },
-          { href: "/thesis", label: "Tiến độ luận văn" },
-          { href: "/courses", label: "Danh mục môn học" },
-          { href: "/phong-dao-tao/thong-bao", label: "Quản lý thông báo" },
-          { href: "/", label: "Cổng thông tin" },
-          { href: "/assignment", label: "Phân công giảng dạy" },
-          { href: "/phong-dao-tao/thong-ke-diem", label: "Thống kê điểm số" },
-          { href: "/kiem-tra-van-bang", label: "Hồ sơ và minh chứng" },
-        ] }]
-      : isStudent ? [{ label: "", items: menuStudent }] : adminGroups;
+  const groups =
+    role === "teacher"
+      ? [
+          {
+            label: "Giảng dạy",
+            items: [
+              { href: "/", label: "Cổng thông tin" },
+              { href: "/giang-vien/tra-cuu-diem", label: "Bảng điểm" },
+            ],
+          },
+        ]
+      : role === "training_office"
+        ? officeGroups
+        : isStudent
+          ? [{ label: "", items: menuStudent }]
+          : adminGroups;
   const [isOpen, setIsOpen] = useState(false);
 
   const toggleSidebar = () => {
@@ -125,14 +96,22 @@ export default function Sidebar({ role = "admin" }: { role?: string }) {
 
   return (
     <>
-      <aside id="sidebar" className={isStudent ? "sidebar" : "sidebar sidebar-admin"}>
+      <aside
+        id="sidebar"
+        className={isStudent ? "sidebar" : "sidebar sidebar-admin"}
+      >
         <div className="sidebar-brand">
-          <div className="brand-icon" aria-hidden="true">
-            {isStudent ? "🎓" : <GraduationCap size={24} />}
-          </div>
           <div className="brand-text">
             <strong>Đại học An Giang</strong>
-            <span>{isStudent ? "AGU SĐH" : "Quản lý đào tạo sau đại học"}</span>
+            <span>
+              {isStudent
+                ? "AGU SĐH"
+                : role === "training_office"
+                  ? managementNavigation.training_office.title
+                  : role === "admin"
+                    ? managementNavigation.admin.title
+                    : "Giảng viên"}
+            </span>
           </div>
           <button
             type="button"
@@ -145,23 +124,43 @@ export default function Sidebar({ role = "admin" }: { role?: string }) {
           </button>
         </div>
 
-        <nav className="sidebar-nav" aria-label="Điều hướng chính">
+        <nav
+          className="sidebar-nav"
+          aria-label={
+            role === "admin"
+              ? "Menu quản trị hệ thống"
+              : role === "training_office"
+                ? "Menu Phòng đào tạo"
+                : "Điều hướng chính"
+          }
+        >
           {groups.map(({ label, items }, index) => {
             const headingId = `sidebar-group-${index}`;
             return (
               <div key={label} className="sidebar-group">
-                {label && <h2 id={headingId} className="sidebar-group-title">{label}</h2>}
-                <ul className="sidebar-links" aria-labelledby={label ? headingId : undefined}>
+                {label && (
+                  <h2 id={headingId} className="sidebar-group-title">
+                    {label}
+                  </h2>
+                )}
+                <ul
+                  className="sidebar-links"
+                  aria-labelledby={label ? headingId : undefined}
+                >
                   {items.map((item) => (
                     <li key={item.href}>
                       <Link
                         href={item.href}
                         className={`nav-item ${pathname === item.href ? "active" : ""}`}
-                        aria-current={pathname === item.href ? "page" : undefined}
+                        aria-current={
+                          pathname === item.href ? "page" : undefined
+                        }
                         onClick={handleNavClick}
                       >
                         {"icon" in item && typeof item.icon === "string" && (
-                          <span className="nav-icon" aria-hidden="true">{item.icon}</span>
+                          <span className="nav-icon" aria-hidden="true">
+                            {item.icon}
+                          </span>
                         )}
                         <span>{item.label}</span>
                       </Link>

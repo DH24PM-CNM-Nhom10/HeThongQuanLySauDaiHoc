@@ -1,3 +1,4 @@
+import {readAccounts} from '../../../shared/account-files.cjs';
 import { isMasterStudent, isMasterAssignment } from '../../../shared/masters-scope.cjs';
 import { programSemester as getProgramSemester } from '../../../shared/program-period.cjs';
 import { requireManager } from '../common/management-access';
@@ -9,8 +10,8 @@ import { readStore, saveStore, projectRoot } from '../common/data-store';
 import { assignmentRoster } from '../common/enrollment-roster';
 import type { Request } from 'express';
 
-type OfficeAccount = { username: string; displayName: string; role: 'training_office'; passwordHash: string; active: boolean };
-type Payload = { sub: string; exp: number };
+type OfficeAccount = { username: string; displayName: string; role: 'training_office'; passwordHash: string; active: boolean; sessionVersion?: number };
+type Payload = { sub: string; exp: number; v?: number };
 export type OfficeIdentity = { role: 'training_office'; username: string; hoTen: string };
 type Teacher = { id?: string; shcc?: string; hoten?: string; t_dvi?: string; t_tdcmon?: string; t_cmdtao?: string };
 type Student = { trinhDo?: string; lop?: string; loaiChuongTrinh?: string; maNganh?: string; tenNganh?: string; ngayNhapHoc?: string | number };
@@ -61,36 +62,14 @@ function trackFromRaw(value: unknown): 'nghien_cuu' | 'ung_dung' | null {
 
 const COOKIE = 'agu_training_office_session';
 const MAX_AGE = 8 * 60 * 60;
-const DEMO_OFFICE_USERNAME = 'phongdaotao@agu.edu.vn';
-const DEMO_OFFICE_PASSWORD_HASH = 'scrypt$00112233445566778899aabbccddeeff$8e4eb4f77584df2bc9135e795dba0225cdf71917c43be53d739f71de52f60bf583e44cc831d66e5b89e041ffa7ed5d118ca1827ad05a865da5621560023d83e6';
 
 @Injectable()
 export class TrainingOfficeService {
-  private readonly accountPath = path.join(process.cwd(), '.training-office-account.local.json');
-  private readonly secretPath = path.join(process.cwd(), '.training-office-auth-secret');
-  private readonly assignmentPath = path.join(process.cwd(), '.training-assignments.local.json');
+  private readonly secretPath = path.join(projectRoot(), 'api', '.training-office-auth-secret');
   private secret: Buffer | null = null;
   private readonly attempts = new Map<string, { count: number; deadline: number }>();
 
-  private account(): OfficeAccount {
-    if (!fs.existsSync(this.accountPath)) {
-      if (process.env.NODE_ENV === 'production') {
-        throw new ServiceUnavailableException('Chưa tạo tài khoản Phòng đào tạo; chạy lệnh seed trước');
-      }
-      return {
-        role: 'training_office',
-        username: DEMO_OFFICE_USERNAME,
-        displayName: 'Phòng Đào tạo',
-        passwordHash: DEMO_OFFICE_PASSWORD_HASH,
-        active: true,
-      };
-    }
-    try {
-      const raw: unknown = JSON.parse(fs.readFileSync(this.accountPath, 'utf8'));
-      if (!raw || typeof raw !== 'object' || !('username' in raw) || !('passwordHash' in raw)) throw new Error('Invalid account');
-      return raw as OfficeAccount;
-    } catch { throw new ServiceUnavailableException('Không đọc được tài khoản Phòng đào tạo'); }
-  }
+  private accounts(): OfficeAccount[] { return readAccounts('training_office') as OfficeAccount[]; }
 
   private secretKey() {
     if (this.secret) return this.secret;
@@ -122,18 +101,17 @@ export class TrainingOfficeService {
     const now = Date.now();
     const old = this.attempts.get(key);
     if (old && old.deadline > now && old.count >= 5) throw new UnauthorizedException('Tạm khóa đăng nhập 15 phút');
-    const a = this.account();
-    const validPassword = this.matchesPassword(password, a.passwordHash) ||
-      (process.env.NODE_ENV !== 'production' && a.username === DEMO_OFFICE_USERNAME &&
-        this.matchesPassword(password, DEMO_OFFICE_PASSWORD_HASH));
-    if (!a.active || a.username !== user || !validPassword) {
+    const accounts = this.accounts();
+    if (!accounts.length) throw new ServiceUnavailableException("Chưa cấp tài khoản Phòng đào tạo. Admin cần tạo tài khoản trước.");
+    const a = accounts.find(row=>row.username.toLowerCase()===user);
+    if (!a || !a.active || !this.matchesPassword(password, a.passwordHash)) {
       const count = old && old.deadline > now ? old.count + 1 : 1;
       this.attempts.set(key, { count, deadline: now + 15 * 60_000 });
       throw new UnauthorizedException('Sai tên đăng nhập hoặc mật khẩu');
     }
     this.attempts.delete(key);
     const identity: OfficeIdentity = { role: 'training_office', username: a.username, hoTen: a.displayName };
-    const body = Buffer.from(JSON.stringify({ sub: a.username, exp: Math.floor(now / 1000) + MAX_AGE }), 'utf8').toString('base64url');
+    const body = Buffer.from(JSON.stringify({ sub: a.username, exp: Math.floor(now / 1000) + MAX_AGE, v: a.sessionVersion ?? 0 }), 'utf8').toString('base64url');
     const mac = crypto.createHmac('sha256', this.secretKey()).update(body).digest('base64url');
     return { identity, session: `${body}.${mac}` };
   }
@@ -148,8 +126,8 @@ export class TrainingOfficeService {
     if (received.length !== expect.length || !crypto.timingSafeEqual(expect, received)) throw new UnauthorizedException('Phiên không hợp lệ');
     let payload: Payload;
     try { payload = JSON.parse(Buffer.from(body, 'base64url').toString('utf8')); } catch { throw new UnauthorizedException('Phiên không hợp lệ'); }
-    const a = this.account();
-    if (!payload || payload.exp <= Date.now() / 1000 || payload.sub !== a.username || !a.active) throw new UnauthorizedException('Phiên hết hạn hoặc bị khóa');
+    const a = this.accounts().find(row=>row.username===payload?.sub);
+    if (!payload || !Number.isFinite(payload.exp) || payload.exp <= Date.now() / 1000 || !a || !a.active || (payload.v ?? 0)!==(a.sessionVersion ?? 0)) throw new UnauthorizedException('Phiên hết hạn hoặc bị khóa');
     return { role: 'training_office', username: a.username, hoTen: a.displayName };
   }
 

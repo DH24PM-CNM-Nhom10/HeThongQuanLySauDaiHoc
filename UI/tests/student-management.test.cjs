@@ -1,3 +1,8 @@
+const accountTestFs = require('node:fs'), accountTestOs = require('node:os'), accountTestPath = require('node:path');
+const accountTestRoot = accountTestFs.mkdtempSync(accountTestPath.join(accountTestOs.tmpdir(), 'qldt-auto-account-routes-'));
+process.env.QLDT_DATA_ROOT = accountTestRoot;
+require('node:test').after(() => accountTestFs.rmSync(accountTestRoot, {recursive:true, force:true}));
+global.fetch=async(_url,options)=>Response.json({user:{role:'training_office'}},{status:options?.headers?.cookie?.includes('agu_training_office_session=fixture')?200:401});
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -24,7 +29,7 @@ const entity = load(path.join(root, 'app/api/[entity]/route')), exportRoute = lo
 const auth = load(path.join(root, 'lib/agu-auth'));
 const ctx = { params: Promise.resolve({ entity: 'students' }) };
 function request(method, url, body, cookie) {
-  return new NextRequest('http://localhost:3000' + url, { method, headers: { 'content-type': 'application/json', cookie: cookie || `${auth.AGU_SESSION_COOKIE}=${auth.createAguSession({ role: 'admin' })}` }, ...(body ? { body: JSON.stringify(body) } : {}) });
+  return new NextRequest('http://localhost:3000' + url, { method, headers: { 'content-type': 'application/json', cookie: cookie || 'agu_training_office_session=fixture' }, ...(body ? { body: JSON.stringify(body) } : {}) });
 }
 function fixture() {
   store = { students: [
@@ -92,4 +97,71 @@ test('Thesis updates save only progress fields, validate dates and advisors, and
   assert.equal(store.studentHistory[0].action, 'update-thesis');
   assert.equal((await send({ tenLuanVan: 'Đề tài ghi đè' })).status, 409);
   assert.equal(writes, 1);
+});
+
+
+test('Office saves supplementary records and exports graduation and language recognition separately', async () => {
+  fixture();
+  const changes = { maHocVien: 'S1', danToc: 'Kinh', namTuyenSinh: '2025', trangThai: 'Đã tốt nghiệp', ngayChuyenTrangThai: '2026-11-01', ngayTotNghiep: '2026-10-20', soQDTN: '123/QD', ngayQDTN: '2026-11-01', loaiTotNghiep: 'Giỏi', trangThaiCDRTA: 'Đã công nhận', chuanDauRaTA: 'Bậc 3/6', ngayCongNhanCDRTA: '2026-09-10', soQDCongNhanCDRTA: '45/QD', ghiChuCDRTA: 'Đối chiếu hồ sơ chính thức' };
+  const response = await entity.PUT(request('PUT', '/api/students', changes), ctx);
+  assert.equal(response.status, 200);
+  for (const [key, value] of Object.entries(changes)) assert.equal(store.students[0][key], value);
+  assert.equal(store.studentHistory[0].before.trangThai, 'Đang học');
+  assert.equal(store.studentHistory[0].after.ngayQDTN, '2026-11-01');
+  const exported = await exportRoute.GET(request('GET', '/api/export?entity=students&search=S1'));
+  const book = XLSX.read(Buffer.from(await exported.arrayBuffer()), { type: 'buffer' });
+  const row = XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]])[0];
+  assert.equal(row['Ngày tốt nghiệp'], '2026-10-20');
+  assert.equal(row['Ngày quyết định tốt nghiệp'], '2026-11-01');
+  assert.equal(row['Số quyết định tốt nghiệp'], '123/QD');
+  assert.equal(row['Công nhận chuẩn đầu ra ngoại ngữ'], 'Đã công nhận');
+  assert.equal(row['Dân tộc'], 'Kinh');
+});
+
+test('Invalid new dates, decision pairs and unconfirmed language recognition never write data', async () => {
+  for (const fields of [
+    { namTuyenSinh: '20x5' }, { danToc: {} }, { ngayQDTN: '2026-02-30', soQDTN: '123' },
+    { soQDTN: '123' }, { ngayQDTN: '2026-11-01' },
+    { trangThai: 'Bảo lưu' }, { trangThai: 'Bảo lưu', ngayChuyenTrangThai: '2024-01-01' },
+    { trangThaiCDRTA: 'Đã công nhận' },
+    { trangThaiCDRTA: 'Đã công nhận', chuanDauRaTA: 'B1', ngayCongNhanCDRTA: '2026-02-30' },
+    { trangThaiCDRTA: 'Chưa công nhận', ngayCongNhanCDRTA: '2026-11-01' },
+    { trangThaiCDRTA: 'Tự động đạt' }, { ghiChuCDRTA: 'x'.repeat(2001) },
+  ]) {
+    fixture();
+    const response = await entity.PUT(request('PUT', '/api/students', { maHocVien: 'S1', ...fields }), ctx);
+    assert.equal(response.status, 400, JSON.stringify(fields));
+    assert.equal(writes, 0); assert.equal(store.studentHistory.length, 0);
+  }
+});
+
+test('Recognition and graduation metadata do not automatically graduate a student or invent legacy data', async () => {
+  fixture();
+  assert.equal((await entity.PUT(request('PUT', '/api/students', { maHocVien: 'S1', trangThaiCDRTA: 'Đã công nhận', chuanDauRaTA: 'Bậc 3/6', ngayCongNhanCDRTA: '2026-11-01', soQDTN: '123', ngayQDTN: '2026-11-02' }), ctx)).status, 200);
+  assert.equal(store.students[0].trangThai, 'Đang học');
+  assert.equal(store.students[0].ngayTotNghiep, undefined);
+  assert.equal(store.students[0].danToc, undefined);
+  assert.equal((await entity.PUT(request('PUT', '/api/students', { maHocVien: 'S2', hoTen: 'Tên được sửa' }), ctx)).status, 200);
+  assert.equal(store.students[1].ngayQDTN, undefined);
+  assert.equal(store.students[1].trangThaiCDRTA, undefined);
+  const denied = await entity.PUT(request('PUT', '/api/students', { maHocVien: 'S1', trangThaiCDRTA: 'Chưa công nhận' }, 'agu_student_session=fixture'), ctx);
+  assert.equal(denied.status, 403);
+});
+
+
+test('Adding a student creates the email account with student-code password and rejects missing email', async () => {
+  fixture();
+  const profile = { maHocVien: 'SNEW', hoTen: 'Học viên mới', lop: 'L1', maNganh: 'N1', tenNganh: 'Ngành 1', trangThai: 'Đang học' };
+  assert.equal((await entity.POST(request('POST', '/api/students', profile), ctx)).status, 400);
+  assert.equal(writes, 0);
+  const response = await entity.POST(request('POST', '/api/students', {...profile, email:' New.Student@Example.edu.vn '}), ctx);
+  const result = await response.json();
+  assert.equal(response.status, 200, JSON.stringify(result));
+  assert.equal(result.account.username, 'new.student@example.edu.vn');
+  assert.equal(JSON.stringify(result).includes('passwordHash'), false);
+  const account = require('../../shared/account-files.cjs').readAccounts('student').find(a=>a.maHocVien==='SNEW');
+  const [,salt,digest] = account.passwordHash.split('$');
+  assert.equal(require('node:crypto').scryptSync('SNEW', Buffer.from(salt,'hex'),64).toString('hex'), digest);
+  assert.equal(store.students.at(-1).email, 'new.student@example.edu.vn');
+  assert.equal(account.mustChangePassword, false);
 });

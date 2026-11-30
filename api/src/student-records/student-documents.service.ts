@@ -15,7 +15,7 @@ export class StudentDocumentsService {
   constructor(private readonly students: StudentRecordsService, private readonly office: TrainingOfficeService) {}
   private actor(req: Request) {
     try { const manager = requireManager(req, this.office); return { manager: true, code: '', name: manager.username }; }
-    catch { const student = this.students.fromRequest(req); return { manager: false, code: student.maHocVien, name: student.maHocVien }; }
+    catch (error) { if(error instanceof ForbiddenException)throw error; const student = this.students.fromRequest(req); return { manager: false, code: student.maHocVien, name: student.maHocVien }; }
   }
   private directory() { return path.resolve(process.env.QLDT_UPLOAD_DIR || path.join(projectRoot(), 'api/storage/student-documents')); }
   private publicRecord(row: Record<string, unknown>) {

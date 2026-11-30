@@ -1,9 +1,9 @@
 import { Controller, Get, Post, Put, Delete, Param, Body, Query, Logger, BadRequestException, UseGuards } from '@nestjs/common';
-import { AdminSessionGuard } from '../common/admin-session.guard';
+import { TrainingOfficeGuard } from '../common/training-office.guard';
 import { EntitiesService } from './entities.service';
 
 @Controller('api')
-@UseGuards(AdminSessionGuard)
+@UseGuards(TrainingOfficeGuard)
 export class EntitiesController {
   private readonly logger = new Logger(EntitiesController.name);
 

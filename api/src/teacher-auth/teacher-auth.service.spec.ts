@@ -12,7 +12,10 @@ describe('Teacher password onboarding and change', () => {
   let oldSecret: string | undefined;
   let oldNodeEnv: string | undefined;
 
+  let oldProvisioning: string | undefined;
   beforeEach(() => {
+    oldProvisioning = process.env.ENABLE_LEGACY_ACCOUNT_PROVISIONING;
+    process.env.ENABLE_LEGACY_ACCOUNT_PROVISIONING = "true";
     oldRoot = process.env.QLDT_DATA_ROOT;
     oldSecret = process.env.TEACHER_AUTH_SECRET;
     oldNodeEnv = process.env.NODE_ENV;
@@ -39,6 +42,8 @@ describe('Teacher password onboarding and change', () => {
   });
 
   afterEach(() => {
+    if (oldProvisioning === undefined) delete process.env.ENABLE_LEGACY_ACCOUNT_PROVISIONING;
+    else process.env.ENABLE_LEGACY_ACCOUNT_PROVISIONING = oldProvisioning;
     if (oldRoot === undefined) delete process.env.QLDT_DATA_ROOT;
     else process.env.QLDT_DATA_ROOT = oldRoot;
     if (oldSecret === undefined) delete process.env.TEACHER_AUTH_SECRET;

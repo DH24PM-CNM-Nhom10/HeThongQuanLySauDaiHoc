@@ -6,7 +6,7 @@
 .workspace button, .dialog button { padding: 8px 12px; border: 1px solid #c7d4df; border-radius: 5px; background: #fff; color: inherit; font: inherit; cursor: pointer; }
 .workspace button:disabled, .dialog button:disabled { opacity: .55; cursor: default; }
 .workspace .exportButton { background: #08734e; color: #fff; border-color: transparent; font-weight: 600; }
-.workspace .reloadButton { background: #1757b8; color: #fff; border-color: transparent; font-weight: 600; }
+.workspace .reloadButton { background: var(--management-primary, #1757b8); color: #fff; border-color: transparent; font-weight: 600; }
 .workspace .detailButton { background: #cce8ff; color: #154f82; border-color: transparent; font-weight: 600; }
 .workspace .edit { background: #facc15; color: #422006; border-color: transparent; font-weight: 600; }
 .workspace :is(.exportButton, .reloadButton, .detailButton, .edit):hover:not(:disabled) { filter: brightness(.94); }

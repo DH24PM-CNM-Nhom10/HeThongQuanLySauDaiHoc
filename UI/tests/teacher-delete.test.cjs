@@ -1,3 +1,4 @@
+global.fetch=async(_url,options)=>Response.json({user:{role:'training_office'}},{status:options?.headers?.cookie?.includes('agu_training_office_session=fixture')?200:401});
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -28,9 +29,9 @@ function load(file) {
 const { DELETE } = load(path.join(root, 'app/api/[entity]/route'));
 const auth = load(path.join(root, 'lib/agu-auth'));
 const ctx = { params: Promise.resolve({ entity: 'teachers' }) };
-function request(role = 'admin') {
+function request(role = 'office') {
   return new NextRequest('http://localhost:3000/api/teachers?id=GV001', {
-    method: 'DELETE', headers: { cookie: `${auth.AGU_SESSION_COOKIE}=${auth.createAguSession({ role })}` },
+    method: 'DELETE', headers: { cookie: role==='office'?'agu_training_office_session=fixture':`${auth.AGU_SESSION_COOKIE}=${auth.createAguSession({ role })}` },
   });
 }
 function fixture(extra = {}) {

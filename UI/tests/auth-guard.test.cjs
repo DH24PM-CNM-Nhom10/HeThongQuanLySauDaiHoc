@@ -44,13 +44,13 @@ test('Guest access to protected pages still redirects to home', async () => {
 test('First login stays on public pages while role restrictions still apply', async () => {
   assert.deepEqual(await destinations('/thong-bao', { role: 'student', mustChangePassword: true }), []);
   assert.deepEqual(await destinations('/students', { role: 'student' }), ['/home']);
-  assert.deepEqual(await destinations('/admin', { role: 'training_office' }), ['/assignment']);
+  assert.deepEqual(await destinations('/admin', { role: 'training_office' }), ['/phong-dao-tao']);
   assert.deepEqual(await destinations('/login', { role: 'admin' }), ['/admin']);
   assert.deepEqual(await destinations('/lien-he', { role: 'student' }), []);
 });
 
-test('Admin can manage schedules while other role restrictions remain enforced', async () => {
-  assert.deepEqual(await destinations('/schedule', { role: 'admin' }), []);
+test('Schedules belong to training office and the student personal view', async () => {
+  assert.deepEqual(await destinations('/schedule', { role: 'admin' }), ['/admin']);
   assert.deepEqual(await destinations('/schedule', { role: 'student' }), []);
   assert.deepEqual(await destinations('/schedule', { role: 'training_office' }), []);
   assert.deepEqual(await destinations('/schedule', { role: 'teacher' }), ['/giang-vien/tra-cuu-diem']);
@@ -98,8 +98,8 @@ test('Management shell stays mounted during navigation and background session ve
     assert.equal(managementShell(h.navigate('/admin')), false);
     h.pending.shift()({ role: 'admin' }); await tick();
     assert.equal(managementShell(h.render()), true);
-    assert.equal(managementShell(h.navigate('/students')), true, 'Sidebar must remain visible while verification is pending');
-    assert.equal(managementShell(h.navigate('/teachers')), true);
+    assert.equal(managementShell(h.navigate('/admin/tai-khoan')), true, 'Sidebar must remain visible while verification is pending');
+    assert.equal(managementShell(h.navigate('/admin/nhat-ky')), true);
     h.pending.shift()(null); await tick();
     assert.equal(managementShell(h.render()), true, 'Obsolete navigation response cannot unmount the current shell');
     h.pending.shift()({ role: 'admin' }); await tick();
@@ -111,11 +111,26 @@ test('Management shell stays mounted during navigation and background session ve
 test('Logout and expired sessions still remove protected content and redirect home', async () => {
   const h = navigationHarness();
   try {
-    h.navigate('/students'); h.pending.shift()({ role: 'admin' }); await tick();
+    h.navigate('/admin/tai-khoan'); h.pending.shift()({ role: 'admin' }); await tick();
     assert.equal(managementShell(h.render()), true);
     assert.equal(managementShell(h.authChanged()), false, 'Account changes immediately hide protected content');
     h.pending.shift()(null); await tick();
     assert.equal(managementShell(h.render()), false);
     assert.deepEqual(h.redirects, ['/']);
   } finally { h.close(); }
+});
+
+test('Account management pages follow the Admin and training office hierarchy',async()=>{
+ assert.deepEqual(await destinations('/admin/tai-khoan',{role:'admin'}),[]);
+ assert.deepEqual(await destinations('/admin/tai-khoan',{role:'training_office'}),['/phong-dao-tao']);
+ assert.deepEqual(await destinations('/phong-dao-tao/tai-khoan',{role:'training_office'}),[]);
+ assert.deepEqual(await destinations('/phong-dao-tao/tai-khoan',{role:'admin'}),['/admin']);
+ assert.deepEqual(await destinations('/phong-dao-tao/tai-khoan',{role:'student'}),['/home']);
+});
+
+test('Admin cannot open training operations while office retains all business pages',async()=>{
+ for(const path of ['/students','/teachers','/assignment','/schedule','/thesis','/courses','/kiem-tra-van-bang','/phong-dao-tao/danh-muc']){
+  assert.deepEqual(await destinations(path,{role:'admin'}),['/admin']);assert.deepEqual(await destinations(path,{role:'training_office'}),[]);
+ }
+ for(const path of ['/admin','/admin/tai-khoan','/admin/nhat-ky'])assert.deepEqual(await destinations(path,{role:'training_office'}),['/phong-dao-tao']);
 });

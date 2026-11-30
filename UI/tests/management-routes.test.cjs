@@ -1,13 +1,18 @@
+const accountTestFs = require('node:fs'), accountTestOs = require('node:os'), accountTestPath = require('node:path');
+const accountTestRoot = accountTestFs.mkdtempSync(accountTestPath.join(accountTestOs.tmpdir(), 'qldt-auto-account-routes-'));
+process.env.QLDT_DATA_ROOT = accountTestRoot;
+require('node:test').after(() => accountTestFs.rmSync(accountTestRoot, {recursive:true, force:true}));
+global.fetch=async(_url,options)=>Response.json({user:{role:'training_office'}},{status:options?.headers?.cookie?.includes('agu_training_office_session=fixture')?200:401});
 const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const vm=require('node:vm');const ts=require('typescript');const XLSX=require('xlsx');const {NextRequest}=require('next/server');
 process.env.AGU_SESSION_SECRET='extended-management-tests-secret-32-characters';const root=path.resolve(__dirname,'..'),cache=new Map();let store,writes;
 function load(file){if(file.endsWith('.json'))return require(file);if(file.endsWith('.cjs'))return require(file);file+='.ts';if(file===path.join(root,'lib/store.ts'))return {getStore:()=>store,saveStoreToFile:()=>writes++};if(cache.has(file))return cache.get(file).exports;const module={exports:{}};cache.set(file,module);const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;vm.runInThisContext(`(function(require,module,exports){${code}\n})`)(n=>n.startsWith('.')?load(path.resolve(path.dirname(file),n)):require(n),module,module.exports);return module.exports;}
 const auth=load(path.join(root,'lib/agu-auth')),teacher=load(path.join(root,'app/api/teachers/manage/route')),schedule=load(path.join(root,'app/api/schedule/import/route')),academic=load(path.join(root,'app/api/academic/route'));
-function request(method,url,body,authorized=true){const headers={cookie:authorized?`${auth.AGU_SESSION_COOKIE}=${auth.createAguSession({role:'admin'})}`:''};if(!(body instanceof FormData))headers['content-type']='application/json';return new NextRequest('http://localhost:3000'+url,{method,headers,...(body?{body:body instanceof FormData?body:JSON.stringify(body)}:{})});}
+function request(method,url,body,authorized=true){const headers={cookie:authorized?'agu_training_office_session=fixture':''};if(!(body instanceof FormData))headers['content-type']='application/json';return new NextRequest('http://localhost:3000'+url,{method,headers,...(body?{body:body instanceof FormData?body:JSON.stringify(body)}:{})});}
 function fixture(){store={students:[{maHocVien:'S1',hoTen:'HV',lop:'L1'}],teachers:[],teacherHistory:[],schedule:[],scheduleHistory:[],academicTerms:[{schoolYear:"2026-2027",semester:"1",startDate:"2026-08-01",endDate:"2027-01-31"}],teachingAssignments:[{id:'A1',classCode:'L1',teacherId:'T1',courseCode:'C1',schoolYear:'2026-2027',semester:'1'}],academicPolicies:[],academicPlans:[],academicHistory:[],thesisWorkflows:[]};writes=0;}
 test('Teacher form creates/edits with uniqueness checks and refuses linked deletion',async()=>{
  fixture();let body={shcc:'T1',hoten:'Giảng viên 1',t_dvi:'Khoa 1',email:'gv1@example.edu.vn'};
  assert.equal((await teacher.POST(request('POST','/api/teachers/manage',body,false))).status,403);assert.equal(writes,0);
- assert.equal((await teacher.POST(request('POST','/api/teachers/manage',body))).status,200);assert.equal(writes,1);assert.equal((await teacher.POST(request('POST','/api/teachers/manage',body))).status,409);
+ const createdResponse=await teacher.POST(request('POST','/api/teachers/manage',body));assert.equal(createdResponse.status,200,JSON.stringify(await createdResponse.json()));assert.equal(writes,1);const createdAccount=require('../../shared/account-files.cjs').readAccounts('teacher')[0];assert.equal(createdAccount.username,'gv1@example.edu.vn');assert.ok(createdAccount.passwordHash.startsWith('scrypt$'));assert.equal((await teacher.POST(request('POST','/api/teachers/manage',body))).status,409);
  body={...store.teachers[0],t_dvi:'Khoa 2',previous:{...store.teachers[0]}};assert.equal((await teacher.PUT(request('PUT','/api/teachers/manage',body))).status,200);assert.equal(store.teachers[0].t_dvi,'Khoa 2');
  assert.equal((await teacher.PUT(request('PUT','/api/teachers/manage',body))).status,409);
  assert.equal((await teacher.DELETE(request('DELETE','/api/teachers/manage',{shcc:'T1',previous:store.teachers[0]}))).status,409);
@@ -61,4 +66,16 @@ test('External program configuration is removed and course references are read o
  assert.equal((await route.POST()).status,410);
  const response=await route.GET(request('GET','/api/courses'));assert.equal(response.status,200);
  const body=await response.json();assert.equal(body.readOnly,true);assert.ok(!body.courses.some(c=>c.code==='DOC'));assert.ok(body.courses.every(c=>c.gpaWeight===undefined));assert.equal(writes,0);assert.equal(store.courses.length,2);
+});
+
+test('Admin is denied all business APIs without changing records',async()=>{
+ fixture();const before=JSON.stringify(store);
+ const req=(method,url,body)=>new NextRequest('http://localhost:3000'+url,{method,headers:{cookie:`${auth.AGU_SESSION_COOKIE}=${auth.createAguSession({role:'admin'})}`,'content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
+ const entity=load(path.join(root,'app/api/[entity]/route'));
+ for(const name of ['students','teachers','thesis','schedule','grades','assignments'])assert.equal((await entity.GET(req('GET','/api/'+name),{params:Promise.resolve({entity:name})})).status,403);
+ assert.equal((await entity.POST(req('POST','/api/students',{maHocVien:'S9'}),{params:Promise.resolve({entity:'students'})})).status,403);
+ for(const [file,url] of [['app/api/catalogs/route','/api/catalogs'],['app/api/export/route','/api/export?entity=teachers'],['app/api/stats/route','/api/stats'],['app/api/warnings/route','/api/warnings'],['app/api/courses/route','/api/courses'],['app/api/schedule/terms/route','/api/schedule/terms']])assert.equal((await load(path.join(root,file)).GET(req('GET',url))).status,403);
+ assert.equal((await teacher.POST(req('POST','/api/teachers/manage',{}))).status,403);
+ assert.equal((await load(path.join(root,'app/api/catalogs/route')).POST(req('POST','/api/catalogs',{kind:'major',code:'N9',name:'X'}))).status,403);
+ assert.equal(JSON.stringify(store),before);assert.equal(writes,0);
 });

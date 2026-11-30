@@ -1,7 +1,6 @@
 import { NextRequest } from "next/server";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
 import { getDb } from "../../../lib/mysql";
-import { requireAdmin } from "../../../lib/admin-api";
 import { noticeError, noticeResponse, noticeValues, parseNotice, requireNoticeManager } from "../../../lib/notice-api";
 
 export const runtime = "nodejs";

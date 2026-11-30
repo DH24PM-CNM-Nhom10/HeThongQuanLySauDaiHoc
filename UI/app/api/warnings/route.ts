@@ -1,10 +1,10 @@
 import { isMasterStudent } from "../../../../shared/masters-scope.cjs";
-import { requireAdmin } from "../../../lib/admin-api";
+import { requireStudentManager } from "../../../lib/student-manager";
 import { NextRequest, NextResponse } from "next/server";
 import { getStore } from "../../../lib/store";
 
 export async function GET(req: NextRequest) {
-  const denied = requireAdmin(req);
+  const denied = await requireStudentManager(req);
   if (denied) return denied;
   try {
     const memoryStore = getStore();

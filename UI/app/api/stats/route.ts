@@ -1,11 +1,11 @@
 import { isMasterStudent, isMasterAssignment, isMasterSchedule } from "../../../../shared/masters-scope.cjs";
 import { savedScores } from "../../../../shared/course-grading.cjs";
-import { requireAdmin } from "../../../lib/admin-api";
+import { requireStudentManager } from "../../../lib/student-manager";
 import { NextResponse } from "next/server";
 import { getStore } from "../../../lib/store";
 
 export async function GET(req: Request) {
-  const denied = requireAdmin(req);
+  const denied = await requireStudentManager(req);
   if (denied) return denied;
   try {
     const memoryStore = getStore();
