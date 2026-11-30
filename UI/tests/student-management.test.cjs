@@ -165,3 +165,34 @@ test('Adding a student creates the email account with student-code password and 
   assert.equal(store.students.at(-1).email, 'new.student@example.edu.vn');
   assert.equal(account.mustChangePassword, false);
 });
+
+
+test('New training management APIs enforce office permissions and store versioned admission data', async()=>{
+ fixture();store.classifications=[];store.admissionPlans=[];store.trainingManagementHistory=[];
+ const route=load(path.join(root,'app/api/training-management/route'));
+ const body={type:'admissions',year:'2026',majorCode:'N1',annualTarget:35,target1:35,admitted1:14,enrolled1:14,target2:21,admitted2:0,enrolled2:0,existingLearners:62,capacity:66};
+ assert.equal((await route.POST(request('POST','/api/training-management',body,'invalid=cookie'))).status,403);assert.equal(writes,0);
+ assert.equal((await route.POST(request('POST','/api/training-management',body))).status,200);assert.equal(writes,1);
+ assert.equal(store.trainingManagementHistory[0].actor,'training_office');
+ assert.equal((await route.POST(request('POST','/api/training-management',body))).status,409);assert.equal(writes,1);
+ const result=await (await route.GET(request('GET','/api/training-management?type=admissions'))).json();assert.equal(result.data[0].remaining,-10);assert.equal(result.data[0].rate,14/35);
+ assert.equal((await route.PUT(request('PUT','/api/training-management',{...body,revision:0,enrolled1:15}))).status,400);assert.equal(writes,1);
+});
+test('Thesis decisions persist through both student and thesis workflows and export',async()=>{
+ fixture();const route=load(path.join(root,'app/api/students/thesis/route'));const {thesisValues}=require('../../shared/thesis-progress.cjs');
+ const changes={loaiDeTai:'Đề án',tenLuanVan:'Đề án ứng dụng',soQDGiaoDeTai:'01/QD',soQDChamLV:'02/QD',ngayQDChamLV:'2026-11-30',mienBaoVe:'Có',canCuMienBaoVe:'Quyết định chính thức'};
+ const r=await route.PATCH(request('PATCH','/api/students/thesis',{maHocVien:'S1',changes,previous:thesisValues(store.students[0])}));assert.equal(r.status,200);
+ assert.equal(store.students[0].loaiDeTai,'Đề án');assert.equal(store.students[0].trangThai,'Đang học');
+ assert.equal((await entity.PUT(request('PUT','/api/students',{maHocVien:'S1',canCuMienBaoVe:''}),ctx)).status,400);
+ const exported=await exportRoute.GET(request('GET','/api/export?entity=students&search=S1'));const book=XLSX.read(Buffer.from(await exported.arrayBuffer()),{type:'buffer'});const row=XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]])[0];assert.equal(row['Loại đề tài'],'Đề án');assert.equal(row['Số quyết định giao đề tài'],'01/QD');
+});
+
+
+test('Graduation and language filters match the exported learner list',async()=>{
+ fixture();Object.assign(store.students[0],{trangThaiCDRTA:'Đã công nhận',chuanDauRaTA:'B1',ngayCongNhanCDRTA:'2026-11-01',soQDTN:'123',ngayQDTN:'2026-11-30'});
+ for(const query of ['recognition=recognized','graduation=recorded']){
+ const result=await(await entity.GET(request('GET','/api/students?'+query),ctx)).json();assert.equal(result.pagination.total,1);assert.equal(result.data[0].maHocVien,'S1');
+ const r=await exportRoute.GET(request('GET','/api/export?entity=students&'+query));const book=XLSX.read(Buffer.from(await r.arrayBuffer()),{type:'buffer'});const rows=XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]]);assert.equal(rows.length,1);assert.equal(rows[0]['Mã học viên'],'S1');
+ }
+ assert.equal(filterStudents(store.students,{recognition:'pending'}).length,2);
+});

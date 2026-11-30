@@ -169,3 +169,18 @@ Thêm học viên tại `/students` hoặc giảng viên tại `/teachers` yêu 
 - Kiểm tra email trùng tài khoản/hồ sơ, kể cả khác vai trò; không ghi đè tài khoản đã có. Khi lưu hồ sơ thất bại, tài khoản vừa tạo được hoàn tác trong cùng khóa ghi tài khoản.
 
 Quy tắc này áp dụng hồ sơ thêm mới, không cấp lại hàng loạt hoặc đổi mật khẩu các tài khoản cũ. Email và tên giảng viên bắt buộc điền từ thông tin chính thức; không tự đoán email từ họ tên. Việc đăng nhập vẫn không tự tạo tài khoản. Tài khoản cũ chưa được cấp vẫn có thể được Phòng đào tạo quản lý riêng.
+
+
+## Các nhóm quản lý theo file Excel
+
+Phòng đào tạo có các trang riêng trong sidebar, trang chủ vẫn chỉ hiện tổng quan:
+- `/students`: hồ sơ cá nhân/học tập; luận văn/đề án bổ sung loại đề tài, số quyết định giao đề tài, số/ngày quyết định chấm, ngày quyết định gia hạn và căn cứ miễn bảo vệ.
+- `/thesis`: cùng dữ liệu luận văn/đề án, cập nhật có kiểm tra phiên bản; các trường bổ sung có trong bảng, chi tiết và Excel. Miễn bảo vệ cần căn cứ chính thức, không tự xác định từ điểm hoặc tự xét tốt nghiệp.
+- `/phong-dao-tao/tot-nghiep`: bảng quyết định/kết quả tốt nghiệp, lọc đã ghi nhận hoặc chưa đủ thông tin quyết định.
+- `/phong-dao-tao/ngoai-ngu`: bảng kết quả công nhận ngoại ngữ, lọc đã/chưa công nhận. Hai trang dùng hồ sơ học viên gốc, không nhân bản dữ liệu; chỉ Phòng đào tạo chỉnh sửa.
+- `/teachers`: thêm ngày sinh, đơn vị cấp trên, mã/tên ngạch, quốc gia đào tạo; chọn mã ngành chuyên môn TT74 để tự hiện lĩnh vực/nhóm ngành/ngành. Chọn nhiều ngành tham gia giảng dạy từ danh mục ngành thạc sĩ. Giảng viên xem metadata của chính mình trong hồ sơ cá nhân.
+- `/phong-dao-tao/tt74`: danh mục 553 mã từ sheet TT74 của workbook người dùng cung cấp, phân cấp 2/4/6 chữ số. Tham chiếu tại `UI/data/tt74.json`, không tự xác nhận đây là phiên bản văn bản pháp luật mới nhất. Thêm/sửa/xóa có kiểm tra mã cha, phiên bản và liên kết; mã đang có mục con hoặc giảng viên sử dụng không xóa được. Đây là mã phân loại chuyên môn, không đồng nhất với mã ngành tuyển sinh thạc sĩ.
+- `/phong-dao-tao/tuyen-sinh`: kế hoạch theo năm/ngành, chỉ tiêu cả năm, đợt 1/2, trúng tuyển, nhập học, số đang đào tạo trước tuyển sinh và năng lực được xác nhận. Tỷ lệ đợt lấy nhập học/chỉ tiêu đợt; tỷ lệ năm lấy tổng nhập học/chỉ tiêu cả năm (không cộng hai chỉ tiêu đợt vì đợt 2 có thể là chỉ tiêu còn lại). Quy mô = đang đào tạo trước tuyển sinh + tổng nhập học. Năng lực còn lại có thể âm; chưa biết năng lực thì để trống, không suy ra từ số tiến sĩ hoặc dùng hệ số thử nghiệm. Chặn số nhập học lớn hơn trúng tuyển cùng đợt; giữ kế hoạch cũ, chống ghi đè phiên bản.
+- `/phong-dao-tao/thong-ke-doi-ngu`: lọc đơn vị và thống kê học hàm, học vị, đơn vị, TT74, ngành tham gia giảng dạy. Một giảng viên có thể thuộc nhiều ngành; không cộng các nhóm thành tổng đội ngũ.
+
+Các bảng mới có tìm kiếm, lọc, cuộn, phân trang 20 dòng và xuất Excel theo bộ lọc. Lưu bổ sung tại `classifications`, `admissionPlans`, `trainingManagementHistory` trong kho JSON hiện tại; chưa chuyển sang SQL/Supabase. Không tự nạp hồ sơ cá nhân, quyết định hoặc chỉ tiêu từ workbook; các giá trị chưa có được giữ trống để cán bộ đối chiếu nhập chính thức. GPA/chương trình đào tạo tiếp tục thuộc hệ thống riêng; thời khóa biểu vẫn chỉ nhập Excel.

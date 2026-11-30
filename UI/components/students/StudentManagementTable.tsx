@@ -37,7 +37,17 @@ const languageKeys = new Set([
   "soQDCongNhanCDRTA",
   "ghiChuCDRTA",
 ]);
+const extraThesisKeys = [
+  "loaiDeTai",
+  "soQDGiaoDeTai",
+  "soQDChamLV",
+  "ngayQDChamLV",
+  "ngayGiaHan",
+  "mienBaoVe",
+  "canCuMienBaoVe",
+];
 const detailOnlyFields = new Set([
+  ...extraThesisKeys,
   "danToc",
   "namTuyenSinh",
   "ngayChuyenTrangThai",
@@ -60,7 +70,6 @@ const detailOnlyFields = new Set([
   "ngayBaoVe",
   "ngayTotNghiep",
 ]);
-const columns = fields.filter(({ key }) => !detailOnlyFields.has(key));
 const statusOptions = [
   { key: "studying", label: "Đang học" },
   { key: "graduated", label: "Đã tốt nghiệp" },
@@ -74,6 +83,7 @@ const statusOptions = [
 
 const thesisFields = fields.filter(({ key }) =>
   [
+    ...extraThesisKeys,
     "tenLuanVan",
     "gvHuongDan1",
     "gvHuongDan2",
@@ -92,6 +102,10 @@ const profileFields = fields.filter(
     !languageKeys.has(field.key),
 );
 const calendarFields = new Set([
+  "ngayQD",
+  "ngayBaoVe",
+  "ngayQDChamLV",
+  "ngayGiaHan",
   "ngayChuyenTrangThai",
   "ngayQDTN",
   "ngayCongNhanCDRTA",
@@ -204,7 +218,32 @@ function renderValue(student: StudentItem, key: string) {
   return value;
 }
 
-export default function StudentManagementTable() {
+export default function StudentManagementTable({
+  mode = "students",
+}: {
+  mode?: "students" | "graduation" | "language";
+}) {
+  const columns =
+    mode === "students"
+      ? fields.filter(({ key }) => !detailOnlyFields.has(key))
+      : fields.filter(({ key }) =>
+          [
+            "maHocVien",
+            "hoTen",
+            "lop",
+            "tenNganh",
+            "trangThai",
+            ...(mode === "graduation"
+              ? [...graduationKeys]
+              : [...languageKeys]),
+          ].includes(key),
+        );
+  const pageTitle =
+    mode === "graduation"
+      ? "Quản lý tốt nghiệp"
+      : mode === "language"
+        ? "Chuẩn đầu ra ngoại ngữ"
+        : "Quản lý học viên";
   const [students, setStudents] = useState<StudentItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedStudent, setSelectedStudent] = useState<StudentItem | null>(
@@ -220,6 +259,7 @@ export default function StudentManagementTable() {
   const [classFilter, setClassFilter] = useState("");
   const [cohortFilter, setCohortFilter] = useState("");
   const [exporting, setExporting] = useState(false);
+  const [outcomeFilter, setOutcomeFilter] = useState("");
 
   const [editing, setEditing] = useState<StudentItem | null>(null);
   const [catalogs, setCatalogs] = useState<CatalogEntry[]>([]);
@@ -426,6 +466,21 @@ export default function StudentManagementTable() {
     { key, label }: (typeof fields)[number],
     student: StudentItem,
   ) {
+    if (key === "loaiDeTai" || key === "mienBaoVe")
+      return (
+        <label key={key}>
+          {label}
+          <select name={key} defaultValue={student[key] || ""}>
+            <option value="">Chưa cập nhật</option>
+            {(key === "loaiDeTai"
+              ? ["Luận văn", "Đề án"]
+              : ["Có", "Không"]
+            ).map((v) => (
+              <option key={v}>{v}</option>
+            ))}
+          </select>
+        </label>
+      );
     if (key === "ghiChuCDRTA") {
       return (
         <label key={key} style={{ gridColumn: "1 / -1" }}>
@@ -659,6 +714,8 @@ export default function StudentManagementTable() {
     cohort: cohortFilter,
     classCode: classFilter,
     status: statusFilter,
+    recognition: mode === "language" ? outcomeFilter : "",
+    graduation: mode === "graduation" ? outcomeFilter : "",
   });
   async function exportStudents() {
     setExporting(true);
@@ -670,6 +727,8 @@ export default function StudentManagementTable() {
         cohort: cohortFilter,
         class: classFilter,
         status: statusFilter,
+        recognition: mode === "language" ? outcomeFilter : "",
+        graduation: mode === "graduation" ? outcomeFilter : "",
       });
       const response = await fetch("/api/export?" + query);
       if (!response.ok)
@@ -698,8 +757,14 @@ export default function StudentManagementTable() {
   return (
     <section data-management-page className={styles.management}>
       <ManagementHeader
-        title="Quản lý học viên"
-        description="Tra cứu và quản lý hồ sơ học viên theo ngành, khóa, lớp và trạng thái."
+        title={pageTitle}
+        description={
+          mode === "graduation"
+            ? "Theo dõi số, ngày quyết định và kết quả tốt nghiệp theo hồ sơ chính thức."
+            : mode === "language"
+              ? "Theo dõi kết quả công nhận chuẩn ngoại ngữ và căn cứ của từng học viên."
+              : "Tra cứu và quản lý hồ sơ học viên theo ngành, khóa, lớp và trạng thái."
+        }
       >
         <div className={styles.actions}>
           <button
@@ -711,28 +776,60 @@ export default function StudentManagementTable() {
           >
             {exporting ? "Đang xuất..." : "Xuất Excel theo bộ lọc"}
           </button>
-          <button
-            type="button"
-            data-variant="primary"
-            className={styles.addButton}
-            disabled={loading || saving || !serverReady}
-            onClick={() => {
-              const matchingCodes = [...majorCatalog].filter(
-                ([, name]) => name === majorFilter,
-              );
-              openEditor({
-                lop: classFilter,
-                maNganh: matchingCodes.length === 1 ? matchingCodes[0][0] : "",
-                trangThai: "Đang học",
-              });
-            }}
-          >
-            Thêm học viên
-          </button>
+          {mode === "students" && (
+            <button
+              type="button"
+              data-variant="primary"
+              className={styles.addButton}
+              disabled={loading || saving || !serverReady}
+              onClick={() => {
+                const matchingCodes = [...majorCatalog].filter(
+                  ([, name]) => name === majorFilter,
+                );
+                openEditor({
+                  lop: classFilter,
+                  maNganh:
+                    matchingCodes.length === 1 ? matchingCodes[0][0] : "",
+                  trangThai: "Đang học",
+                });
+              }}
+            >
+              Thêm học viên
+            </button>
+          )}
         </div>
       </ManagementHeader>
 
       <div data-ui="filters" className={styles.scopeFilters}>
+        {mode !== "students" && (
+          <label>
+            {mode === "language"
+              ? "Kết quả công nhận"
+              : "Quyết định tốt nghiệp"}
+            <select
+              value={outcomeFilter}
+              onChange={(e) => {
+                setOutcomeFilter(e.target.value);
+                setCurrentPage(1);
+              }}
+            >
+              <option value="">Tất cả hồ sơ</option>
+              {mode === "language" ? (
+                <>
+                  <option value="recognized">Đã công nhận</option>
+                  <option value="pending">
+                    Chưa công nhận / Chưa cập nhật
+                  </option>
+                </>
+              ) : (
+                <>
+                  <option value="recorded">Đã ghi nhận quyết định</option>
+                  <option value="pending">Chưa đủ thông tin quyết định</option>
+                </>
+              )}
+            </select>
+          </label>
+        )}
         <label>
           Khóa đào tạo
           <select
@@ -859,23 +956,25 @@ export default function StudentManagementTable() {
                     >
                       Sửa
                     </button>
-                    <button
-                      type="button"
-                      data-variant="danger"
-                      className={styles.deleteButton}
-                      disabled={!student.maHocVien || saving || !serverReady}
-                      onClick={() => {
-                        if (
-                          window.confirm(
-                            `Xóa học viên ${student.hoTen} (${student.maHocVien})?`,
-                          )
-                        ) {
-                          void mutateStudent("DELETE", student);
-                        }
-                      }}
-                    >
-                      Xóa
-                    </button>
+                    {mode === "students" && (
+                      <button
+                        type="button"
+                        data-variant="danger"
+                        className={styles.deleteButton}
+                        disabled={!student.maHocVien || saving || !serverReady}
+                        onClick={() => {
+                          if (
+                            window.confirm(
+                              `Xóa học viên ${student.hoTen} (${student.maHocVien})?`,
+                            )
+                          ) {
+                            void mutateStudent("DELETE", student);
+                          }
+                        }}
+                      >
+                        Xóa
+                      </button>
+                    )}
                   </div>
                 </td>
               </tr>
@@ -959,7 +1058,10 @@ export default function StudentManagementTable() {
                   .map((field) => renderEditField(field, editing))}
               </div>
             </details>
-            <details className={styles.editSection}>
+            <details
+              className={styles.editSection}
+              open={mode === "graduation" || undefined}
+            >
               <summary>Quyết định và kết quả tốt nghiệp</summary>
               <div className={styles.editFields}>
                 {graduationFields.map((field) =>
@@ -967,7 +1069,10 @@ export default function StudentManagementTable() {
                 )}
               </div>
             </details>
-            <details className={styles.editSection}>
+            <details
+              className={styles.editSection}
+              open={mode === "language" || undefined}
+            >
               <summary>Công nhận chuẩn đầu ra ngoại ngữ</summary>
               <p className={styles.fieldNote}>
                 Phòng đào tạo ghi nhận theo kết quả chính thức. Duyệt chứng chỉ

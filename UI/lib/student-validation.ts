@@ -1,3 +1,4 @@
+import { validateThesisMetadata } from "../../shared/training-management.cjs";
 import type { CatalogEntry } from "../../shared/system-store.cjs";
 import { validateContact } from "../../shared/student-profile.cjs";
 
@@ -7,6 +8,8 @@ export function validateStudentRecord(
   teachers: Record<string, any>[],
   previous: Record<string, any> = {},
 ) {
+  const thesisError = validateThesisMetadata(record, previous);
+  if (thesisError) return thesisError;
   const addedFields = [
     "danToc",
     "namTuyenSinh",
@@ -110,6 +113,8 @@ export function validateStudentRecord(
   for (const field of [
     "ngayNhapHoc",
     "ngaySinh",
+    "ngayQD",
+    "ngayBaoVe",
     "ngayTotNghiep",
     "ngayDuKienTotNghiep",
     "ngayHetHan",

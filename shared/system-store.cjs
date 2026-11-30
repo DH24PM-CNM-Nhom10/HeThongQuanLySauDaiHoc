@@ -69,6 +69,9 @@ function readStore() {
   for (const key of ["teachers", "thesis", "schedule", "grades", "assignments"]) {
     if (!Array.isArray(store[key])) store[key] = legacy[key] || [];
   }
+  store.classifications ??= JSON.parse(JSON.stringify(require('../UI/data/tt74.json')));
+  store.admissionPlans ??= [];
+  store.trainingManagementHistory ??= [];
   store.students ??= [];
   store.teachingAssignments ??= readJson(path.join(projectRoot(), "api", ".training-assignments.local.json"), []);
   store.teacherGrades ??= readJson(path.join(projectRoot(), "api", ".teacher-grades.local.json"), []);

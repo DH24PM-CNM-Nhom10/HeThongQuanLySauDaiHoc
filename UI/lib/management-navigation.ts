@@ -24,7 +24,14 @@ export const managementNavigation = {
     groups: [
       {
         label: "Tổng quan",
-        items: [{ href: "/phong-dao-tao", label: "Báo cáo tổng hợp" }],
+        items: [
+          { href: "/phong-dao-tao", label: "Báo cáo tổng hợp" },
+          { href: "/phong-dao-tao/tuyen-sinh", label: "Quy mô tuyển sinh" },
+          {
+            href: "/phong-dao-tao/thong-ke-doi-ngu",
+            label: "Thống kê đội ngũ",
+          },
+        ],
       },
       {
         label: "Hồ sơ đào tạo",
@@ -45,13 +52,16 @@ export const managementNavigation = {
         label: "Kết quả đào tạo",
         items: [
           { href: "/phong-dao-tao/thong-ke-diem", label: "Thống kê điểm số" },
-          { href: "/thesis", label: "Tiến độ luận văn" },
+          { href: "/thesis", label: "Luận văn / Đề án" },
+          { href: "/phong-dao-tao/tot-nghiep", label: "Tốt nghiệp" },
+          { href: "/phong-dao-tao/ngoai-ngu", label: "Chuẩn đầu ra ngoại ngữ" },
         ],
       },
       {
         label: "Danh mục và thông báo",
         items: [
           { href: "/phong-dao-tao/danh-muc", label: "Danh mục đào tạo" },
+          { href: "/phong-dao-tao/tt74", label: "Phân loại TT74" },
           { href: "/courses", label: "Môn học tham chiếu" },
           { href: "/phong-dao-tao/thong-bao", label: "Thông báo đào tạo" },
         ],

@@ -312,3 +312,12 @@
 .notice { margin-top: 20px; padding: 26px; color: #63758b; }
 @media (max-width: 1200px) { .reportGrid { grid-template-columns: 1fr; } .quickPanel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 20px; } .quickPanel > :is(p, h2) { grid-column: 1 / -1; } }
 @media (max-width: 620px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .metrics > div { padding: 16px; min-height: 130px; } .metrics dd { font-size: 30px; } .chartLayout { grid-template-columns: 1fr; } .panel, .quickPanel { padding: 20px; } .quickPanel { display: block; } .heading { gap: 14px; } .primaryLink { width: 100%; } }
+
+/* The landing page shows essentials; analysis is available on demand. */
+.dashboard .metrics > div { min-height: 110px; }
+.dashboard .metrics dd { font-size: 30px; }
+.analysis { border: 1px solid #d7e1ea; border-radius: 8px; background: #fff; margin-top: 20px; }
+.analysis > summary { padding: 16px 20px; cursor: pointer; font-size: 14px; font-weight: 600; color: #20364e; }
+.analysis > .panel { border: 0; border-top: 1px solid #e7edf2; border-radius: 0 0 8px 8px; padding: 20px; }
+.analysis .donut { max-width: 190px; }
+.analysis .chartLayout { margin-top: 18px; }

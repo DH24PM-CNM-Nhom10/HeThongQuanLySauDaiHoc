@@ -2,6 +2,7 @@
 import ManagementHeader from "../shared/ManagementHeader";
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { dateISO } from "../../../shared/thesis-progress.cjs";
 import { normalizeTeacher } from "../../../shared/teacher-profile.cjs";
 import { DB } from "../../lib/db";
 import { ENTITY_SCHEMAS } from "../../lib/schemas";
@@ -66,11 +67,43 @@ function TeacherEditor({
   useEffect(() => {
     ref.current?.showModal();
   }, []);
+  const [classifications, setClassifications] = useState<any[]>([]),
+    [majors, setMajors] = useState<any[]>([]),
+    [classification, setClassification] = useState(
+      teacher?.maPhanLoaiTT74 || "",
+    );
+  useEffect(() => {
+    const controller = new AbortController();
+    Promise.all([
+      fetch("/api/training-management?type=classification", {
+        signal: controller.signal,
+      }),
+      fetch("/api/catalogs", { signal: controller.signal }),
+    ])
+      .then(async (responses) => {
+        if (responses.some((r) => !r.ok))
+          throw new Error("Không tải được danh mục chuyên môn.");
+        const [a, b] = await Promise.all(responses.map((r) => r.json()));
+        setClassifications(a.data);
+        setMajors(b.data.filter((r: any) => r.kind === "major"));
+      })
+      .catch((e) => {
+        if (!controller.signal.aborted) setMessage(e.message);
+      });
+    return () => controller.abort();
+  }, []);
+  const leaf = classifications.find((r) => r.code === classification),
+    group = classifications.find((r) => r.code === leaf?.parentCode),
+    field = classifications.find((r) => r.code === group?.parentCode);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setBusy(true);
     setMessage("");
-    const values = Object.fromEntries(new FormData(e.currentTarget));
+    const formData = new FormData(e.currentTarget);
+    const values = {
+      ...Object.fromEntries(formData),
+      nganhThamGiaGiangDay: formData.getAll("nganhThamGiaGiangDay").join(";"),
+    };
     try {
       const response = await fetch("/api/teachers/manage", {
         method: teacher ? "PUT" : "POST",
@@ -115,7 +148,60 @@ function TeacherEditor({
           {fields.map(({ key, label }) => (
             <label key={key}>
               {label}
-              {key === "gioitinh" ? (
+              {key === "maPhanLoaiTT74" ? (
+                <select
+                  name={key}
+                  value={classification}
+                  onChange={(e) => setClassification(e.target.value)}
+                >
+                  <option value="">Chưa phân loại</option>
+                  {classifications
+                    .filter((r) => r.kind === "major")
+                    .map((r) => (
+                      <option key={r.code} value={r.code}>
+                        {r.code} — {r.name}
+                      </option>
+                    ))}
+                </select>
+              ) : ["linhVuc", "nhomNganh", "nganh"].includes(key) ? (
+                <input
+                  name={key}
+                  readOnly
+                  value={
+                    classification
+                      ? (
+                          {
+                            linhVuc: field?.name,
+                            nhomNganh: group?.name,
+                            nganh: leaf?.name,
+                          } as Record<string, string>
+                        )[key] || ""
+                      : teacher?.maPhanLoaiTT74
+                        ? ""
+                        : teacher?.[key] || ""
+                  }
+                />
+              ) : key === "nganhThamGiaGiangDay" ? (
+                <select
+                  multiple
+                  name={key}
+                  defaultValue={(teacher?.[key] || "")
+                    .split(";")
+                    .filter(Boolean)}
+                >
+                  {[
+                    ...majors,
+                    ...(teacher?.[key] || "")
+                      .split(";")
+                      .filter((v) => v && !majors.some((m) => m.code === v))
+                      .map((code) => ({ code, name: code + " (đã lưu)" })),
+                  ].map((r) => (
+                    <option key={r.code} value={r.code}>
+                      {r.name}
+                    </option>
+                  ))}
+                </select>
+              ) : key === "gioitinh" ? (
                 <select name={key} defaultValue={teacher?.[key] || ""}>
                   <option value="">Chưa cập nhật</option>
                   <option>Nam</option>
@@ -124,14 +210,31 @@ function TeacherEditor({
               ) : (
                 <input
                   name={key}
-                  defaultValue={teacher?.[key] || ""}
+                  defaultValue={
+                    key === "ngaySinh"
+                      ? dateISO(teacher?.[key]) ||
+                        (/^\d{5}$/.test(teacher?.[key] || "")
+                          ? new Date(
+                              (Number(teacher?.[key]) - 25569) * 86400000,
+                            )
+                              .toISOString()
+                              .slice(0, 10)
+                          : "")
+                      : teacher?.[key] || ""
+                  }
                   required={
                     ["shcc", "hoten", "t_dvi"].includes(key) ||
                     (key === "email" && !teacher)
                   }
                   readOnly={key === "shcc" && !!teacher}
                   maxLength={255}
-                  type={key === "email" ? "email" : "text"}
+                  type={
+                    key === "email"
+                      ? "email"
+                      : key === "ngaySinh"
+                        ? "date"
+                        : "text"
+                  }
                 />
               )}
             </label>

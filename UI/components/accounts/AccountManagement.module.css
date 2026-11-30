@@ -189,3 +189,11 @@
     max-width: none;
   }
 }
+
+.overviewMetrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; margin: 0 0 20px; }
+.overviewMetrics > div { padding: 20px; border: 1px solid #d7e1ea; border-radius: 8px; background: #fff; }
+.overviewMetrics dt { color: #5a6d80; font-size: 13px; }
+.overviewMetrics dd { margin: 8px 0 0; color: #20364e; font-size: 30px; font-weight: 700; }
+.overviewDetails { border: 1px solid #d7e1ea; border-radius: 8px; background: #fff; overflow: hidden; }
+.overviewDetails > summary { padding: 16px 20px; cursor: pointer; font-weight: 600; font-size: 14px; }
+@media (max-width: 560px) { .overviewMetrics { grid-template-columns: 1fr; gap: 10px; } .overviewMetrics > div { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; } .overviewMetrics dd { margin: 0; font-size: 25px; } }

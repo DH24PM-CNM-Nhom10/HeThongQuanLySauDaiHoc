@@ -1,5 +1,6 @@
 const { studentStatus } = require("./student-status.cjs");
 const FIELDS = [
+  "loaiDeTai", "soQDGiaoDeTai", "soQDChamLV", "ngayQDChamLV", "ngayGiaHan", "mienBaoVe", "canCuMienBaoVe",
   "tenLuanVan",
   "gvHuongDan1",
   "gvHuongDan2",
@@ -10,6 +11,9 @@ const FIELDS = [
   "ngayHetHan",
 ];
 const ALIASES = {
+  soQDGiaoDeTai: ['SO_QD_GIAO_DE_TAI','SO_QĐ_GIAO_LUAN_VAN'],
+  soQDChamLV: ['SO_QD_CHAM_LV'], ngayQDChamLV: ['NGAY_QD_CHAM_LV'],
+  ngayGiaHan: ['NGAY_GIA_HAN'], mienBaoVe: ['MIỄN BẢO VỆ'],
   tenLuanVan: ["ten_luan_van", "TEN_LUAN_VAN", "tenDeAn"],
   gvHuongDan1: ["gvHuongDan", "nguoi_huong_dan_1", "NGUOI_HUONG_DAN_1"],
   gvHuongDan2: ["nguoi_huong_dan_2"],

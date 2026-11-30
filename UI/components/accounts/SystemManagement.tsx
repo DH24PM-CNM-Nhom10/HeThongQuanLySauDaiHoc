@@ -158,52 +158,72 @@ export default function SystemManagement({
         </>
       ) : (
         <>
-          <div
-            className={styles.scroll}
-            role="region"
-            tabIndex={0}
-            aria-label="Tình trạng tài khoản"
-            data-ui="compact-table"
+          <dl
+            className={styles.overviewMetrics}
+            aria-label="Tổng quan tài khoản"
           >
-            <table className="excel-grid" data-grid="excel">
-              <thead>
-                <tr>
-                  <th>Nhóm tài khoản</th>
-                  <th>Tổng tài khoản</th>
-                  <th>Đang hoạt động</th>
-                  <th>Đã khóa</th>
-                </tr>
-              </thead>
-              <tbody>
-                {groups.map((g) => (
-                  <tr key={g.role}>
-                    <td>
-                      {g.role === "training_office"
-                        ? "Phòng đào tạo"
-                        : g.role === "teacher"
-                          ? "Giảng viên"
-                          : "Học viên"}
-                    </td>
-                    <td>{g.total}</td>
-                    <td>{g.active}</td>
-                    <td>{g.locked}</td>
-                  </tr>
-                ))}
-                {loading && (
+            {[
+              ["Tổng tài khoản", groups.reduce((n, g) => n + g.total, 0)],
+              ["Đang hoạt động", groups.reduce((n, g) => n + g.active, 0)],
+              ["Đã khóa", groups.reduce((n, g) => n + g.locked, 0)],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>
+                  {loading
+                    ? "…"
+                    : error
+                      ? "—"
+                      : Number(value).toLocaleString("vi-VN")}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <details className={styles.overviewDetails}>
+            <summary>Xem chi tiết theo nhóm tài khoản</summary>
+            <div
+              className={styles.scroll}
+              role="region"
+              tabIndex={0}
+              aria-label="Tình trạng tài khoản"
+              data-ui="compact-table"
+            >
+              <table className="excel-grid" data-grid="excel">
+                <thead>
                   <tr>
-                    <td colSpan={4}>Đang tải...</td>
+                    <th>Nhóm tài khoản</th>
+                    <th>Tổng tài khoản</th>
+                    <th>Đang hoạt động</th>
+                    <th>Đã khóa</th>
                   </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {groups.map((g) => (
+                    <tr key={g.role}>
+                      <td>
+                        {g.role === "training_office"
+                          ? "Phòng đào tạo"
+                          : g.role === "teacher"
+                            ? "Giảng viên"
+                            : "Học viên"}
+                      </td>
+                      <td>{g.total}</td>
+                      <td>{g.active}</td>
+                      <td>{g.locked}</td>
+                    </tr>
+                  ))}
+                  {loading && (
+                    <tr>
+                      <td colSpan={4}>Đang tải...</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </details>
           <p data-ui="quick-links">
             <Link href="/admin/tai-khoan">Quản lý tài khoản Phòng đào tạo</Link>
             <Link href="/admin/nhat-ky">Xem nhật ký hệ thống</Link>
-          </p>
-          <p className={styles.note}>
-            Các nghiệp vụ hồ sơ, phân công, thời khóa biểu, điểm, luận văn và
-            thông báo được quản lý trong khu vực Phòng đào tạo.
           </p>
         </>
       )}

@@ -22,6 +22,8 @@ function filterStudents(rows, filters = {}) {
       (!filters.cohort || studentCohort(row) === filters.cohort) &&
       (!filters.classCode || cls === filters.classCode) &&
       (!filters.status || filters.status === 'ALL' || studentStatus(row) === filters.status) &&
+      (!filters.recognition || (filters.recognition === 'recognized' ? row.trangThaiCDRTA === 'Đã công nhận' : row.trangThaiCDRTA !== 'Đã công nhận')) &&
+      (!filters.graduation || (filters.graduation === 'recorded' ? !!text(row.soQDTN) && !!text(row.ngayQDTN) : !text(row.soQDTN) || !text(row.ngayQDTN))) &&
       (!search || [row.hoTen, row.ho_ten, row.maHocVien, row.ma_hoc_vien, row.MA_HOC_VIEN, cls, row.email, row.cccd]
         .some(value => text(value).toLocaleLowerCase('vi').includes(search)));
   });

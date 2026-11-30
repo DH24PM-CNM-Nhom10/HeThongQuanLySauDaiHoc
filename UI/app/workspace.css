@@ -297,3 +297,16 @@
     padding: 14px;
   }
 }
+
+.management-layout .main-content [data-management-page] select[name][multiple] {
+  height: 120px;
+  min-height: 100px;
+}
+
+.management-layout
+  .main-content
+  [data-management-page]
+  textarea[name][maxlength] {
+  height: auto;
+  min-height: 100px;
+}

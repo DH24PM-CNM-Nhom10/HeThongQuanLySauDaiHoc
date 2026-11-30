@@ -75,6 +75,8 @@ export async function GET(
             cohort: searchParams.get("cohort") || "",
             classCode: searchParams.get("class") || "",
             status: searchParams.get("status") || "",
+            recognition: searchParams.get("recognition") || "",
+            graduation: searchParams.get("graduation") || "",
           })
         : search
           ? list.filter((item) =>

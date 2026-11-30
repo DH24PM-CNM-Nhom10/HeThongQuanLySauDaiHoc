@@ -1,0 +1,3873 @@
+[
+  {
+    "code": "14",
+    "name": "KHOA HỌC GIÁO DỤC VÀ ĐÀO TẠO GIÁO VIÊN",
+    "kind": "field",
+    "parentCode": "",
+    "revision": 0
+  },
+  {
+    "code": "1401",
+    "name": "Khoa học giáo dục",
+    "kind": "group",
+    "parentCode": "14",
+    "revision": 0
+  },
+  {
+    "code": "140101",
+    "name": "Giáo dục học",
+    "kind": "major",
+    "parentCode": "1401",
+    "revision": 0
+  },
+  {
+    "code": "140103",
+    "name": "Công nghệ giáo dục",
+    "kind": "major",
+    "parentCode": "1401",
+    "revision": 0
+  },
+  {
+    "code": "140110",
+    "name": "Lý luận và phương pháp dạy học",
+    "kind": "major",
+    "parentCode": "1401",
+    "revision": 0
+  },
+  {
+    "code": "140113",
+    "name": "Giáo dục và phát triển cộng đồng",
+    "kind": "major",
+    "parentCode": "1401",
+    "revision": 0
+  },
+  {
+    "code": "140114",
+    "name": "Quản lý giáo dục",
+    "kind": "major",
+    "parentCode": "1401",
+    "revision": 0
+  },
+  {
+    "code": "140115",
+    "name": "Đo lường và đánh giá trong giáo dục",
+    "kind": "major",
+    "parentCode": "1401",
+    "revision": 0
+  },
+  {
+    "code": "140117",
+    "name": "Giáo dục quốc tế và so sánh",
+    "kind": "major",
+    "parentCode": "1401",
+    "revision": 0
+  },
+  {
+    "code": "140118",
+    "name": "Giáo dục đặc biệt",
+    "kind": "major",
+    "parentCode": "1401",
+    "revision": 0
+  },
+  {
+    "code": "1402",
+    "name": "Đào tạo giáo viên",
+    "kind": "group",
+    "parentCode": "14",
+    "revision": 0
+  },
+  {
+    "code": "140201",
+    "name": "Giáo dục Mầm non",
+    "kind": "major",
+    "parentCode": "1402",
+    "revision": 0
+  },
+  {
+    "code": "140202",
+    "name": "Giáo dục Tiểu học",
+    "kind": "major",
+    "parentCode": "1402",
+    "revision": 0
+  },
+  {
+    "code": "140203",
+    "name": "Giáo dục đặc biệt",
+    "kind": "major",
+    "parentCode": "1402",
+    "revision": 0
+  },
+  {
+    "code": "140204",
+    "name": "Giáo dục Công dân",
+    "kind": "major",
+    "parentCode": "1402",
+    "revision": 0
+  },
+  {
+    "code": "140205",
+    "name": "Giáo dục Chính trị",
+    "kind": "major",
+    "parentCode": "1402",
+    "revision": 0
+  },
+  {
+    "code": "140206",
+    "name": "Giáo dục Thể chất",
+    "kind": "major",
+    "parentCode": "1402",
+    "revision": 0
+  },
+  {
+    "code": "140208",
+    "name": "Giáo dục Quốc phòng - An ninh",
+    "kind": "major",
+    "parentCode": "1402",
+    "revision": 0
+  },
+  {
+    "code": "140209",
+    "name": "Sư phạm Toán học",
+    "kind": "major",
+    "parentCode": "1402",
+    "revision": 0
+  },
+  {
+    "code": "140210",
+    "name": "Sư phạm Tin học",
+    "kind": "major",
+    "parentCode": "1402",
+    "revision": 0
+  },
+  {
+    "code": "140211",
+    "name": "Sư phạm Vật lý",
+    "kind": "major",
+    "parentCode": "1402",
+    "revision": 0
+  },
+  {
+    "code": "140212",
+    "name": "Sư phạm Hóa học",
+    "kind": "major",
+    "parentCode": "1402",
+    "revision": 0
+  },
+  {
+    "code": "140213",
+    "name": "Sư phạm Sinh học",
+    "kind": "major",
+    "parentCode": "1402",
+    "revision": 0
+  },
+  {
+    "code": "140214",
+    "name": "Sư phạm Kỹ thuật công nghiệp",
+    "kind": "major",
+    "parentCode": "1402",
+    "revision": 0
+  },
+  {
+    "code": "140215",
+    "name": "Sư phạm Kỹ thuật nông nghiệp",
+    "kind": "major",
+    "parentCode": "1402",
+    "revision": 0
+  },
+  {
+    "code": "140217",
+    "name": "Sư phạm Ngữ văn",
+    "kind": "major",
+    "parentCode": "1402",
+    "revision": 0
+  },
+  {
+    "code": "140218",
+    "name": "Sư phạm Lịch sử",
+    "kind": "major",
+    "parentCode": "1402",
+    "revision": 0
+  },
+  {
+    "code": "140219",
+    "name": "Sư phạm Địa lý",
+    "kind": "major",
+    "parentCode": "1402",
+    "revision": 0
+  },
+  {
+    "code": "140221",
+    "name": "Sư phạm Âm nhạc",
+    "kind": "major",
+    "parentCode": "1402",
+    "revision": 0
+  },
+  {
+    "code": "140222",
+    "name": "Sư phạm Mỹ thuật",
+    "kind": "major",
+    "parentCode": "1402",
+    "revision": 0
+  },
+  {
+    "code": "140223",
+    "name": "Sư phạm tiếng dân tộc thiểu số Việt Nam",
+    "kind": "major",
+    "parentCode": "1402",
+    "revision": 0
+  },
+  {
+    "code": "140231",
+    "name": "Sư phạm tiếng Lào",
+    "kind": "major",
+    "parentCode": "1402",
+    "revision": 0
+  },
+  {
+    "code": "140238",
+    "name": "Sư phạm tiếng nước ngoài",
+    "kind": "major",
+    "parentCode": "1402",
+    "revision": 0
+  },
+  {
+    "code": "140245",
+    "name": "Sư phạm nghệ thuật",
+    "kind": "major",
+    "parentCode": "1402",
+    "revision": 0
+  },
+  {
+    "code": "140246",
+    "name": "Sư phạm công nghệ",
+    "kind": "major",
+    "parentCode": "1402",
+    "revision": 0
+  },
+  {
+    "code": "140247",
+    "name": "Sư phạm Khoa học tự nhiên",
+    "kind": "major",
+    "parentCode": "1402",
+    "revision": 0
+  },
+  {
+    "code": "140248",
+    "name": "Giáo dục pháp luật",
+    "kind": "major",
+    "parentCode": "1402",
+    "revision": 0
+  },
+  {
+    "code": "140249",
+    "name": "Sư phạm Lịch sử - Địa lý",
+    "kind": "major",
+    "parentCode": "1402",
+    "revision": 0
+  },
+  {
+    "code": "1490",
+    "name": "Khác",
+    "kind": "group",
+    "parentCode": "14",
+    "revision": 0
+  },
+  {
+    "code": "21",
+    "name": "NGHỆ THUẬT",
+    "kind": "field",
+    "parentCode": "",
+    "revision": 0
+  },
+  {
+    "code": "2101",
+    "name": "Mỹ thuật",
+    "kind": "group",
+    "parentCode": "21",
+    "revision": 0
+  },
+  {
+    "code": "210101",
+    "name": "Lý luận, lịch sử và phê bình mỹ thuật",
+    "kind": "major",
+    "parentCode": "2101",
+    "revision": 0
+  },
+  {
+    "code": "210102",
+    "name": "Mỹ thuật tạo hình",
+    "kind": "major",
+    "parentCode": "2101",
+    "revision": 0
+  },
+  {
+    "code": "210103",
+    "name": "Hội họa",
+    "kind": "major",
+    "parentCode": "2101",
+    "revision": 0
+  },
+  {
+    "code": "210104",
+    "name": "Đồ họa",
+    "kind": "major",
+    "parentCode": "2101",
+    "revision": 0
+  },
+  {
+    "code": "210105",
+    "name": "Điêu khắc",
+    "kind": "major",
+    "parentCode": "2101",
+    "revision": 0
+  },
+  {
+    "code": "210108",
+    "name": "Thủ công mỹ nghệ",
+    "kind": "major",
+    "parentCode": "2101",
+    "revision": 0
+  },
+  {
+    "code": "210110",
+    "name": "Mỹ thuật đô thị",
+    "kind": "major",
+    "parentCode": "2101",
+    "revision": 0
+  },
+  {
+    "code": "2102",
+    "name": "Âm nhạc và Nghệ thuật trình diễn (sân khấu, múa, biểu diễn)",
+    "kind": "group",
+    "parentCode": "21",
+    "revision": 0
+  },
+  {
+    "code": "210201",
+    "name": "Âm nhạc học",
+    "kind": "major",
+    "parentCode": "2102",
+    "revision": 0
+  },
+  {
+    "code": "210204",
+    "name": "Chỉ huy âm nhạc",
+    "kind": "major",
+    "parentCode": "2102",
+    "revision": 0
+  },
+  {
+    "code": "210205",
+    "name": "Thanh nhạc",
+    "kind": "major",
+    "parentCode": "2102",
+    "revision": 0
+  },
+  {
+    "code": "210206",
+    "name": "Quản lý nghệ thuật",
+    "kind": "major",
+    "parentCode": "2102",
+    "revision": 0
+  },
+  {
+    "code": "210207",
+    "name": "Biểu diễn nhạc cụ phương tây",
+    "kind": "major",
+    "parentCode": "2102",
+    "revision": 0
+  },
+  {
+    "code": "210210",
+    "name": "Biểu diễn nhạc cụ truyền thống",
+    "kind": "major",
+    "parentCode": "2102",
+    "revision": 0
+  },
+  {
+    "code": "210221",
+    "name": "Lý luận, lịch sử và phê bình sân khấu",
+    "kind": "major",
+    "parentCode": "2102",
+    "revision": 0
+  },
+  {
+    "code": "210222",
+    "name": "Nghệ thuật sân khấu",
+    "kind": "major",
+    "parentCode": "2102",
+    "revision": 0
+  },
+  {
+    "code": "210225",
+    "name": "Biên kịch",
+    "kind": "major",
+    "parentCode": "2102",
+    "revision": 0
+  },
+  {
+    "code": "210226",
+    "name": "Diễn viên",
+    "kind": "major",
+    "parentCode": "2102",
+    "revision": 0
+  },
+  {
+    "code": "210241",
+    "name": "Lý luận, lịch sử và phê bình múa",
+    "kind": "major",
+    "parentCode": "2102",
+    "revision": 0
+  },
+  {
+    "code": "210242",
+    "name": "Diễn viên múa",
+    "kind": "major",
+    "parentCode": "2102",
+    "revision": 0
+  },
+  {
+    "code": "210243",
+    "name": "Biên đạo múa",
+    "kind": "major",
+    "parentCode": "2102",
+    "revision": 0
+  },
+  {
+    "code": "2103",
+    "name": "Nghệ thuật nghe nhìn (Phát thanh, điện ảnh, truyền hình, sản xuất đa phương tiện)",
+    "kind": "group",
+    "parentCode": "21",
+    "revision": 0
+  },
+  {
+    "code": "210301",
+    "name": "Nhiếp ảnh",
+    "kind": "major",
+    "parentCode": "2103",
+    "revision": 0
+  },
+  {
+    "code": "210302",
+    "name": "Công nghệ điện ảnh, truyền hình",
+    "kind": "major",
+    "parentCode": "2103",
+    "revision": 0
+  },
+  {
+    "code": "210331",
+    "name": "Lý luận, lịch sử và phê bình điện ảnh, truyền hình",
+    "kind": "major",
+    "parentCode": "2103",
+    "revision": 0
+  },
+  {
+    "code": "210332",
+    "name": "Nghệ thuật điện ảnh, truyền hình",
+    "kind": "major",
+    "parentCode": "2103",
+    "revision": 0
+  },
+  {
+    "code": "210303",
+    "name": "Thiết kế âm thanh, ánh sáng",
+    "kind": "major",
+    "parentCode": "2103",
+    "revision": 0
+  },
+  {
+    "code": "210340",
+    "name": "Quay phim",
+    "kind": "major",
+    "parentCode": "2103",
+    "revision": 0
+  },
+  {
+    "code": "210341",
+    "name": "Công nghệ âm nhạc",
+    "kind": "major",
+    "parentCode": "2103",
+    "revision": 0
+  },
+  {
+    "code": "2104",
+    "name": "Mỹ thuật ứng dụng (Thiết kế thời trang, nội thất, mỹ thuật công nghiệp)",
+    "kind": "group",
+    "parentCode": "21",
+    "revision": 0
+  },
+  {
+    "code": "210401",
+    "name": "Lý luận và lịch sử mỹ thuật ứng dụng",
+    "kind": "major",
+    "parentCode": "2104",
+    "revision": 0
+  },
+  {
+    "code": "210402",
+    "name": "Thiết kế công nghiệp",
+    "kind": "major",
+    "parentCode": "2104",
+    "revision": 0
+  },
+  {
+    "code": "210403",
+    "name": "Thiết kế đồ họa",
+    "kind": "major",
+    "parentCode": "2104",
+    "revision": 0
+  },
+  {
+    "code": "210404",
+    "name": "Thiết kế thời trang",
+    "kind": "major",
+    "parentCode": "2104",
+    "revision": 0
+  },
+  {
+    "code": "210406",
+    "name": "Thiết kế mỹ thuật sân khấu, điện ảnh",
+    "kind": "major",
+    "parentCode": "2104",
+    "revision": 0
+  },
+  {
+    "code": "210408",
+    "name": "Nghệ thuật số",
+    "kind": "major",
+    "parentCode": "2104",
+    "revision": 0
+  },
+  {
+    "code": "210410",
+    "name": "Mỹ thuật ứng dụng",
+    "kind": "major",
+    "parentCode": "2104",
+    "revision": 0
+  },
+  {
+    "code": "210412",
+    "name": "Phục chế mỹ thuật",
+    "kind": "major",
+    "parentCode": "2104",
+    "revision": 0
+  },
+  {
+    "code": "210413",
+    "name": "Giám tuyển mỹ thuật",
+    "kind": "major",
+    "parentCode": "2104",
+    "revision": 0
+  },
+  {
+    "code": "2190",
+    "name": "Khác",
+    "kind": "group",
+    "parentCode": "21",
+    "revision": 0
+  },
+  {
+    "code": "22",
+    "name": "NHÂN VĂN",
+    "kind": "field",
+    "parentCode": "",
+    "revision": 0
+  },
+  {
+    "code": "2201",
+    "name": "Ngôn ngữ, văn học và văn hóa Việt Nam",
+    "kind": "group",
+    "parentCode": "22",
+    "revision": 0
+  },
+  {
+    "code": "220101",
+    "name": "Tiếng Việt và văn hóa Việt Nam",
+    "kind": "major",
+    "parentCode": "2201",
+    "revision": 0
+  },
+  {
+    "code": "220102",
+    "name": "Ngôn ngữ Việt Nam",
+    "kind": "major",
+    "parentCode": "2201",
+    "revision": 0
+  },
+  {
+    "code": "220104",
+    "name": "Hán Nôm",
+    "kind": "major",
+    "parentCode": "2201",
+    "revision": 0
+  },
+  {
+    "code": "220109",
+    "name": "Ngôn ngữ các dân tộc thiểu số Việt Nam",
+    "kind": "major",
+    "parentCode": "2201",
+    "revision": 0
+  },
+  {
+    "code": "220112",
+    "name": "Văn hóa các dân tộc thiểu số Việt Nam",
+    "kind": "major",
+    "parentCode": "2201",
+    "revision": 0
+  },
+  {
+    "code": "220121",
+    "name": "Văn học Việt Nam",
+    "kind": "major",
+    "parentCode": "2201",
+    "revision": 0
+  },
+  {
+    "code": "220130",
+    "name": "Văn học",
+    "kind": "major",
+    "parentCode": "2201",
+    "revision": 0
+  },
+  {
+    "code": "220140",
+    "name": "Văn hóa học",
+    "kind": "major",
+    "parentCode": "2201",
+    "revision": 0
+  },
+  {
+    "code": "2202",
+    "name": "Ngôn ngữ, văn học và văn hóa nước ngoài",
+    "kind": "group",
+    "parentCode": "22",
+    "revision": 0
+  },
+  {
+    "code": "220111",
+    "name": "Ngôn ngữ Ảrập",
+    "kind": "major",
+    "parentCode": "2201",
+    "revision": 0
+  },
+  {
+    "code": "220201",
+    "name": "Ngôn ngữ Anh",
+    "kind": "major",
+    "parentCode": "2202",
+    "revision": 0
+  },
+  {
+    "code": "220202",
+    "name": "Ngôn ngữ Nga",
+    "kind": "major",
+    "parentCode": "2202",
+    "revision": 0
+  },
+  {
+    "code": "220203",
+    "name": "Ngôn ngữ Pháp",
+    "kind": "major",
+    "parentCode": "2202",
+    "revision": 0
+  },
+  {
+    "code": "220204",
+    "name": "Ngôn ngữ Trung Quốc",
+    "kind": "major",
+    "parentCode": "2202",
+    "revision": 0
+  },
+  {
+    "code": "220205",
+    "name": "Ngôn ngữ Đức",
+    "kind": "major",
+    "parentCode": "2202",
+    "revision": 0
+  },
+  {
+    "code": "220209",
+    "name": "Ngôn ngữ Nhật",
+    "kind": "major",
+    "parentCode": "2202",
+    "revision": 0
+  },
+  {
+    "code": "220210",
+    "name": "Ngôn ngữ Hàn Quốc",
+    "kind": "major",
+    "parentCode": "2202",
+    "revision": 0
+  },
+  {
+    "code": "220212",
+    "name": "Ngôn ngữ Lào",
+    "kind": "major",
+    "parentCode": "2202",
+    "revision": 0
+  },
+  {
+    "code": "220214",
+    "name": "Ngôn ngữ Thái Lan",
+    "kind": "major",
+    "parentCode": "2202",
+    "revision": 0
+  },
+  {
+    "code": "220242",
+    "name": "Văn học nước ngoài",
+    "kind": "major",
+    "parentCode": "2202",
+    "revision": 0
+  },
+  {
+    "code": "220243",
+    "name": "Ngôn ngữ tiếng nước ngoài khác",
+    "kind": "major",
+    "parentCode": "2202",
+    "revision": 0
+  },
+  {
+    "code": "220244",
+    "name": "Ngôn ngữ học",
+    "kind": "major",
+    "parentCode": "2202",
+    "revision": 0
+  },
+  {
+    "code": "2290",
+    "name": "Khác",
+    "kind": "group",
+    "parentCode": "22",
+    "revision": 0
+  },
+  {
+    "code": "229001",
+    "name": "Triết học",
+    "kind": "major",
+    "parentCode": "2290",
+    "revision": 0
+  },
+  {
+    "code": "229008",
+    "name": "Chủ nghĩa xã hội khoa học",
+    "kind": "major",
+    "parentCode": "2290",
+    "revision": 0
+  },
+  {
+    "code": "229009",
+    "name": "Tôn giáo học",
+    "kind": "major",
+    "parentCode": "2290",
+    "revision": 0
+  },
+  {
+    "code": "229010",
+    "name": "Lịch sử",
+    "kind": "major",
+    "parentCode": "2290",
+    "revision": 0
+  },
+  {
+    "code": "229011",
+    "name": "Lịch sử Thế giới",
+    "kind": "major",
+    "parentCode": "2290",
+    "revision": 0
+  },
+  {
+    "code": "229013",
+    "name": "Lịch sử Việt Nam",
+    "kind": "major",
+    "parentCode": "2290",
+    "revision": 0
+  },
+  {
+    "code": "229015",
+    "name": "Lịch sử Đảng Cộng sản Việt Nam",
+    "kind": "major",
+    "parentCode": "2290",
+    "revision": 0
+  },
+  {
+    "code": "229017",
+    "name": "Khảo cổ học",
+    "kind": "major",
+    "parentCode": "2290",
+    "revision": 0
+  },
+  {
+    "code": "229042",
+    "name": "Quản lý văn hóa",
+    "kind": "major",
+    "parentCode": "2290",
+    "revision": 0
+  },
+  {
+    "code": "229045",
+    "name": "Gia đình học",
+    "kind": "major",
+    "parentCode": "2290",
+    "revision": 0
+  },
+  {
+    "code": "229047",
+    "name": "Di sản học",
+    "kind": "major",
+    "parentCode": "2290",
+    "revision": 0
+  },
+  {
+    "code": "31",
+    "name": "KHOA HỌC XÃ HỘI VÀ HÀNH VI",
+    "kind": "field",
+    "parentCode": "",
+    "revision": 0
+  },
+  {
+    "code": "3101",
+    "name": "Kinh tế học",
+    "kind": "group",
+    "parentCode": "31",
+    "revision": 0
+  },
+  {
+    "code": "310101",
+    "name": "Kinh tế học",
+    "kind": "major",
+    "parentCode": "3101",
+    "revision": 0
+  },
+  {
+    "code": "310102",
+    "name": "Kinh tế chính trị",
+    "kind": "major",
+    "parentCode": "3101",
+    "revision": 0
+  },
+  {
+    "code": "310104",
+    "name": "Kinh tế đầu tư",
+    "kind": "major",
+    "parentCode": "3101",
+    "revision": 0
+  },
+  {
+    "code": "310105",
+    "name": "Kinh tế phát triển",
+    "kind": "major",
+    "parentCode": "3101",
+    "revision": 0
+  },
+  {
+    "code": "310106",
+    "name": "Kinh tế quốc tế",
+    "kind": "major",
+    "parentCode": "3101",
+    "revision": 0
+  },
+  {
+    "code": "310107",
+    "name": "Thống kê kinh tế",
+    "kind": "major",
+    "parentCode": "3101",
+    "revision": 0
+  },
+  {
+    "code": "310108",
+    "name": "Toán kinh tế",
+    "kind": "major",
+    "parentCode": "3101",
+    "revision": 0
+  },
+  {
+    "code": "310109",
+    "name": "Kinh tế số",
+    "kind": "major",
+    "parentCode": "3101",
+    "revision": 0
+  },
+  {
+    "code": "310110",
+    "name": "Quản lý kinh tế",
+    "kind": "major",
+    "parentCode": "3101",
+    "revision": 0
+  },
+  {
+    "code": "3102",
+    "name": "Khoa học chính trị",
+    "kind": "group",
+    "parentCode": "31",
+    "revision": 0
+  },
+  {
+    "code": "310201",
+    "name": "Chính trị học",
+    "kind": "major",
+    "parentCode": "3102",
+    "revision": 0
+  },
+  {
+    "code": "310202",
+    "name": "Xây dựng Đảng và chính quyền nhà nước",
+    "kind": "major",
+    "parentCode": "3102",
+    "revision": 0
+  },
+  {
+    "code": "310204",
+    "name": "Hồ Chí Minh học",
+    "kind": "major",
+    "parentCode": "3102",
+    "revision": 0
+  },
+  {
+    "code": "310205",
+    "name": "Quản lý nhà nước",
+    "kind": "major",
+    "parentCode": "3102",
+    "revision": 0
+  },
+  {
+    "code": "310206",
+    "name": "Quan hệ quốc tế",
+    "kind": "major",
+    "parentCode": "3102",
+    "revision": 0
+  },
+  {
+    "code": "3103",
+    "name": "Xã hội học và Nhân học",
+    "kind": "group",
+    "parentCode": "31",
+    "revision": 0
+  },
+  {
+    "code": "310301",
+    "name": "Xã hội học",
+    "kind": "major",
+    "parentCode": "3103",
+    "revision": 0
+  },
+  {
+    "code": "310302",
+    "name": "Nhân học",
+    "kind": "major",
+    "parentCode": "3103",
+    "revision": 0
+  },
+  {
+    "code": "310310",
+    "name": "Dân tộc học",
+    "kind": "major",
+    "parentCode": "3103",
+    "revision": 0
+  },
+  {
+    "code": "310313",
+    "name": "Phát triển bền vững",
+    "kind": "major",
+    "parentCode": "3103",
+    "revision": 0
+  },
+  {
+    "code": "310315",
+    "name": "Phát triển con người",
+    "kind": "major",
+    "parentCode": "3103",
+    "revision": 0
+  },
+  {
+    "code": "310317",
+    "name": "Quyền con người",
+    "kind": "major",
+    "parentCode": "3103",
+    "revision": 0
+  },
+  {
+    "code": "310399",
+    "name": "Giới và phát triển",
+    "kind": "major",
+    "parentCode": "3103",
+    "revision": 0
+  },
+  {
+    "code": "3104",
+    "name": "Tâm lý học",
+    "kind": "group",
+    "parentCode": "31",
+    "revision": 0
+  },
+  {
+    "code": "310401",
+    "name": "Tâm lý học",
+    "kind": "major",
+    "parentCode": "3104",
+    "revision": 0
+  },
+  {
+    "code": "310402",
+    "name": "Tâm lý học lâm sàng",
+    "kind": "major",
+    "parentCode": "3104",
+    "revision": 0
+  },
+  {
+    "code": "310403",
+    "name": "Tâm lý học giáo dục",
+    "kind": "major",
+    "parentCode": "3104",
+    "revision": 0
+  },
+  {
+    "code": "3105",
+    "name": "Địa lý học",
+    "kind": "group",
+    "parentCode": "31",
+    "revision": 0
+  },
+  {
+    "code": "310501",
+    "name": "Địa lý học",
+    "kind": "major",
+    "parentCode": "3105",
+    "revision": 0
+  },
+  {
+    "code": "3106",
+    "name": "Khu vực học",
+    "kind": "group",
+    "parentCode": "31",
+    "revision": 0
+  },
+  {
+    "code": "310601",
+    "name": "Quốc tế học",
+    "kind": "major",
+    "parentCode": "3106",
+    "revision": 0
+  },
+  {
+    "code": "310602",
+    "name": "Châu Á học",
+    "kind": "major",
+    "parentCode": "3106",
+    "revision": 0
+  },
+  {
+    "code": "310607",
+    "name": "Thái Bình Dương học",
+    "kind": "major",
+    "parentCode": "3106",
+    "revision": 0
+  },
+  {
+    "code": "310608",
+    "name": "Đông phương học",
+    "kind": "major",
+    "parentCode": "3106",
+    "revision": 0
+  },
+  {
+    "code": "310612",
+    "name": "Trung Quốc học",
+    "kind": "major",
+    "parentCode": "3106",
+    "revision": 0
+  },
+  {
+    "code": "310613",
+    "name": "Nhật Bản học",
+    "kind": "major",
+    "parentCode": "3106",
+    "revision": 0
+  },
+  {
+    "code": "310614",
+    "name": "Hàn Quốc học",
+    "kind": "major",
+    "parentCode": "3106",
+    "revision": 0
+  },
+  {
+    "code": "310620",
+    "name": "Đông Nam Á học",
+    "kind": "major",
+    "parentCode": "3106",
+    "revision": 0
+  },
+  {
+    "code": "310630",
+    "name": "Việt Nam học",
+    "kind": "major",
+    "parentCode": "3106",
+    "revision": 0
+  },
+  {
+    "code": "310631",
+    "name": "Khu vực học",
+    "kind": "major",
+    "parentCode": "3106",
+    "revision": 0
+  },
+  {
+    "code": "310639",
+    "name": "Châu Mỹ học",
+    "kind": "major",
+    "parentCode": "3106",
+    "revision": 0
+  },
+  {
+    "code": "310640",
+    "name": "Hoa Kỳ học",
+    "kind": "major",
+    "parentCode": "3106",
+    "revision": 0
+  },
+  {
+    "code": "3190",
+    "name": "Khác",
+    "kind": "group",
+    "parentCode": "31",
+    "revision": 0
+  },
+  {
+    "code": "32",
+    "name": "BÁO CHÍ VÀ THÔNG TIN",
+    "kind": "field",
+    "parentCode": "",
+    "revision": 0
+  },
+  {
+    "code": "3201",
+    "name": "Báo chí và truyền thông",
+    "kind": "group",
+    "parentCode": "32",
+    "revision": 0
+  },
+  {
+    "code": "320101",
+    "name": "Báo chí học",
+    "kind": "major",
+    "parentCode": "3201",
+    "revision": 0
+  },
+  {
+    "code": "320104",
+    "name": "Truyền thông đa phương tiện",
+    "kind": "major",
+    "parentCode": "3201",
+    "revision": 0
+  },
+  {
+    "code": "320105",
+    "name": "Truyền thông đại chúng",
+    "kind": "major",
+    "parentCode": "3201",
+    "revision": 0
+  },
+  {
+    "code": "320106",
+    "name": "Công nghệ truyền thông",
+    "kind": "major",
+    "parentCode": "3201",
+    "revision": 0
+  },
+  {
+    "code": "320107",
+    "name": "Truyền thông quốc tế",
+    "kind": "major",
+    "parentCode": "3201",
+    "revision": 0
+  },
+  {
+    "code": "320108",
+    "name": "Quan hệ công chúng",
+    "kind": "major",
+    "parentCode": "3201",
+    "revision": 0
+  },
+  {
+    "code": "3202",
+    "name": "Thông tin - Thư viện",
+    "kind": "group",
+    "parentCode": "32",
+    "revision": 0
+  },
+  {
+    "code": "320202",
+    "name": "Thông tin học",
+    "kind": "major",
+    "parentCode": "3202",
+    "revision": 0
+  },
+  {
+    "code": "320203",
+    "name": "Khoa học thư viện",
+    "kind": "major",
+    "parentCode": "3202",
+    "revision": 0
+  },
+  {
+    "code": "3203",
+    "name": "Văn thư - Lưu trữ - Bảo tàng",
+    "kind": "group",
+    "parentCode": "32",
+    "revision": 0
+  },
+  {
+    "code": "320303",
+    "name": "Lưu trữ học",
+    "kind": "major",
+    "parentCode": "3203",
+    "revision": 0
+  },
+  {
+    "code": "320305",
+    "name": "Bảo tàng học",
+    "kind": "major",
+    "parentCode": "3203",
+    "revision": 0
+  },
+  {
+    "code": "3204",
+    "name": "Xuất bản - Phát hành",
+    "kind": "group",
+    "parentCode": "32",
+    "revision": 0
+  },
+  {
+    "code": "320401",
+    "name": "Xuất bản",
+    "kind": "major",
+    "parentCode": "3204",
+    "revision": 0
+  },
+  {
+    "code": "34",
+    "name": "KINH DOANH VÀ QUẢN LÝ",
+    "kind": "field",
+    "parentCode": "",
+    "revision": 0
+  },
+  {
+    "code": "3401",
+    "name": "Kinh doanh",
+    "kind": "group",
+    "parentCode": "34",
+    "revision": 0
+  },
+  {
+    "code": "340101",
+    "name": "Quản trị kinh doanh",
+    "kind": "major",
+    "parentCode": "3401",
+    "revision": 0
+  },
+  {
+    "code": "340115",
+    "name": "Marketing",
+    "kind": "major",
+    "parentCode": "3401",
+    "revision": 0
+  },
+  {
+    "code": "340116",
+    "name": "Bất động sản",
+    "kind": "major",
+    "parentCode": "3401",
+    "revision": 0
+  },
+  {
+    "code": "340120",
+    "name": "Kinh doanh quốc tế",
+    "kind": "major",
+    "parentCode": "3401",
+    "revision": 0
+  },
+  {
+    "code": "340121",
+    "name": "Kinh doanh thương mại",
+    "kind": "major",
+    "parentCode": "3401",
+    "revision": 0
+  },
+  {
+    "code": "340122",
+    "name": "Thương mại điện tử",
+    "kind": "major",
+    "parentCode": "3401",
+    "revision": 0
+  },
+  {
+    "code": "340123",
+    "name": "Logistics và Quản lý chuỗi cung ứng",
+    "kind": "major",
+    "parentCode": "3401",
+    "revision": 0
+  },
+  {
+    "code": "3402",
+    "name": "Tài chính - Ngân hàng - Bảo hiểm",
+    "kind": "group",
+    "parentCode": "34",
+    "revision": 0
+  },
+  {
+    "code": "340201",
+    "name": "Tài chính - Ngân hàng",
+    "kind": "major",
+    "parentCode": "3402",
+    "revision": 0
+  },
+  {
+    "code": "340204",
+    "name": "Bảo hiểm",
+    "kind": "major",
+    "parentCode": "3402",
+    "revision": 0
+  },
+  {
+    "code": "340205",
+    "name": "Công nghệ tài chính",
+    "kind": "major",
+    "parentCode": "3402",
+    "revision": 0
+  },
+  {
+    "code": "3403",
+    "name": "Kế toán - Kiểm toán",
+    "kind": "group",
+    "parentCode": "34",
+    "revision": 0
+  },
+  {
+    "code": "340301",
+    "name": "Kế toán",
+    "kind": "major",
+    "parentCode": "3403",
+    "revision": 0
+  },
+  {
+    "code": "340302",
+    "name": "Kiểm toán",
+    "kind": "major",
+    "parentCode": "3403",
+    "revision": 0
+  },
+  {
+    "code": "3404",
+    "name": "Quản trị - Quản lý",
+    "kind": "group",
+    "parentCode": "34",
+    "revision": 0
+  },
+  {
+    "code": "340401",
+    "name": "Khoa học quản lý",
+    "kind": "major",
+    "parentCode": "3404",
+    "revision": 0
+  },
+  {
+    "code": "340402",
+    "name": "Chính sách công",
+    "kind": "major",
+    "parentCode": "3404",
+    "revision": 0
+  },
+  {
+    "code": "340403",
+    "name": "Quản lý công",
+    "kind": "major",
+    "parentCode": "3404",
+    "revision": 0
+  },
+  {
+    "code": "340404",
+    "name": "Quản trị nhân lực",
+    "kind": "major",
+    "parentCode": "3404",
+    "revision": 0
+  },
+  {
+    "code": "340405",
+    "name": "Hệ thống thông tin quản lý",
+    "kind": "major",
+    "parentCode": "3404",
+    "revision": 0
+  },
+  {
+    "code": "340406",
+    "name": "Quản trị văn phòng",
+    "kind": "major",
+    "parentCode": "3404",
+    "revision": 0
+  },
+  {
+    "code": "340409",
+    "name": "Quản lý dự án",
+    "kind": "major",
+    "parentCode": "3404",
+    "revision": 0
+  },
+  {
+    "code": "340412",
+    "name": "Quản lý khoa học và công nghệ",
+    "kind": "major",
+    "parentCode": "3404",
+    "revision": 0
+  },
+  {
+    "code": "340417",
+    "name": "Quản lý an toàn và sức khỏe nghề nghiệp",
+    "kind": "major",
+    "parentCode": "3404",
+    "revision": 0
+  },
+  {
+    "code": "3490",
+    "name": "Khác",
+    "kind": "group",
+    "parentCode": "34",
+    "revision": 0
+  },
+  {
+    "code": "38",
+    "name": "PHÁP LUẬT",
+    "kind": "field",
+    "parentCode": "",
+    "revision": 0
+  },
+  {
+    "code": "3801",
+    "name": "Luật",
+    "kind": "group",
+    "parentCode": "38",
+    "revision": 0
+  },
+  {
+    "code": "380101",
+    "name": "Luật",
+    "kind": "major",
+    "parentCode": "3801",
+    "revision": 0
+  },
+  {
+    "code": "380102",
+    "name": "Luật hiến pháp và luật hành chính",
+    "kind": "major",
+    "parentCode": "3801",
+    "revision": 0
+  },
+  {
+    "code": "380103",
+    "name": "Luật dân sự và tố tụng dân sự",
+    "kind": "major",
+    "parentCode": "3801",
+    "revision": 0
+  },
+  {
+    "code": "380104",
+    "name": "Luật hình sự và tố tụng hình sự",
+    "kind": "major",
+    "parentCode": "3801",
+    "revision": 0
+  },
+  {
+    "code": "380105",
+    "name": "Tội phạm học và phòng ngừa tội phạm",
+    "kind": "major",
+    "parentCode": "3801",
+    "revision": 0
+  },
+  {
+    "code": "380106",
+    "name": "Lý luận và lịch sử nhà nước và pháp luật",
+    "kind": "major",
+    "parentCode": "3801",
+    "revision": 0
+  },
+  {
+    "code": "380107",
+    "name": "Luật kinh tế",
+    "kind": "major",
+    "parentCode": "3801",
+    "revision": 0
+  },
+  {
+    "code": "380108",
+    "name": "Luật quốc tế",
+    "kind": "major",
+    "parentCode": "3801",
+    "revision": 0
+  },
+  {
+    "code": "380109",
+    "name": "Luật thương mại quốc tế",
+    "kind": "major",
+    "parentCode": "3801",
+    "revision": 0
+  },
+  {
+    "code": "42",
+    "name": "KHOA HỌC SỰ SỐNG",
+    "kind": "field",
+    "parentCode": "",
+    "revision": 0
+  },
+  {
+    "code": "4201",
+    "name": "Sinh học",
+    "kind": "group",
+    "parentCode": "42",
+    "revision": 0
+  },
+  {
+    "code": "420101",
+    "name": "Sinh học",
+    "kind": "major",
+    "parentCode": "4201",
+    "revision": 0
+  },
+  {
+    "code": "420102",
+    "name": "Nhân chủng học",
+    "kind": "major",
+    "parentCode": "4201",
+    "revision": 0
+  },
+  {
+    "code": "420107",
+    "name": "Vi sinh vật học",
+    "kind": "major",
+    "parentCode": "4201",
+    "revision": 0
+  },
+  {
+    "code": "420115",
+    "name": "Lý sinh học",
+    "kind": "major",
+    "parentCode": "4201",
+    "revision": 0
+  },
+  {
+    "code": "420116",
+    "name": "Hóa sinh học",
+    "kind": "major",
+    "parentCode": "4201",
+    "revision": 0
+  },
+  {
+    "code": "420120",
+    "name": "Sinh thái học",
+    "kind": "major",
+    "parentCode": "4201",
+    "revision": 0
+  },
+  {
+    "code": "420121",
+    "name": "Di truyền học",
+    "kind": "major",
+    "parentCode": "4201",
+    "revision": 0
+  },
+  {
+    "code": "4202",
+    "name": "Sinh học ứng dụng",
+    "kind": "group",
+    "parentCode": "42",
+    "revision": 0
+  },
+  {
+    "code": "420201",
+    "name": "Công nghệ sinh học",
+    "kind": "major",
+    "parentCode": "4202",
+    "revision": 0
+  },
+  {
+    "code": "420202",
+    "name": "Kỹ thuật sinh học",
+    "kind": "major",
+    "parentCode": "4202",
+    "revision": 0
+  },
+  {
+    "code": "420203",
+    "name": "Sinh học ứng dụng",
+    "kind": "major",
+    "parentCode": "4202",
+    "revision": 0
+  },
+  {
+    "code": "4290",
+    "name": "Khác",
+    "kind": "group",
+    "parentCode": "42",
+    "revision": 0
+  },
+  {
+    "code": "44",
+    "name": "KHOA HỌC TỰ NHIÊN",
+    "kind": "field",
+    "parentCode": "",
+    "revision": 0
+  },
+  {
+    "code": "4401",
+    "name": "Khoa học vật chất",
+    "kind": "group",
+    "parentCode": "44",
+    "revision": 0
+  },
+  {
+    "code": "440101",
+    "name": "Thiên văn học",
+    "kind": "major",
+    "parentCode": "4401",
+    "revision": 0
+  },
+  {
+    "code": "440102",
+    "name": "Vật lý học",
+    "kind": "major",
+    "parentCode": "4401",
+    "revision": 0
+  },
+  {
+    "code": "440104",
+    "name": "Vật lý chất rắn",
+    "kind": "major",
+    "parentCode": "4401",
+    "revision": 0
+  },
+  {
+    "code": "440106",
+    "name": "Vật lý nguyên tử và hạt nhân",
+    "kind": "major",
+    "parentCode": "4401",
+    "revision": 0
+  },
+  {
+    "code": "440180",
+    "name": "Công nghệ bán dẫn",
+    "kind": "major",
+    "parentCode": "4401",
+    "revision": 0
+  },
+  {
+    "code": "440109",
+    "name": "Cơ học",
+    "kind": "major",
+    "parentCode": "4401",
+    "revision": 0
+  },
+  {
+    "code": "440110",
+    "name": "Quang học",
+    "kind": "major",
+    "parentCode": "4401",
+    "revision": 0
+  },
+  {
+    "code": "440111",
+    "name": "Vật lý địa cầu",
+    "kind": "major",
+    "parentCode": "4401",
+    "revision": 0
+  },
+  {
+    "code": "440112",
+    "name": "Hóa học",
+    "kind": "major",
+    "parentCode": "4401",
+    "revision": 0
+  },
+  {
+    "code": "440113",
+    "name": "Hóa vô cơ",
+    "kind": "major",
+    "parentCode": "4401",
+    "revision": 0
+  },
+  {
+    "code": "440114",
+    "name": "Hóa hữu cơ",
+    "kind": "major",
+    "parentCode": "4401",
+    "revision": 0
+  },
+  {
+    "code": "440118",
+    "name": "Hóa phân tích",
+    "kind": "major",
+    "parentCode": "4401",
+    "revision": 0
+  },
+  {
+    "code": "440119",
+    "name": "Hóa lý",
+    "kind": "major",
+    "parentCode": "4401",
+    "revision": 0
+  },
+  {
+    "code": "440122",
+    "name": "Khoa học vật liệu",
+    "kind": "major",
+    "parentCode": "4401",
+    "revision": 0
+  },
+  {
+    "code": "4402",
+    "name": "Khoa học trái đất",
+    "kind": "group",
+    "parentCode": "44",
+    "revision": 0
+  },
+  {
+    "code": "440201",
+    "name": "Địa chất học",
+    "kind": "major",
+    "parentCode": "4402",
+    "revision": 0
+  },
+  {
+    "code": "440210",
+    "name": "Địa vật lý",
+    "kind": "major",
+    "parentCode": "4402",
+    "revision": 0
+  },
+  {
+    "code": "440214",
+    "name": "Bản đồ, viễn thám và hệ thông tin địa lý",
+    "kind": "major",
+    "parentCode": "4402",
+    "revision": 0
+  },
+  {
+    "code": "440217",
+    "name": "Địa lý tự nhiên",
+    "kind": "major",
+    "parentCode": "4402",
+    "revision": 0
+  },
+  {
+    "code": "440221",
+    "name": "Biến đổi khí hậu",
+    "kind": "major",
+    "parentCode": "4402",
+    "revision": 0
+  },
+  {
+    "code": "440222",
+    "name": "Khí tượng và khí hậu học",
+    "kind": "major",
+    "parentCode": "4402",
+    "revision": 0
+  },
+  {
+    "code": "440224",
+    "name": "Thủy văn học",
+    "kind": "major",
+    "parentCode": "4402",
+    "revision": 0
+  },
+  {
+    "code": "440228",
+    "name": "Hải dương học",
+    "kind": "major",
+    "parentCode": "4402",
+    "revision": 0
+  },
+  {
+    "code": "4403",
+    "name": "Khoa học môi trường",
+    "kind": "group",
+    "parentCode": "44",
+    "revision": 0
+  },
+  {
+    "code": "440301",
+    "name": "Khoa học môi trường",
+    "kind": "major",
+    "parentCode": "4403",
+    "revision": 0
+  },
+  {
+    "code": "440304",
+    "name": "Quản lý, an toàn và sức khỏe môi trường",
+    "kind": "major",
+    "parentCode": "4403",
+    "revision": 0
+  },
+  {
+    "code": "440306",
+    "name": "Bảo tồn thiên nhiên và đa dạng sinh học",
+    "kind": "major",
+    "parentCode": "4403",
+    "revision": 0
+  },
+  {
+    "code": "4490",
+    "name": "Khác",
+    "kind": "group",
+    "parentCode": "44",
+    "revision": 0
+  },
+  {
+    "code": "46",
+    "name": "TOÁN VÀ THỐNG KÊ",
+    "kind": "field",
+    "parentCode": "",
+    "revision": 0
+  },
+  {
+    "code": "4601",
+    "name": "Toán học",
+    "kind": "group",
+    "parentCode": "46",
+    "revision": 0
+  },
+  {
+    "code": "460101",
+    "name": "Toán học",
+    "kind": "major",
+    "parentCode": "4601",
+    "revision": 0
+  },
+  {
+    "code": "460107",
+    "name": "Khoa học tính toán",
+    "kind": "major",
+    "parentCode": "4601",
+    "revision": 0
+  },
+  {
+    "code": "460108",
+    "name": "Khoa học dữ liệu",
+    "kind": "major",
+    "parentCode": "4601",
+    "revision": 0
+  },
+  {
+    "code": "460112",
+    "name": "Toán ứng dụng",
+    "kind": "major",
+    "parentCode": "4601",
+    "revision": 0
+  },
+  {
+    "code": "460117",
+    "name": "Toán tin",
+    "kind": "major",
+    "parentCode": "4601",
+    "revision": 0
+  },
+  {
+    "code": "4602",
+    "name": "Thống kê",
+    "kind": "group",
+    "parentCode": "46",
+    "revision": 0
+  },
+  {
+    "code": "460201",
+    "name": "Thống kê",
+    "kind": "major",
+    "parentCode": "4602",
+    "revision": 0
+  },
+  {
+    "code": "4690",
+    "name": "Khác",
+    "kind": "group",
+    "parentCode": "46",
+    "revision": 0
+  },
+  {
+    "code": "48",
+    "name": "MÁY TÍNH VÀ CÔNG NGHỆ THÔNG TIN",
+    "kind": "field",
+    "parentCode": "",
+    "revision": 0
+  },
+  {
+    "code": "4801",
+    "name": "Máy tính",
+    "kind": "group",
+    "parentCode": "48",
+    "revision": 0
+  },
+  {
+    "code": "480101",
+    "name": "Khoa học máy tính",
+    "kind": "major",
+    "parentCode": "4801",
+    "revision": 0
+  },
+  {
+    "code": "480102",
+    "name": "Mạng máy tính và truyền thông dữ liệu",
+    "kind": "major",
+    "parentCode": "4801",
+    "revision": 0
+  },
+  {
+    "code": "480103",
+    "name": "Kỹ thuật phần mềm",
+    "kind": "major",
+    "parentCode": "4801",
+    "revision": 0
+  },
+  {
+    "code": "480104",
+    "name": "Hệ thống thông tin",
+    "kind": "major",
+    "parentCode": "4801",
+    "revision": 0
+  },
+  {
+    "code": "480106",
+    "name": "Kỹ thuật máy tính",
+    "kind": "major",
+    "parentCode": "4801",
+    "revision": 0
+  },
+  {
+    "code": "480107",
+    "name": "Trí tuệ nhân tạo",
+    "kind": "major",
+    "parentCode": "4801",
+    "revision": 0
+  },
+  {
+    "code": "480108",
+    "name": "Công nghệ kỹ thuật máy tính",
+    "kind": "major",
+    "parentCode": "4801",
+    "revision": 0
+  },
+  {
+    "code": "4802",
+    "name": "Công nghệ thông tin",
+    "kind": "group",
+    "parentCode": "48",
+    "revision": 0
+  },
+  {
+    "code": "480201",
+    "name": "Công nghệ thông tin",
+    "kind": "major",
+    "parentCode": "4802",
+    "revision": 0
+  },
+  {
+    "code": "480208",
+    "name": "An ninh mạng",
+    "kind": "major",
+    "parentCode": "4802",
+    "revision": 0
+  },
+  {
+    "code": "4890",
+    "name": "Khác",
+    "kind": "group",
+    "parentCode": "48",
+    "revision": 0
+  },
+  {
+    "code": "51",
+    "name": "CÔNG NGHỆ KỸ THUẬT",
+    "kind": "field",
+    "parentCode": "",
+    "revision": 0
+  },
+  {
+    "code": "5101",
+    "name": "Công nghệ kỹ thuật kiến trúc và công trình xây dựng",
+    "kind": "group",
+    "parentCode": "51",
+    "revision": 0
+  },
+  {
+    "code": "510101",
+    "name": "Công nghệ kỹ thuật kiến trúc",
+    "kind": "major",
+    "parentCode": "5101",
+    "revision": 0
+  },
+  {
+    "code": "510103",
+    "name": "Công nghệ kỹ thuật xây dựng",
+    "kind": "major",
+    "parentCode": "5101",
+    "revision": 0
+  },
+  {
+    "code": "510104",
+    "name": "Công nghệ kỹ thuật giao thông",
+    "kind": "major",
+    "parentCode": "5101",
+    "revision": 0
+  },
+  {
+    "code": "510105",
+    "name": "Công nghệ kỹ thuật vật liệu xây dựng",
+    "kind": "major",
+    "parentCode": "5101",
+    "revision": 0
+  },
+  {
+    "code": "5102",
+    "name": "Công nghệ kỹ thuật cơ khí",
+    "kind": "group",
+    "parentCode": "51",
+    "revision": 0
+  },
+  {
+    "code": "510201",
+    "name": "Công nghệ kỹ thuật cơ khí",
+    "kind": "major",
+    "parentCode": "5102",
+    "revision": 0
+  },
+  {
+    "code": "510203",
+    "name": "Công nghệ kỹ thuật cơ điện tử",
+    "kind": "major",
+    "parentCode": "5102",
+    "revision": 0
+  },
+  {
+    "code": "510205",
+    "name": "Công nghệ kỹ thuật ô tô",
+    "kind": "major",
+    "parentCode": "5102",
+    "revision": 0
+  },
+  {
+    "code": "510206",
+    "name": "Công nghệ kỹ thuật nhiệt",
+    "kind": "major",
+    "parentCode": "5102",
+    "revision": 0
+  },
+  {
+    "code": "510207",
+    "name": "Công nghệ kỹ thuật tàu thủy",
+    "kind": "major",
+    "parentCode": "5102",
+    "revision": 0
+  },
+  {
+    "code": "510211",
+    "name": "Bảo dưỡng công nghiệp",
+    "kind": "major",
+    "parentCode": "5102",
+    "revision": 0
+  },
+  {
+    "code": "5103",
+    "name": "Công nghệ kỹ thuật điện, điện tử và viễn thông",
+    "kind": "group",
+    "parentCode": "51",
+    "revision": 0
+  },
+  {
+    "code": "510301",
+    "name": "Công nghệ kỹ thuật điện, điện tử",
+    "kind": "major",
+    "parentCode": "5103",
+    "revision": 0
+  },
+  {
+    "code": "510302",
+    "name": "Công nghệ kỹ thuật điện tử - viễn thông",
+    "kind": "major",
+    "parentCode": "5103",
+    "revision": 0
+  },
+  {
+    "code": "510303",
+    "name": "Công nghệ kỹ thuật điều khiển và tự động hóa",
+    "kind": "major",
+    "parentCode": "5103",
+    "revision": 0
+  },
+  {
+    "code": "5104",
+    "name": "Công nghệ hóa học, vật liệu, luyện kim và môi trường",
+    "kind": "group",
+    "parentCode": "51",
+    "revision": 0
+  },
+  {
+    "code": "510401",
+    "name": "Công nghệ kỹ thuật hóa học",
+    "kind": "major",
+    "parentCode": "5104",
+    "revision": 0
+  },
+  {
+    "code": "510402",
+    "name": "Công nghệ vật liệu",
+    "kind": "major",
+    "parentCode": "5104",
+    "revision": 0
+  },
+  {
+    "code": "510406",
+    "name": "Công nghệ kỹ thuật môi trường",
+    "kind": "major",
+    "parentCode": "5104",
+    "revision": 0
+  },
+  {
+    "code": "5106",
+    "name": "Quản lý công nghiệp",
+    "kind": "group",
+    "parentCode": "51",
+    "revision": 0
+  },
+  {
+    "code": "510601",
+    "name": "Quản lý công nghiệp",
+    "kind": "major",
+    "parentCode": "5106",
+    "revision": 0
+  },
+  {
+    "code": "510602",
+    "name": "Quản lý năng lượng",
+    "kind": "major",
+    "parentCode": "5106",
+    "revision": 0
+  },
+  {
+    "code": "510604",
+    "name": "Kinh tế công nghiệp",
+    "kind": "major",
+    "parentCode": "5106",
+    "revision": 0
+  },
+  {
+    "code": "5107",
+    "name": "Công nghệ dầu khí và khai thác",
+    "kind": "group",
+    "parentCode": "51",
+    "revision": 0
+  },
+  {
+    "code": "510701",
+    "name": "Công nghệ dầu khí và khai thác dầu",
+    "kind": "major",
+    "parentCode": "5107",
+    "revision": 0
+  },
+  {
+    "code": "5108",
+    "name": "Công nghệ kỹ thuật in",
+    "kind": "group",
+    "parentCode": "51",
+    "revision": 0
+  },
+  {
+    "code": "510801",
+    "name": "Công nghệ kỹ thuật in",
+    "kind": "major",
+    "parentCode": "5108",
+    "revision": 0
+  },
+  {
+    "code": "5190",
+    "name": "Khác",
+    "kind": "group",
+    "parentCode": "51",
+    "revision": 0
+  },
+  {
+    "code": "519002",
+    "name": "Công nghệ nông nghiệp",
+    "kind": "major",
+    "parentCode": "5190",
+    "revision": 0
+  },
+  {
+    "code": "52",
+    "name": "KỸ THUẬT",
+    "kind": "field",
+    "parentCode": "",
+    "revision": 0
+  },
+  {
+    "code": "5201",
+    "name": "Kỹ thuật cơ khí và cơ kỹ thuật",
+    "kind": "group",
+    "parentCode": "52",
+    "revision": 0
+  },
+  {
+    "code": "520101",
+    "name": "Cơ kỹ thuật",
+    "kind": "major",
+    "parentCode": "5201",
+    "revision": 0
+  },
+  {
+    "code": "520103",
+    "name": "Kỹ thuật cơ khí",
+    "kind": "major",
+    "parentCode": "5201",
+    "revision": 0
+  },
+  {
+    "code": "520107",
+    "name": "Kỹ thuật Robot",
+    "kind": "major",
+    "parentCode": "5201",
+    "revision": 0
+  },
+  {
+    "code": "520114",
+    "name": "Kỹ thuật cơ điện tử",
+    "kind": "major",
+    "parentCode": "5201",
+    "revision": 0
+  },
+  {
+    "code": "520115",
+    "name": "Kỹ thuật nhiệt",
+    "kind": "major",
+    "parentCode": "5201",
+    "revision": 0
+  },
+  {
+    "code": "520116",
+    "name": "Kỹ thuật cơ khí động lực",
+    "kind": "major",
+    "parentCode": "5201",
+    "revision": 0
+  },
+  {
+    "code": "520117",
+    "name": "Kỹ thuật công nghiệp",
+    "kind": "major",
+    "parentCode": "5201",
+    "revision": 0
+  },
+  {
+    "code": "520118",
+    "name": "Kỹ thuật hệ thống công nghiệp",
+    "kind": "major",
+    "parentCode": "5201",
+    "revision": 0
+  },
+  {
+    "code": "520120",
+    "name": "Kỹ thuật hàng không",
+    "kind": "major",
+    "parentCode": "5201",
+    "revision": 0
+  },
+  {
+    "code": "520121",
+    "name": "Kỹ thuật không gian",
+    "kind": "major",
+    "parentCode": "5201",
+    "revision": 0
+  },
+  {
+    "code": "520122",
+    "name": "Kỹ thuật tàu thủy",
+    "kind": "major",
+    "parentCode": "5201",
+    "revision": 0
+  },
+  {
+    "code": "520130",
+    "name": "Kỹ thuật ô tô",
+    "kind": "major",
+    "parentCode": "5201",
+    "revision": 0
+  },
+  {
+    "code": "520135",
+    "name": "Kỹ thuật năng lượng",
+    "kind": "major",
+    "parentCode": "5201",
+    "revision": 0
+  },
+  {
+    "code": "520137",
+    "name": "Kỹ thuật in",
+    "kind": "major",
+    "parentCode": "5201",
+    "revision": 0
+  },
+  {
+    "code": "520138",
+    "name": "Kỹ thuật hàng hải",
+    "kind": "major",
+    "parentCode": "5201",
+    "revision": 0
+  },
+  {
+    "code": "5202",
+    "name": "Kỹ thuật điện, điện tử và viễn thông",
+    "kind": "group",
+    "parentCode": "52",
+    "revision": 0
+  },
+  {
+    "code": "520201",
+    "name": "Kỹ thuật điện",
+    "kind": "major",
+    "parentCode": "5202",
+    "revision": 0
+  },
+  {
+    "code": "520202",
+    "name": "Thiết kế vi mạch",
+    "kind": "major",
+    "parentCode": "5202",
+    "revision": 0
+  },
+  {
+    "code": "520203",
+    "name": "Kỹ thuật điện tử",
+    "kind": "major",
+    "parentCode": "5202",
+    "revision": 0
+  },
+  {
+    "code": "520204",
+    "name": "Kỹ thuật rađa - dẫn đường",
+    "kind": "major",
+    "parentCode": "5202",
+    "revision": 0
+  },
+  {
+    "code": "520207",
+    "name": "Kỹ thuật điện tử - viễn thông",
+    "kind": "major",
+    "parentCode": "5202",
+    "revision": 0
+  },
+  {
+    "code": "520209",
+    "name": "Kỹ thuật mật mã",
+    "kind": "major",
+    "parentCode": "5202",
+    "revision": 0
+  },
+  {
+    "code": "520212",
+    "name": "Kỹ thuật y sinh",
+    "kind": "major",
+    "parentCode": "5202",
+    "revision": 0
+  },
+  {
+    "code": "520216",
+    "name": "Kỹ thuật điều khiển và tự động hóa",
+    "kind": "major",
+    "parentCode": "5202",
+    "revision": 0
+  },
+  {
+    "code": "5203",
+    "name": "Kỹ thuật hóa học, vật liệu, luyện kim và môi trường",
+    "kind": "group",
+    "parentCode": "52",
+    "revision": 0
+  },
+  {
+    "code": "520301",
+    "name": "Kỹ thuật hóa học",
+    "kind": "major",
+    "parentCode": "5203",
+    "revision": 0
+  },
+  {
+    "code": "520309",
+    "name": "Kỹ thuật vật liệu",
+    "kind": "major",
+    "parentCode": "5203",
+    "revision": 0
+  },
+  {
+    "code": "520312",
+    "name": "Kỹ thuật dệt, may",
+    "kind": "major",
+    "parentCode": "5203",
+    "revision": 0
+  },
+  {
+    "code": "520320",
+    "name": "Kỹ thuật môi trường",
+    "kind": "major",
+    "parentCode": "5203",
+    "revision": 0
+  },
+  {
+    "code": "5204",
+    "name": "Vật lý kỹ thuật",
+    "kind": "group",
+    "parentCode": "52",
+    "revision": 0
+  },
+  {
+    "code": "520401",
+    "name": "Vật lý kỹ thuật",
+    "kind": "major",
+    "parentCode": "5204",
+    "revision": 0
+  },
+  {
+    "code": "520402",
+    "name": "Kỹ thuật hạt nhân",
+    "kind": "major",
+    "parentCode": "5204",
+    "revision": 0
+  },
+  {
+    "code": "5205",
+    "name": "Kỹ thuật địa chất, địa vật lý và trắc địa",
+    "kind": "group",
+    "parentCode": "52",
+    "revision": 0
+  },
+  {
+    "code": "520501",
+    "name": "Kỹ thuật địa chất",
+    "kind": "major",
+    "parentCode": "5205",
+    "revision": 0
+  },
+  {
+    "code": "520502",
+    "name": "Kỹ thuật địa vật lý",
+    "kind": "major",
+    "parentCode": "5205",
+    "revision": 0
+  },
+  {
+    "code": "520503",
+    "name": "Kỹ thuật trắc địa - bản đồ",
+    "kind": "major",
+    "parentCode": "5205",
+    "revision": 0
+  },
+  {
+    "code": "5206",
+    "name": "Kỹ thuật mỏ",
+    "kind": "group",
+    "parentCode": "52",
+    "revision": 0
+  },
+  {
+    "code": "520601",
+    "name": "Kỹ thuật mỏ",
+    "kind": "major",
+    "parentCode": "5206",
+    "revision": 0
+  },
+  {
+    "code": "520603",
+    "name": "Khai thác mỏ",
+    "kind": "major",
+    "parentCode": "5206",
+    "revision": 0
+  },
+  {
+    "code": "520604",
+    "name": "Kỹ thuật dầu khí",
+    "kind": "major",
+    "parentCode": "5206",
+    "revision": 0
+  },
+  {
+    "code": "520607",
+    "name": "Kỹ thuật tuyển khoáng",
+    "kind": "major",
+    "parentCode": "5206",
+    "revision": 0
+  },
+  {
+    "code": "5290",
+    "name": "Khác",
+    "kind": "group",
+    "parentCode": "52",
+    "revision": 0
+  },
+  {
+    "code": "54",
+    "name": "SẢN XUẤT VÀ CHẾ BIẾN",
+    "kind": "field",
+    "parentCode": "",
+    "revision": 0
+  },
+  {
+    "code": "5401",
+    "name": "Chế biến lương thực, thực phẩm và đồ uống",
+    "kind": "group",
+    "parentCode": "54",
+    "revision": 0
+  },
+  {
+    "code": "540101",
+    "name": "Công nghệ thực phẩm",
+    "kind": "major",
+    "parentCode": "5401",
+    "revision": 0
+  },
+  {
+    "code": "540104",
+    "name": "Công nghệ sau thu hoạch",
+    "kind": "major",
+    "parentCode": "5401",
+    "revision": 0
+  },
+  {
+    "code": "540105",
+    "name": "Công nghệ chế biến thủy sản",
+    "kind": "major",
+    "parentCode": "5401",
+    "revision": 0
+  },
+  {
+    "code": "540106",
+    "name": "Đảm bảo chất lượng và an toàn thực phẩm",
+    "kind": "major",
+    "parentCode": "5401",
+    "revision": 0
+  },
+  {
+    "code": "5402",
+    "name": "Sản xuất, chế biến sợi, vải, giày, da",
+    "kind": "group",
+    "parentCode": "54",
+    "revision": 0
+  },
+  {
+    "code": "540203",
+    "name": "Công nghệ vật liệu dệt, may",
+    "kind": "major",
+    "parentCode": "5402",
+    "revision": 0
+  },
+  {
+    "code": "540204",
+    "name": "Công nghệ dệt, may",
+    "kind": "major",
+    "parentCode": "5402",
+    "revision": 0
+  },
+  {
+    "code": "540206",
+    "name": "Công nghệ da giày",
+    "kind": "major",
+    "parentCode": "5402",
+    "revision": 0
+  },
+  {
+    "code": "5490",
+    "name": "Khác",
+    "kind": "group",
+    "parentCode": "54",
+    "revision": 0
+  },
+  {
+    "code": "549001",
+    "name": "Công nghệ chế biến lâm sản",
+    "kind": "major",
+    "parentCode": "5490",
+    "revision": 0
+  },
+  {
+    "code": "58",
+    "name": "KIẾN TRÚC VÀ XÂY DỰNG",
+    "kind": "field",
+    "parentCode": "",
+    "revision": 0
+  },
+  {
+    "code": "5801",
+    "name": "Kiến trúc và quy hoạch",
+    "kind": "group",
+    "parentCode": "58",
+    "revision": 0
+  },
+  {
+    "code": "580101",
+    "name": "Kiến trúc",
+    "kind": "major",
+    "parentCode": "5801",
+    "revision": 0
+  },
+  {
+    "code": "580102",
+    "name": "Kiến trúc cảnh quan",
+    "kind": "major",
+    "parentCode": "5801",
+    "revision": 0
+  },
+  {
+    "code": "580103",
+    "name": "Kiến trúc nội thất",
+    "kind": "major",
+    "parentCode": "5801",
+    "revision": 0
+  },
+  {
+    "code": "580105",
+    "name": "Quy hoạch vùng và đô thị",
+    "kind": "major",
+    "parentCode": "5801",
+    "revision": 0
+  },
+  {
+    "code": "580106",
+    "name": "Quản lý đô thị và công trình",
+    "kind": "major",
+    "parentCode": "5801",
+    "revision": 0
+  },
+  {
+    "code": "580108",
+    "name": "Thiết kế nội thất",
+    "kind": "major",
+    "parentCode": "5801",
+    "revision": 0
+  },
+  {
+    "code": "580112",
+    "name": "Đô thị học",
+    "kind": "major",
+    "parentCode": "5801",
+    "revision": 0
+  },
+  {
+    "code": "5802",
+    "name": "Kỹ thuật Xây dựng",
+    "kind": "group",
+    "parentCode": "58",
+    "revision": 0
+  },
+  {
+    "code": "580201",
+    "name": "Kỹ thuật xây dựng",
+    "kind": "major",
+    "parentCode": "5802",
+    "revision": 0
+  },
+  {
+    "code": "580202",
+    "name": "Kỹ thuật xây dựng công trình thủy",
+    "kind": "major",
+    "parentCode": "5802",
+    "revision": 0
+  },
+  {
+    "code": "580204",
+    "name": "Kỹ thuật xây dựng công trình ngầm",
+    "kind": "major",
+    "parentCode": "5802",
+    "revision": 0
+  },
+  {
+    "code": "580205",
+    "name": "Kỹ thuật xây dựng công trình giao thông",
+    "kind": "major",
+    "parentCode": "5802",
+    "revision": 0
+  },
+  {
+    "code": "580210",
+    "name": "Kỹ thuật cơ sở hạ tầng",
+    "kind": "major",
+    "parentCode": "5802",
+    "revision": 0
+  },
+  {
+    "code": "580211",
+    "name": "Địa kỹ thuật",
+    "kind": "major",
+    "parentCode": "5802",
+    "revision": 0
+  },
+  {
+    "code": "580212",
+    "name": "Kỹ thuật tài nguyên nước",
+    "kind": "major",
+    "parentCode": "5802",
+    "revision": 0
+  },
+  {
+    "code": "580215",
+    "name": "Kỹ thuật an toàn giao thông",
+    "kind": "major",
+    "parentCode": "5802",
+    "revision": 0
+  },
+  {
+    "code": "5803",
+    "name": "Quản lý xây dựng",
+    "kind": "group",
+    "parentCode": "58",
+    "revision": 0
+  },
+  {
+    "code": "580302",
+    "name": "Quản lý xây dựng",
+    "kind": "major",
+    "parentCode": "5803",
+    "revision": 0
+  },
+  {
+    "code": "5890",
+    "name": "Khác",
+    "kind": "group",
+    "parentCode": "58",
+    "revision": 0
+  },
+  {
+    "code": "62",
+    "name": "NÔNG, LÂM NGHIỆP VÀ THỦY SẢN",
+    "kind": "field",
+    "parentCode": "",
+    "revision": 0
+  },
+  {
+    "code": "6201",
+    "name": "Nông nghiệp",
+    "kind": "group",
+    "parentCode": "62",
+    "revision": 0
+  },
+  {
+    "code": "620101",
+    "name": "Nông nghiệp",
+    "kind": "major",
+    "parentCode": "6201",
+    "revision": 0
+  },
+  {
+    "code": "620102",
+    "name": "Khuyến nông",
+    "kind": "major",
+    "parentCode": "6201",
+    "revision": 0
+  },
+  {
+    "code": "620103",
+    "name": "Khoa học đất",
+    "kind": "major",
+    "parentCode": "6201",
+    "revision": 0
+  },
+  {
+    "code": "620105",
+    "name": "Chăn nuôi",
+    "kind": "major",
+    "parentCode": "6201",
+    "revision": 0
+  },
+  {
+    "code": "620109",
+    "name": "Nông học",
+    "kind": "major",
+    "parentCode": "6201",
+    "revision": 0
+  },
+  {
+    "code": "620110",
+    "name": "Khoa học cây trồng",
+    "kind": "major",
+    "parentCode": "6201",
+    "revision": 0
+  },
+  {
+    "code": "620112",
+    "name": "Bảo vệ thực vật",
+    "kind": "major",
+    "parentCode": "6201",
+    "revision": 0
+  },
+  {
+    "code": "620115",
+    "name": "Kinh tế nông nghiệp",
+    "kind": "major",
+    "parentCode": "6201",
+    "revision": 0
+  },
+  {
+    "code": "620116",
+    "name": "Phát triển nông thôn",
+    "kind": "major",
+    "parentCode": "6201",
+    "revision": 0
+  },
+  {
+    "code": "6202",
+    "name": "Lâm nghiệp",
+    "kind": "group",
+    "parentCode": "62",
+    "revision": 0
+  },
+  {
+    "code": "620201",
+    "name": "Lâm học",
+    "kind": "major",
+    "parentCode": "6202",
+    "revision": 0
+  },
+  {
+    "code": "620202",
+    "name": "Lâm nghiệp đô thị",
+    "kind": "major",
+    "parentCode": "6202",
+    "revision": 0
+  },
+  {
+    "code": "620205",
+    "name": "Lâm sinh",
+    "kind": "major",
+    "parentCode": "6202",
+    "revision": 0
+  },
+  {
+    "code": "620210",
+    "name": "Lâm nghiệp",
+    "kind": "major",
+    "parentCode": "6202",
+    "revision": 0
+  },
+  {
+    "code": "620211",
+    "name": "Quản lý tài nguyên rừng",
+    "kind": "major",
+    "parentCode": "6202",
+    "revision": 0
+  },
+  {
+    "code": "6203",
+    "name": "Thủy sản",
+    "kind": "group",
+    "parentCode": "62",
+    "revision": 0
+  },
+  {
+    "code": "620301",
+    "name": "Nuôi trồng thủy sản",
+    "kind": "major",
+    "parentCode": "6203",
+    "revision": 0
+  },
+  {
+    "code": "620303",
+    "name": "Khoa học thủy sản",
+    "kind": "major",
+    "parentCode": "6203",
+    "revision": 0
+  },
+  {
+    "code": "620304",
+    "name": "Khai thác thủy sản",
+    "kind": "major",
+    "parentCode": "6203",
+    "revision": 0
+  },
+  {
+    "code": "620305",
+    "name": "Quản lý thủy sản",
+    "kind": "major",
+    "parentCode": "6203",
+    "revision": 0
+  },
+  {
+    "code": "6290",
+    "name": "Khác",
+    "kind": "group",
+    "parentCode": "62",
+    "revision": 0
+  },
+  {
+    "code": "64",
+    "name": "THÚ Y",
+    "kind": "field",
+    "parentCode": "",
+    "revision": 0
+  },
+  {
+    "code": "6401",
+    "name": "Thú y",
+    "kind": "group",
+    "parentCode": "64",
+    "revision": 0
+  },
+  {
+    "code": "640101",
+    "name": "Thú y",
+    "kind": "major",
+    "parentCode": "6401",
+    "revision": 0
+  },
+  {
+    "code": "6490",
+    "name": "Khác",
+    "kind": "group",
+    "parentCode": "64",
+    "revision": 0
+  },
+  {
+    "code": "72",
+    "name": "SỨC KHỎE",
+    "kind": "field",
+    "parentCode": "",
+    "revision": 0
+  },
+  {
+    "code": "7201",
+    "name": "Y học",
+    "kind": "group",
+    "parentCode": "72",
+    "revision": 0
+  },
+  {
+    "code": "720101",
+    "name": "Y khoa",
+    "kind": "major",
+    "parentCode": "7201",
+    "revision": 0
+  },
+  {
+    "code": "720102",
+    "name": "Gây mê hồi sức",
+    "kind": "major",
+    "parentCode": "7201",
+    "revision": 0
+  },
+  {
+    "code": "720103",
+    "name": "Hồi sức cấp cứu",
+    "kind": "major",
+    "parentCode": "7201",
+    "revision": 0
+  },
+  {
+    "code": "720104",
+    "name": "Ngoại khoa",
+    "kind": "major",
+    "parentCode": "7201",
+    "revision": 0
+  },
+  {
+    "code": "720105",
+    "name": "Sản phụ khoa",
+    "kind": "major",
+    "parentCode": "7201",
+    "revision": 0
+  },
+  {
+    "code": "720106",
+    "name": "Nhi khoa",
+    "kind": "major",
+    "parentCode": "7201",
+    "revision": 0
+  },
+  {
+    "code": "720107",
+    "name": "Nội khoa",
+    "kind": "major",
+    "parentCode": "7201",
+    "revision": 0
+  },
+  {
+    "code": "720108",
+    "name": "Ung thư",
+    "kind": "major",
+    "parentCode": "7201",
+    "revision": 0
+  },
+  {
+    "code": "720109",
+    "name": "Truyền nhiễm và các bệnh nhiệt đới",
+    "kind": "major",
+    "parentCode": "7201",
+    "revision": 0
+  },
+  {
+    "code": "720110",
+    "name": "Y học dự phòng",
+    "kind": "major",
+    "parentCode": "7201",
+    "revision": 0
+  },
+  {
+    "code": "720111",
+    "name": "Điện quang và Y học hạt nhân",
+    "kind": "major",
+    "parentCode": "7201",
+    "revision": 0
+  },
+  {
+    "code": "720112",
+    "name": "Cấp cứu ngoại viện",
+    "kind": "major",
+    "parentCode": "7201",
+    "revision": 0
+  },
+  {
+    "code": "720115",
+    "name": "Y học cổ truyền",
+    "kind": "major",
+    "parentCode": "7201",
+    "revision": 0
+  },
+  {
+    "code": "720117",
+    "name": "Dịch tễ học",
+    "kind": "major",
+    "parentCode": "7201",
+    "revision": 0
+  },
+  {
+    "code": "720118",
+    "name": "Dược lý và độc chất",
+    "kind": "major",
+    "parentCode": "7201",
+    "revision": 0
+  },
+  {
+    "code": "720119",
+    "name": "Phẫu thuật tạo hình, tái tạo và thẩm mỹ",
+    "kind": "major",
+    "parentCode": "7201",
+    "revision": 0
+  },
+  {
+    "code": "720155",
+    "name": "Tai - Mũi - Họng",
+    "kind": "major",
+    "parentCode": "7201",
+    "revision": 0
+  },
+  {
+    "code": "720157",
+    "name": "Nhãn khoa",
+    "kind": "major",
+    "parentCode": "7201",
+    "revision": 0
+  },
+  {
+    "code": "720158",
+    "name": "Khoa học thần kinh",
+    "kind": "major",
+    "parentCode": "7201",
+    "revision": 0
+  },
+  {
+    "code": "720159",
+    "name": "Y học gia đình",
+    "kind": "major",
+    "parentCode": "7201",
+    "revision": 0
+  },
+  {
+    "code": "7202",
+    "name": "Dược học",
+    "kind": "group",
+    "parentCode": "72",
+    "revision": 0
+  },
+  {
+    "code": "720201",
+    "name": "Dược học",
+    "kind": "major",
+    "parentCode": "7202",
+    "revision": 0
+  },
+  {
+    "code": "720202",
+    "name": "Công nghệ dược phẩm",
+    "kind": "major",
+    "parentCode": "7202",
+    "revision": 0
+  },
+  {
+    "code": "720203",
+    "name": "Hóa dược",
+    "kind": "major",
+    "parentCode": "7202",
+    "revision": 0
+  },
+  {
+    "code": "7203",
+    "name": "Điều dưỡng, hộ sinh",
+    "kind": "group",
+    "parentCode": "72",
+    "revision": 0
+  },
+  {
+    "code": "720301",
+    "name": "Điều dưỡng",
+    "kind": "major",
+    "parentCode": "7203",
+    "revision": 0
+  },
+  {
+    "code": "720302",
+    "name": "Hộ sinh",
+    "kind": "major",
+    "parentCode": "7203",
+    "revision": 0
+  },
+  {
+    "code": "7204",
+    "name": "Dinh dưỡng",
+    "kind": "group",
+    "parentCode": "72",
+    "revision": 0
+  },
+  {
+    "code": "720401",
+    "name": "Dinh dưỡng",
+    "kind": "major",
+    "parentCode": "7204",
+    "revision": 0
+  },
+  {
+    "code": "7205",
+    "name": "Răng - Hàm - Mặt",
+    "kind": "group",
+    "parentCode": "72",
+    "revision": 0
+  },
+  {
+    "code": "720501",
+    "name": "Răng - Hàm - Mặt",
+    "kind": "major",
+    "parentCode": "7205",
+    "revision": 0
+  },
+  {
+    "code": "7206",
+    "name": "Kỹ thuật Y học",
+    "kind": "group",
+    "parentCode": "72",
+    "revision": 0
+  },
+  {
+    "code": "720601",
+    "name": "Kỹ thuật xét nghiệm y học",
+    "kind": "major",
+    "parentCode": "7206",
+    "revision": 0
+  },
+  {
+    "code": "720602",
+    "name": "Kỹ thuật hình ảnh y học",
+    "kind": "major",
+    "parentCode": "7206",
+    "revision": 0
+  },
+  {
+    "code": "720603",
+    "name": "Kỹ thuật Phục hồi chức năng",
+    "kind": "major",
+    "parentCode": "7206",
+    "revision": 0
+  },
+  {
+    "code": "720607",
+    "name": "Kỹ thuật y học thể dục thể thao",
+    "kind": "major",
+    "parentCode": "7206",
+    "revision": 0
+  },
+  {
+    "code": "720609",
+    "name": "Khúc xạ nhãn khoa",
+    "kind": "major",
+    "parentCode": "7206",
+    "revision": 0
+  },
+  {
+    "code": "720610",
+    "name": "Kỹ thuật gây mê hồi sức",
+    "kind": "major",
+    "parentCode": "7206",
+    "revision": 0
+  },
+  {
+    "code": "720611",
+    "name": "Kỹ thuật phục hình răng",
+    "kind": "major",
+    "parentCode": "7206",
+    "revision": 0
+  },
+  {
+    "code": "7207",
+    "name": "Y tế công cộng",
+    "kind": "group",
+    "parentCode": "72",
+    "revision": 0
+  },
+  {
+    "code": "720701",
+    "name": "Y tế công cộng",
+    "kind": "major",
+    "parentCode": "7207",
+    "revision": 0
+  },
+  {
+    "code": "7208",
+    "name": "Quản lý Y tế",
+    "kind": "group",
+    "parentCode": "72",
+    "revision": 0
+  },
+  {
+    "code": "720801",
+    "name": "Quản lý y tế",
+    "kind": "major",
+    "parentCode": "7208",
+    "revision": 0
+  },
+  {
+    "code": "7290",
+    "name": "Khác",
+    "kind": "group",
+    "parentCode": "72",
+    "revision": 0
+  },
+  {
+    "code": "729001",
+    "name": "Y sinh học thể dục thể thao",
+    "kind": "major",
+    "parentCode": "7290",
+    "revision": 0
+  },
+  {
+    "code": "729002",
+    "name": "Giáo dục y học",
+    "kind": "major",
+    "parentCode": "7290",
+    "revision": 0
+  },
+  {
+    "code": "729003",
+    "name": "Y học quân sự",
+    "kind": "major",
+    "parentCode": "7290",
+    "revision": 0
+  },
+  {
+    "code": "729004",
+    "name": "Y học biển",
+    "kind": "major",
+    "parentCode": "7290",
+    "revision": 0
+  },
+  {
+    "code": "76",
+    "name": "DỊCH VỤ XÃ HỘI",
+    "kind": "field",
+    "parentCode": "",
+    "revision": 0
+  },
+  {
+    "code": "7601",
+    "name": "Công tác xã hội",
+    "kind": "group",
+    "parentCode": "76",
+    "revision": 0
+  },
+  {
+    "code": "760101",
+    "name": "Công tác xã hội",
+    "kind": "major",
+    "parentCode": "7601",
+    "revision": 0
+  },
+  {
+    "code": "760104",
+    "name": "Dân số và phát triển",
+    "kind": "major",
+    "parentCode": "7601",
+    "revision": 0
+  },
+  {
+    "code": "7690",
+    "name": "Khác",
+    "kind": "group",
+    "parentCode": "76",
+    "revision": 0
+  },
+  {
+    "code": "81",
+    "name": "DU LỊCH, KHÁCH SẠN, THỂ THAO VÀ DỊCH VÀ CÁ NHÂN",
+    "kind": "field",
+    "parentCode": "",
+    "revision": 0
+  },
+  {
+    "code": "8101",
+    "name": "Du lịch",
+    "kind": "group",
+    "parentCode": "81",
+    "revision": 0
+  },
+  {
+    "code": "810101",
+    "name": "Du lịch",
+    "kind": "major",
+    "parentCode": "8101",
+    "revision": 0
+  },
+  {
+    "code": "8102",
+    "name": "Khách sạn, nhà hàng",
+    "kind": "group",
+    "parentCode": "81",
+    "revision": 0
+  },
+  {
+    "code": "810201",
+    "name": "Quản trị khách sạn (7810201, 8810201)",
+    "kind": "major",
+    "parentCode": "8102",
+    "revision": 0
+  },
+  {
+    "code": "810202",
+    "name": "Quản trị nhà hàng và dịch vụ ăn uống",
+    "kind": "major",
+    "parentCode": "8102",
+    "revision": 0
+  },
+  {
+    "code": "8103",
+    "name": "Thể dục, thể thao",
+    "kind": "group",
+    "parentCode": "81",
+    "revision": 0
+  },
+  {
+    "code": "810301",
+    "name": "Quản lý thể dục thể thao",
+    "kind": "major",
+    "parentCode": "8103",
+    "revision": 0
+  },
+  {
+    "code": "810302",
+    "name": "Huấn luyện thể thao",
+    "kind": "major",
+    "parentCode": "8103",
+    "revision": 0
+  },
+  {
+    "code": "8105",
+    "name": "Kinh tế gia đình",
+    "kind": "group",
+    "parentCode": "81",
+    "revision": 0
+  },
+  {
+    "code": "810501",
+    "name": "Kinh tế gia đình",
+    "kind": "major",
+    "parentCode": "8105",
+    "revision": 0
+  },
+  {
+    "code": "8190",
+    "name": "Khác",
+    "kind": "group",
+    "parentCode": "81",
+    "revision": 0
+  },
+  {
+    "code": "84",
+    "name": "DỊCH VỤ VẬN TẢI",
+    "kind": "field",
+    "parentCode": "",
+    "revision": 0
+  },
+  {
+    "code": "8401",
+    "name": "Khai thác vận tải",
+    "kind": "group",
+    "parentCode": "84",
+    "revision": 0
+  },
+  {
+    "code": "840101",
+    "name": "Khai thác vận tải",
+    "kind": "major",
+    "parentCode": "8401",
+    "revision": 0
+  },
+  {
+    "code": "840102",
+    "name": "Quản lý hoạt động bay",
+    "kind": "major",
+    "parentCode": "8401",
+    "revision": 0
+  },
+  {
+    "code": "840103",
+    "name": "Quản lý vận tải",
+    "kind": "major",
+    "parentCode": "8401",
+    "revision": 0
+  },
+  {
+    "code": "840104",
+    "name": "Kinh tế vận tải",
+    "kind": "major",
+    "parentCode": "8401",
+    "revision": 0
+  },
+  {
+    "code": "840106",
+    "name": "Khoa học hàng hải",
+    "kind": "major",
+    "parentCode": "8401",
+    "revision": 0
+  },
+  {
+    "code": "8490",
+    "name": "Khác",
+    "kind": "group",
+    "parentCode": "84",
+    "revision": 0
+  },
+  {
+    "code": "85",
+    "name": "MÔI TRƯỜNG VÀ BẢO VỆ MÔI TRƯỜNG",
+    "kind": "field",
+    "parentCode": "",
+    "revision": 0
+  },
+  {
+    "code": "8501",
+    "name": "Quản lý tài nguyên và môi trường",
+    "kind": "group",
+    "parentCode": "85",
+    "revision": 0
+  },
+  {
+    "code": "850101",
+    "name": "Quản lý tài nguyên và môi trường",
+    "kind": "major",
+    "parentCode": "8501",
+    "revision": 0
+  },
+  {
+    "code": "850103",
+    "name": "Quản lý đất đai",
+    "kind": "major",
+    "parentCode": "8501",
+    "revision": 0
+  },
+  {
+    "code": "850104",
+    "name": "Môi trường và phát triển bền vững",
+    "kind": "major",
+    "parentCode": "8501",
+    "revision": 0
+  },
+  {
+    "code": "8502",
+    "name": "Dịch vụ an toàn lao động và vệ sinh công nghiệp",
+    "kind": "group",
+    "parentCode": "85",
+    "revision": 0
+  },
+  {
+    "code": "850201",
+    "name": "Bảo hộ lao động",
+    "kind": "major",
+    "parentCode": "8502",
+    "revision": 0
+  },
+  {
+    "code": "850202",
+    "name": "An toàn, vệ sinh lao động",
+    "kind": "major",
+    "parentCode": "8502",
+    "revision": 0
+  },
+  {
+    "code": "8590",
+    "name": "Khác",
+    "kind": "group",
+    "parentCode": "85",
+    "revision": 0
+  },
+  {
+    "code": "86",
+    "name": "AN NINH, QUỐC PHÒNG",
+    "kind": "field",
+    "parentCode": "",
+    "revision": 0
+  },
+  {
+    "code": "8601",
+    "name": "An ninh và trật tự xã hội",
+    "kind": "group",
+    "parentCode": "86",
+    "revision": 0
+  },
+  {
+    "code": "860101",
+    "name": "Trinh sát an ninh",
+    "kind": "major",
+    "parentCode": "8601",
+    "revision": 0
+  },
+  {
+    "code": "860102",
+    "name": "Trinh sát cảnh sát",
+    "kind": "major",
+    "parentCode": "8601",
+    "revision": 0
+  },
+  {
+    "code": "860103",
+    "name": "Trinh sát kỹ thuật",
+    "kind": "major",
+    "parentCode": "8601",
+    "revision": 0
+  },
+  {
+    "code": "860104",
+    "name": "Điều tra hình sự",
+    "kind": "major",
+    "parentCode": "8601",
+    "revision": 0
+  },
+  {
+    "code": "860107",
+    "name": "Kỹ thuật Công an nhân dân",
+    "kind": "major",
+    "parentCode": "8601",
+    "revision": 0
+  },
+  {
+    "code": "860108",
+    "name": "Kỹ thuật hình sự",
+    "kind": "major",
+    "parentCode": "8601",
+    "revision": 0
+  },
+  {
+    "code": "860109",
+    "name": "Quản lý nhà nước về an ninh trật tự",
+    "kind": "major",
+    "parentCode": "8601",
+    "revision": 0
+  },
+  {
+    "code": "860110",
+    "name": "Quản lý trật tự an toàn giao thông",
+    "kind": "major",
+    "parentCode": "8601",
+    "revision": 0
+  },
+  {
+    "code": "860111",
+    "name": "Thi hành án hình sự và hỗ trợ tư pháp",
+    "kind": "major",
+    "parentCode": "8601",
+    "revision": 0
+  },
+  {
+    "code": "860112",
+    "name": "Tham mưu, chỉ huy công an nhân dân",
+    "kind": "major",
+    "parentCode": "8601",
+    "revision": 0
+  },
+  {
+    "code": "860113",
+    "name": "Phòng cháy chữa cháy và cứu nạn cứu hộ",
+    "kind": "major",
+    "parentCode": "8601",
+    "revision": 0
+  },
+  {
+    "code": "860114",
+    "name": "An ninh mạng và phòng chống tội phạm sử dụng công nghệ cao",
+    "kind": "major",
+    "parentCode": "8601",
+    "revision": 0
+  },
+  {
+    "code": "860116",
+    "name": "Hậu cần công an nhân dân",
+    "kind": "major",
+    "parentCode": "8601",
+    "revision": 0
+  },
+  {
+    "code": "860117",
+    "name": "Nghiên cứu quốc tế",
+    "kind": "major",
+    "parentCode": "8601",
+    "revision": 0
+  },
+  {
+    "code": "860118",
+    "name": "An ninh phi truyền thống",
+    "kind": "major",
+    "parentCode": "8601",
+    "revision": 0
+  },
+  {
+    "code": "8602",
+    "name": "Quân sự",
+    "kind": "group",
+    "parentCode": "86",
+    "revision": 0
+  },
+  {
+    "code": "860201",
+    "name": "Chỉ huy tham mưu Lục quân",
+    "kind": "major",
+    "parentCode": "8602",
+    "revision": 0
+  },
+  {
+    "code": "860202",
+    "name": "Chỉ huy tham mưu Hải quân",
+    "kind": "major",
+    "parentCode": "8602",
+    "revision": 0
+  },
+  {
+    "code": "860203",
+    "name": "Chỉ huy tham mưu Không quân",
+    "kind": "major",
+    "parentCode": "8602",
+    "revision": 0
+  },
+  {
+    "code": "860204",
+    "name": "Chỉ huy tham mưu Phòng không",
+    "kind": "major",
+    "parentCode": "8602",
+    "revision": 0
+  },
+  {
+    "code": "860205",
+    "name": "Chỉ huy tham mưu Pháo binh",
+    "kind": "major",
+    "parentCode": "8602",
+    "revision": 0
+  },
+  {
+    "code": "860206",
+    "name": "Chỉ huy tham mưu Tăng - thiết giáp",
+    "kind": "major",
+    "parentCode": "8602",
+    "revision": 0
+  },
+  {
+    "code": "860207",
+    "name": "Chỉ huy tham mưu Đặc công",
+    "kind": "major",
+    "parentCode": "8602",
+    "revision": 0
+  },
+  {
+    "code": "860208",
+    "name": "Nghệ thuật quân sự",
+    "kind": "major",
+    "parentCode": "8602",
+    "revision": 0
+  },
+  {
+    "code": "860209",
+    "name": "Lịch sử nghệ thuật quân sự",
+    "kind": "major",
+    "parentCode": "8602",
+    "revision": 0
+  },
+  {
+    "code": "860210",
+    "name": "Chiến lược quân sự",
+    "kind": "major",
+    "parentCode": "8602",
+    "revision": 0
+  },
+  {
+    "code": "860211",
+    "name": "Chiến lược quốc phòng",
+    "kind": "major",
+    "parentCode": "8602",
+    "revision": 0
+  },
+  {
+    "code": "860212",
+    "name": "Nghệ thuật chiến dịch",
+    "kind": "major",
+    "parentCode": "8602",
+    "revision": 0
+  },
+  {
+    "code": "860213",
+    "name": "Chiến thuật",
+    "kind": "major",
+    "parentCode": "8602",
+    "revision": 0
+  },
+  {
+    "code": "860214",
+    "name": "Biên phòng",
+    "kind": "major",
+    "parentCode": "8602",
+    "revision": 0
+  },
+  {
+    "code": "860215",
+    "name": "Chỉ huy tham mưu tác chiến không gian mạng",
+    "kind": "major",
+    "parentCode": "8602",
+    "revision": 0
+  },
+  {
+    "code": "860216",
+    "name": "Quản lý biên giới và cửa khẩu",
+    "kind": "major",
+    "parentCode": "8602",
+    "revision": 0
+  },
+  {
+    "code": "860217",
+    "name": "Tình báo quân sự",
+    "kind": "major",
+    "parentCode": "8602",
+    "revision": 0
+  },
+  {
+    "code": "860218",
+    "name": "Hậu cần quân sự",
+    "kind": "major",
+    "parentCode": "8602",
+    "revision": 0
+  },
+  {
+    "code": "860219",
+    "name": "Chỉ huy, tham mưu thông tin",
+    "kind": "major",
+    "parentCode": "8602",
+    "revision": 0
+  },
+  {
+    "code": "860220",
+    "name": "Chỉ huy, quản lý kỹ thuật",
+    "kind": "major",
+    "parentCode": "8602",
+    "revision": 0
+  },
+  {
+    "code": "860221",
+    "name": "Trinh sát quân sự",
+    "kind": "major",
+    "parentCode": "8602",
+    "revision": 0
+  },
+  {
+    "code": "860222",
+    "name": "Quân sự cơ sở",
+    "kind": "major",
+    "parentCode": "8602",
+    "revision": 0
+  },
+  {
+    "code": "860226",
+    "name": "Chỉ huy kỹ thuật Phòng không",
+    "kind": "major",
+    "parentCode": "8602",
+    "revision": 0
+  },
+  {
+    "code": "860227",
+    "name": "Chỉ huy kỹ thuật Tăng - thiết giáp",
+    "kind": "major",
+    "parentCode": "8602",
+    "revision": 0
+  },
+  {
+    "code": "860228",
+    "name": "Chỉ huy kỹ thuật công binh",
+    "kind": "major",
+    "parentCode": "8602",
+    "revision": 0
+  },
+  {
+    "code": "860229",
+    "name": "Chỉ huy kỹ thuật hóa học",
+    "kind": "major",
+    "parentCode": "8602",
+    "revision": 0
+  },
+  {
+    "code": "860239",
+    "name": "Trinh sát kỹ thuật",
+    "kind": "major",
+    "parentCode": "8602",
+    "revision": 0
+  },
+  {
+    "code": "860232",
+    "name": "Chỉ huy kỹ thuật hải quân",
+    "kind": "major",
+    "parentCode": "8602",
+    "revision": 0
+  },
+  {
+    "code": "860233",
+    "name": "Chỉ huy kỹ thuật tác chiến điện tử",
+    "kind": "major",
+    "parentCode": "8602",
+    "revision": 0
+  },
+  {
+    "code": "8690",
+    "name": "Khác",
+    "kind": "group",
+    "parentCode": "86",
+    "revision": 0
+  },
+  {
+    "code": "90",
+    "name": "Khác",
+    "kind": "field",
+    "parentCode": "",
+    "revision": 0
+  },
+  {
+    "code": "9090",
+    "name": "Khác",
+    "kind": "group",
+    "parentCode": "90",
+    "revision": 0
+  },
+  {
+    "code": "909001",
+    "name": "Ngành khác",
+    "kind": "major",
+    "parentCode": "9090",
+    "revision": 0
+  }
+]

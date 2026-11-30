@@ -868,6 +868,16 @@ export default function StudentProfile({
                   label="Ngày hiệu lực trạng thái"
                   value={formatExcelDate(getVal(["ngayChuyenTrangThai"]))}
                 />
+                {[
+                  ["loaiDeTai", "Loại đề tài"],
+                  ["tenLuanVan", "Tên luận văn / Đề án"],
+                  ["soQDGiaoDeTai", "Số quyết định giao đề tài"],
+                  ["soQDChamLV", "Số quyết định chấm"],
+                  ["mienBaoVe", "Miễn bảo vệ"],
+                  ["canCuMienBaoVe", "Căn cứ miễn bảo vệ"],
+                ].map(([key, label]) => (
+                  <DetailRow key={key} label={label} value={getVal([key])} />
+                ))}
                 <DetailRow
                   label="Ngày tốt nghiệp"
                   value={formatExcelDate(getVal(["ngayTotNghiep"]))}

@@ -1,29 +1,19 @@
-
 "use client";
 
 import { useEffect, useState, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
+import { useSession } from "../auth/SessionContext";
 import { logoutSessions } from "../../lib/session-client";
 
 export default function Header() {
   const router = useRouter();
   const pathname = usePathname();
-  const [currentUser, setCurrentUser] = useState<any>(null);
+  const { user: currentUser } = useSession();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const savedUser = localStorage.getItem("currentUser");
-
-    if (savedUser) {
-      try {
-        setCurrentUser(JSON.parse(savedUser));
-      } catch (e) {
-        console.error("Lỗi đọc thông tin người dùng:", e);
-      }
-    }
-
     const handleClickOutside = (event: MouseEvent) => {
       if (
         dropdownRef.current &&
@@ -46,7 +36,7 @@ export default function Header() {
     localStorage.removeItem("currentUser");
     localStorage.removeItem("aguAuthSource");
     setIsDropdownOpen(false);
-    if (pathname === destination) window.dispatchEvent(new Event("agu-auth-changed"));
+    window.dispatchEvent(new Event("agu-auth-changed"));
     router.replace(destination);
   };
 
@@ -59,11 +49,10 @@ export default function Header() {
     (isAdmin
       ? "Quản trị hệ thống"
       : isOffice
-      ? "Phòng Đào tạo"
-      : currentUser?.maHocVien || "Học viên");
+        ? "Phòng Đào tạo"
+        : currentUser?.maHocVien || "Học viên");
 
-  const avatarChar =
-    displayName.trim().charAt(0).toUpperCase() || "U";
+  const avatarChar = displayName.trim().charAt(0).toUpperCase() || "U";
 
   return (
     <div className="header-bar">
@@ -84,24 +73,19 @@ export default function Header() {
             window.dispatchEvent(
               new CustomEvent("sidebar-toggle", {
                 detail: { open: next },
-              })
+              }),
             );
           }}
         >
           ☰
         </button>
 
-        <h1 className="page-title">
-          Quản lý đào tạo sau đại học
-        </h1>
+        <h1 className="page-title">Quản lý đào tạo sau đại học</h1>
       </div>
 
       <div className="header-right">
         {currentUser && (
-          <div
-            ref={dropdownRef}
-            style={{ position: "relative" }}
-          >
+          <div ref={dropdownRef} style={{ position: "relative" }}>
             {/* Avatar & Thông tin tài khoản */}
             <div
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
@@ -112,9 +96,7 @@ export default function Header() {
                 cursor: "pointer",
                 padding: "6px 12px",
                 borderRadius: "8px",
-                backgroundColor: isDropdownOpen
-                  ? "#f1f5f9"
-                  : "transparent",
+                backgroundColor: isDropdownOpen ? "#f1f5f9" : "transparent",
                 transition: "all 0.15s ease",
                 userSelect: "none",
               }}
@@ -124,9 +106,7 @@ export default function Header() {
                   width: "36px",
                   height: "36px",
                   borderRadius: "50%",
-                  backgroundColor: isAdmin
-                    ? "#2563eb"
-                    : "#7c3aed",
+                  backgroundColor: isAdmin ? "#2563eb" : "#7c3aed",
                   color: "#ffffff",
                   display: "flex",
                   alignItems: "center",
@@ -165,14 +145,14 @@ export default function Header() {
                   {isAdmin
                     ? "Quản trị viên"
                     : isOffice
-                    ? "Phòng đào tạo"
-                    : isTeacher
-                    ? `Mã GV: ${
-                        currentUser.shcc ||
-                        currentUser.teacherId ||
-                        "Chưa cập nhật"
-                      }`
-                    : `Mã HV: ${currentUser.maHocVien}`}
+                      ? "Phòng đào tạo"
+                      : isTeacher
+                        ? `Mã GV: ${
+                            currentUser.shcc ||
+                            currentUser.teacherId ||
+                            "Chưa cập nhật"
+                          }`
+                        : `Mã HV: ${currentUser.maHocVien}`}
                 </span>
               </div>
 
@@ -197,8 +177,7 @@ export default function Header() {
                   width: "min(355px, calc(100vw - 24px))",
                   backgroundColor: "#ffffff",
                   borderRadius: "12px",
-                  boxShadow:
-                    "0 12px 28px rgba(20, 40, 75, 0.15)",
+                  boxShadow: "0 12px 28px rgba(20, 40, 75, 0.15)",
                   border: "1px solid #e3e8f0",
                   padding: "12px",
                   zIndex: 1000,
@@ -234,11 +213,10 @@ export default function Header() {
                     {isAdmin
                       ? "Phòng Đào tạo Sau Đại học"
                       : isOffice
-                      ? currentUser.username || "Phòng đào tạo"
-                      : isTeacher
-                      ? currentUser.username ||
-                        "Tài khoản giảng viên"
-                      : `MSHV: ${currentUser.maHocVien}`}
+                        ? currentUser.username || "Phòng đào tạo"
+                        : isTeacher
+                          ? currentUser.username || "Tài khoản giảng viên"
+                          : `MSHV: ${currentUser.maHocVien}`}
                   </span>
                 </div>
 
@@ -276,16 +254,12 @@ export default function Header() {
                       "background-color 0.2s ease, border-color 0.2s ease",
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor =
-                      "#fbd4bd";
-                    e.currentTarget.style.borderColor =
-                      "#e89a6c";
+                    e.currentTarget.style.backgroundColor = "#fbd4bd";
+                    e.currentTarget.style.borderColor = "#e89a6c";
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor =
-                      "#fce2d1";
-                    e.currentTarget.style.borderColor =
-                      "#f0aa82";
+                    e.currentTarget.style.backgroundColor = "#fce2d1";
+                    e.currentTarget.style.borderColor = "#f0aa82";
                   }}
                 >
                   <LogOut

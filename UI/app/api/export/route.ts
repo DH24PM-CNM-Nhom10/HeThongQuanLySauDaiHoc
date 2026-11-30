@@ -1,4 +1,4 @@
-import { isMasterStudent } from '../../../../shared/masters-scope.cjs';
+import { isMasterStudent } from "../../../../shared/masters-scope.cjs";
 import { NextRequest, NextResponse } from "next/server";
 import * as XLSX from "xlsx";
 import { getStore } from "../../../lib/store";
@@ -18,21 +18,35 @@ export async function GET(req: NextRequest) {
 
     if (!entityKey || !ENTITY_SCHEMAS[entityKey]) {
       return NextResponse.json(
-        { success: false, error: "Thực thể không hợp lệ hoặc thiếu tham số 'entity'" },
-        { status: 400 }
+        {
+          success: false,
+          error: "Thực thể không hợp lệ hoặc thiếu tham số 'entity'",
+        },
+        { status: 400 },
       );
     }
 
     const schema = ENTITY_SCHEMAS[entityKey];
-    const rawData = entityKey === 'students' ? filterStudents(memoryStore.students.filter(isMasterStudent), {
-      search: searchParams.get('search') || '', major: searchParams.get('major') || '', cohort: searchParams.get('cohort') || '',
-      classCode: searchParams.get('class') || '', status: searchParams.get('status') || '',
-    }) : memoryStore[entityKey] || [];
+    const rawData =
+      entityKey === "students"
+        ? filterStudents(memoryStore.students.filter(isMasterStudent), {
+            search: searchParams.get("search") || "",
+            major: searchParams.get("major") || "",
+            cohort: searchParams.get("cohort") || "",
+            classCode: searchParams.get("class") || "",
+            status: searchParams.get("status") || "",
+            recognition: searchParams.get("recognition") || "",
+            graduation: searchParams.get("graduation") || "",
+          })
+        : memoryStore[entityKey] || [];
 
     if (rawData.length === 0) {
       return NextResponse.json(
-        { success: false, error: "Không có dữ liệu trong hệ thống để xuất file" },
-        { status: 404 }
+        {
+          success: false,
+          error: "Không có dữ liệu trong hệ thống để xuất file",
+        },
+        { status: 404 },
       );
     }
 
@@ -40,7 +54,10 @@ export async function GET(req: NextRequest) {
     const formattedData = rawData.map((item) => {
       const row: Record<string, any> = {};
       schema.fields.forEach((field) => {
-        row[field.label] = entityKey === "students" && field.key === "khoaHoc" ? studentCohort(item) : item[field.key] ?? "";
+        row[field.label] =
+          entityKey === "students" && field.key === "khoaHoc"
+            ? studentCohort(item)
+            : (item[field.key] ?? "");
       });
       return row;
     });
@@ -48,7 +65,11 @@ export async function GET(req: NextRequest) {
     // 2. Tạo Worksheet & Workbook bằng thư viện XLSX
     const worksheet = XLSX.utils.json_to_sheet(formattedData);
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, schema.label || "Danh sách");
+    XLSX.utils.book_append_sheet(
+      workbook,
+      worksheet,
+      schema.label || "Danh sách",
+    );
 
     // 3. Xuất file dạng Buffer
     const excelBuffer = XLSX.write(workbook, {
@@ -69,8 +90,12 @@ export async function GET(req: NextRequest) {
     });
   } catch (error: any) {
     return NextResponse.json(
-      { success: false, error: "Lỗi hệ thống khi xuất file Excel", details: error.message },
-      { status: 500 }
+      {
+        success: false,
+        error: "Lỗi hệ thống khi xuất file Excel",
+        details: error.message,
+      },
+      { status: 500 },
     );
   }
 }

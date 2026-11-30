@@ -16,6 +16,7 @@ async function destinations(pathname, session) {
   const mocks = {
     react: { useEffect: fn => effects.push(fn), useState: initial => [initial, () => {}] },
     'next/navigation': { usePathname: () => pathname, useRouter: () => ({ replace: url => redirects.push(url) }) },
+    './SessionContext': { SessionContext: {Provider:'session-provider'} },
     '../../lib/session-client': { verifySession: async () => session },
   };
   const context = vm.createContext({ window: { addEventListener() {}, removeEventListener() {} } });
@@ -57,7 +58,7 @@ test('Schedules belong to training office and the student personal view', async 
   assert.deepEqual(await destinations('/grades', { role: 'admin' }), ['/admin']);
 });
 test('Training office can manage student profiles, evidence and grade statistics', async () => {
-  for (const route of ['/students', '/teachers', '/schedule', '/thesis', '/academic', '/phong-dao-tao/thong-bao', '/kiem-tra-van-bang', '/phong-dao-tao/thong-ke-diem']) assert.deepEqual(await destinations(route, { role: 'training_office' }), []);
+  for (const route of ['/students', '/teachers', '/schedule', '/thesis', '/academic', '/phong-dao-tao/thong-bao', '/kiem-tra-van-bang', '/phong-dao-tao/thong-ke-diem','/phong-dao-tao/tt74','/phong-dao-tao/tuyen-sinh','/phong-dao-tao/thong-ke-doi-ngu','/phong-dao-tao/tot-nghiep','/phong-dao-tao/ngoai-ngu']) assert.deepEqual(await destinations(route, { role: 'training_office' }), []);
   assert.deepEqual(await destinations('/kiem-tra-van-bang', { role: 'student' }), ['/home']);
   assert.deepEqual(await destinations('/admin/thong-ke-diem', { role: 'student' }), ['/home']);
 });
@@ -76,13 +77,15 @@ function navigationHarness() {
       useEffect(fn) { effect = fn; },
     },
     'next/navigation': { usePathname: () => pathname, useRouter: () => router },
-    '../../lib/session-client': { verifySession: () => new Promise(resolve => pending.push(resolve)) },
+    './SessionContext': { SessionContext: {Provider:'session-provider'} },
+    '../../lib/session-client': { verifySession: () => new Promise((resolve,reject) => pending.push(Object.assign(resolve,{reject}))) },
   };
   const context = vm.createContext({ window: { addEventListener: (name, fn) => listeners.set(name, fn), removeEventListener: name => listeners.delete(name) } });
   vm.runInContext(`(function(require,module,exports){${code}\n})`, context)(name => mocks[name] || (name.startsWith('.') ? { default: () => null } : require(name)), module, module.exports);
-  const render = () => { cursor = 0; return module.exports.default({ children: 'page content' }); };
+  const renderProvided = () => { cursor = 0; return module.exports.default({ children: 'page content' }); };
+  const render = () => renderProvided().props.children;
   return {
-    pending, redirects,
+    pending, redirects, session: () => renderProvided().props.value,
     render,
     navigate(path) { pathname = path; cleanup?.(); render(); cleanup = effect(); return render(); },
     authChanged() { listeners.get('agu-auth-changed')(); return render(); },
@@ -133,4 +136,32 @@ test('Admin cannot open training operations while office retains all business pa
   assert.deepEqual(await destinations(path,{role:'admin'}),['/admin']);assert.deepEqual(await destinations(path,{role:'training_office'}),[]);
  }
  for(const path of ['/admin','/admin/tai-khoan','/admin/nhat-ky'])assert.deepEqual(await destinations(path,{role:'training_office'}),['/phong-dao-tao']);
+});
+
+
+test('Public pages reuse the verified session while navigating and never reset to guest', async () => {
+  const h=navigationHarness();
+  try {
+    h.navigate('/'); assert.equal(h.session().loading,true);
+    h.pending.shift()({role:'teacher',hoTen:'Giảng viên'}); await tick();
+    for(const path of ['/thong-bao','/giang-vien/thoi-khoa-bieu','/giang-vien/tra-cuu-diem']) {
+      h.navigate(path);
+      assert.equal(h.session().user.role,'teacher');
+      assert.equal(h.session().loading,false);
+      h.pending.shift()({role:'teacher',hoTen:'Giảng viên'}); await tick();
+    }
+  } finally {h.close();}
+});
+
+test('Transient network errors preserve verified identity; expired sessions clear it', async () => {
+  const h=navigationHarness();
+  try {
+    h.navigate('/admin');h.pending.shift()({role:'admin'});await tick();
+    h.navigate('/admin/tai-khoan');h.pending.shift().reject(new Error('Network unavailable'));await tick();
+    assert.equal(h.session().user.role,'admin');assert.equal(managementShell(h.render()),true);
+    assert.deepEqual(h.redirects,[]);
+    h.navigate('/admin/nhat-ky');h.pending.shift()(null);await tick();
+    assert.equal(h.session().user,null);assert.equal(managementShell(h.render()),false);
+    assert.deepEqual(h.redirects,['/']);
+  } finally {h.close();}
 });

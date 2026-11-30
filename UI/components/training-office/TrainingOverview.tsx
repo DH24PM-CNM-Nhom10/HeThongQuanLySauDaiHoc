@@ -130,11 +130,14 @@ function TrainingOverview() {
         </p>
       ) : (
         <>
-          <dl data-ui="metrics" className={styles.metrics} aria-label="Tổng hợp học viên">
+          <dl
+            data-ui="metrics"
+            className={styles.metrics}
+            aria-label="Tổng hợp học viên"
+          >
             <div>
               <dt>Tổng học viên</dt>
               <dd>{numberFormat.format(totals.total)}</dd>
-              <small>Toàn bộ hồ sơ đào tạo</small>
             </div>
             {visibleStatuses.map(({ key, label }) => (
               <div key={key} data-status={key}>
@@ -148,7 +151,8 @@ function TrainingOverview() {
             ))}
           </dl>
 
-          <div className={styles.reportGrid}>
+          <details className={styles.analysis}>
+            <summary>Xem phân tích tỷ lệ học viên</summary>
             <section className={styles.panel} aria-labelledby="status-analysis">
               <h2 id="status-analysis">Tỷ lệ trạng thái học viên</h2>
               <p className={styles.subtitle}>
@@ -187,27 +191,7 @@ function TrainingOverview() {
                 </ul>
               </div>
             </section>
-            <section
-              className={styles.quickPanel}
-              aria-labelledby="management-links"
-            >
-              <p className={styles.eyebrow}>KHÔNG GIAN QUẢN LÝ</p>
-              <h2 id="management-links">Hồ sơ và kết quả đào tạo</h2>
-              <p>Truy cập nhanh các nghiệp vụ thường dùng.</p>
-              <Link href="/students">
-                <strong>Hồ sơ học viên</strong>
-                <span>Tra cứu, cập nhật và xuất danh sách</span>
-              </Link>
-              <Link href="/kiem-tra-van-bang">
-                <strong>Hồ sơ và minh chứng</strong>
-                <span>Tiếp nhận văn bằng, chứng chỉ và xét duyệt</span>
-              </Link>
-              <Link href="/phong-dao-tao/thong-ke-diem">
-                <strong>Thống kê điểm số</strong>
-                <span>Phân bố điểm và kết quả theo học kỳ</span>
-              </Link>
-            </section>
-          </div>
+          </details>
         </>
       )}
     </div>

@@ -79,3 +79,17 @@ test('Admin is denied all business APIs without changing records',async()=>{
  assert.equal((await load(path.join(root,'app/api/catalogs/route')).POST(req('POST','/api/catalogs',{kind:'major',code:'N9',name:'X'}))).status,403);
  assert.equal(JSON.stringify(store),before);assert.equal(writes,0);
 });
+
+
+test('Teacher metadata derives TT74 names, validates dates and keeps stale-write protection',async()=>{
+ fixture();store.teachingAssignments=[];store.classifications=[{code:'14',kind:'field',name:'Giáo dục',parentCode:''},{code:'1401',kind:'group',name:'Khoa học giáo dục',parentCode:'14'},{code:'140101',kind:'major',name:'Giáo dục học',parentCode:'1401'}];store.catalogs=[{kind:'major',code:'8480201',name:'CNTT'}];
+ store.teachers=[{shcc:'T9',hoten:'Giảng viên mới',t_dvi:'Khoa',ngaySinh:'27153'}];
+ const {normalizeTeacher}=require('../../shared/teacher-profile.cjs');const previous=normalizeTeacher(store.teachers[0]);
+ assert.match(previous.ngaySinh,/^\d{4}-\d{2}-\d{2}$/);
+ const body={...previous,ngaySinh:'1980-01-01',maNgach:'V.07.01.02',tenNgach:'Giảng viên chính',quocGiaDaoTao:'Việt Nam',donViCapTren:'Trường',maPhanLoaiTT74:'140101',nganhThamGiaGiangDay:'8480201',previous};
+ assert.equal((await teacher.PUT(request('PUT','/api/teachers/manage',{...body,ngaySinh:'1980-02-30'}))).status,400);
+ assert.equal((await teacher.PUT(request('PUT','/api/teachers/manage',{...body,nganhThamGiaGiangDay:'missing'}))).status,400);
+ assert.equal((await teacher.PUT(request('PUT','/api/teachers/manage',body))).status,200);
+ assert.equal(store.teachers[0].linhVuc,'Giáo dục');assert.equal(store.teachers[0].nhomNganh,'Khoa học giáo dục');assert.equal(store.teachers[0].nganh,'Giáo dục học');
+ assert.equal((await teacher.PUT(request('PUT','/api/teachers/manage',body))).status,409);
+});

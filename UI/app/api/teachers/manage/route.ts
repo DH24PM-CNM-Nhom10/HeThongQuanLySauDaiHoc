@@ -1,3 +1,4 @@
+import { dateISO } from "../../../../../shared/thesis-progress.cjs";
 import { provisionProfileAccount } from "../../../../../shared/account-files.cjs";
 import { normalizeTeacher } from "../../../../../shared/teacher-profile.cjs";
 import { NextRequest, NextResponse } from "next/server";
@@ -61,6 +62,50 @@ async function mutate(req: NextRequest) {
       if (method === "POST" && !input.email)
         return fail("Nhập email để tự động tạo tài khoản giảng viên.");
       input.email = input.email.toLowerCase();
+      if (
+        input.ngaySinh &&
+        input.ngaySinh !== normalizeTeacher(current || {}, keys).ngaySinh &&
+        dateISO(input.ngaySinh) !== input.ngaySinh
+      )
+        return fail("Chọn ngày sinh hợp lệ từ lịch.");
+      if (input.maPhanLoaiTT74) {
+        const leaf = (store.classifications || []).find(
+          (r) => r.kind === "major" && r.code === input.maPhanLoaiTT74,
+        );
+        if (!leaf) return fail("Chọn ngành chuyên môn trong danh mục TT74.");
+        const group = store.classifications.find(
+            (r) => r.code === leaf.parentCode,
+          ),
+          field = store.classifications.find(
+            (r) => r.code === group?.parentCode,
+          );
+        input.nganh = leaf.name;
+        input.nhomNganh = group?.name || "";
+        input.linhVuc = field?.name || "";
+      } else if (current?.maPhanLoaiTT74) {
+        input.nganh = "";
+        input.nhomNganh = "";
+        input.linhVuc = "";
+      }
+      if (
+        input.nganhThamGiaGiangDay !==
+          normalizeTeacher(current || {}, keys).nganhThamGiaGiangDay &&
+        input.nganhThamGiaGiangDay
+          .split(";")
+          .filter(Boolean)
+          .some(
+            (code) =>
+              !(store.catalogs || []).some(
+                (r) =>
+                  r.kind === "major" &&
+                  r.code === code &&
+                  !/^9\d{6}$/.test(code),
+              ),
+          )
+      )
+        return fail(
+          "Ngành tham gia giảng dạy phải thuộc danh mục ngành thạc sĩ.",
+        );
       if (input.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email))
         return fail("Email không hợp lệ.");
       if (input.sdt && !/^[+\d\s().-]{7,25}$/.test(input.sdt))

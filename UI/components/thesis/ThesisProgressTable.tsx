@@ -9,6 +9,15 @@ import ThesisWorkflow from "./ThesisWorkflow";
 import styles from "./ThesisProgress.module.css";
 
 type Row = ReturnType<typeof thesisRow> & { majorCode: string; cohort: string };
+const EXTRA_COLUMNS: Record<string, string> = {
+  loaiDeTai: "Loại đề tài",
+  soQDGiaoDeTai: "Số QĐ giao đề tài",
+  soQDChamLV: "Số QĐ chấm",
+  ngayQDChamLV: "Ngày QĐ chấm",
+  ngayGiaHan: "Ngày QĐ gia hạn",
+  mienBaoVe: "Miễn bảo vệ",
+  canCuMienBaoVe: "Căn cứ miễn bảo vệ",
+};
 const TABLE_HEADERS = [
   "STT",
   "Mã học viên",
@@ -21,6 +30,7 @@ const TABLE_HEADERS = [
   "Ngày QĐ giao đề tài / Đề cương",
   "Trạng thái luận văn",
   "Ngày bảo vệ",
+  ...Object.values(EXTRA_COLUMNS),
   "Cảnh báo thời hạn",
   "Thao tác",
 ];
@@ -40,6 +50,13 @@ const STATUS_OPTIONS = [
   "Hoàn thành",
 ];
 const EDIT_FIELDS: Record<string, string> = {
+  loaiDeTai: "Loại đề tài",
+  soQDGiaoDeTai: "Số quyết định giao đề tài",
+  soQDChamLV: "Số quyết định chấm luận văn / đề án",
+  ngayQDChamLV: "Ngày quyết định chấm",
+  ngayGiaHan: "Ngày quyết định gia hạn",
+  mienBaoVe: "Miễn bảo vệ",
+  canCuMienBaoVe: "Căn cứ miễn bảo vệ",
   tenLuanVan: "Tên luận văn / Đề tài",
   gvHuongDan1: "Giảng viên hướng dẫn 1",
   gvHuongDan2: "Giảng viên hướng dẫn 2",
@@ -165,7 +182,36 @@ function ProgressEditor({
               className={key === "tenLuanVan" ? styles.full : undefined}
             >
               {label}
-              {key === "tenLuanVan" ? (
+              {key === "loaiDeTai" || key === "mienBaoVe" ? (
+                <select
+                  value={values[key]}
+                  onChange={(e) =>
+                    setValues({ ...values, [key]: e.target.value })
+                  }
+                >
+                  <option value="">Chưa cập nhật</option>
+                  {(key === "loaiDeTai"
+                    ? ["Luận văn", "Đề án"]
+                    : ["Có", "Không"]
+                  ).map((v) => (
+                    <option key={v}>{v}</option>
+                  ))}
+                </select>
+              ) : !key.startsWith("ngay") &&
+                ![
+                  "tenLuanVan",
+                  "trangThaiLv",
+                  "gvHuongDan1",
+                  "gvHuongDan2",
+                ].includes(key) ? (
+                <input
+                  value={values[key]}
+                  maxLength={2000}
+                  onChange={(e) =>
+                    setValues({ ...values, [key]: e.target.value })
+                  }
+                />
+              ) : key === "tenLuanVan" ? (
                 <textarea
                   value={values[key]}
                   maxLength={2000}
@@ -282,6 +328,14 @@ function ProgressDetails({ row, onClose }: { row: Row; onClose: () => void }) {
     "Mã ngành": row.majorCode,
     "Tên ngành": row.major,
     "Khóa đào tạo": row.cohort,
+    ...Object.fromEntries(
+      Object.entries(EXTRA_COLUMNS).map(([key, label]) => [
+        label,
+        key.startsWith("ngay")
+          ? formatDate(row.fields[key])
+          : row.fields[key] || "",
+      ]),
+    ),
     ...Object.fromEntries(
       Object.entries(EDIT_FIELDS).map(([key, label]) => [
         label,
@@ -402,6 +456,11 @@ export default function ThesisProgressTable() {
         formatDate(row.fields.ngayQD),
         row.fields.trangThaiLv || STAGES[row.stage],
         formatDate(row.fields.ngayBaoVe),
+        ...Object.keys(EXTRA_COLUMNS).map((key) =>
+          key.startsWith("ngay")
+            ? formatDate(row.fields[key])
+            : row.fields[key] || "",
+        ),
         row.inactive
           ? "Tạm ngừng theo dõi"
           : row.overdue
@@ -415,11 +474,9 @@ export default function ThesisProgressTable() {
                 : "Trong hạn",
       ]);
       const sheet = XLSX.utils.aoa_to_sheet([header.slice(0, -1), ...data]);
-      sheet["!cols"] = header
-        .slice(0, -1)
-        .map((label) => ({
-          wch: Math.max(18, Math.min(45, label.length + 5)),
-        }));
+      sheet["!cols"] = header.slice(0, -1).map((label) => ({
+        wch: Math.max(18, Math.min(45, label.length + 5)),
+      }));
       sheet["!autofilter"] = { ref: sheet["!ref"] || "A1:L1" };
       const book = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(book, sheet, "Tiến độ luận văn");
@@ -654,6 +711,13 @@ export default function ThesisProgressTable() {
                         </span>
                       </td>
                       <td>{formatDate(row.fields.ngayBaoVe)}</td>
+                      {Object.keys(EXTRA_COLUMNS).map((key) => (
+                        <td key={key}>
+                          {key.startsWith("ngay")
+                            ? formatDate(row.fields[key])
+                            : row.fields[key] || "—"}
+                        </td>
+                      ))}
                       <td>
                         {row.inactive ? (
                           "Tạm ngừng theo dõi"

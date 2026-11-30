@@ -171,6 +171,15 @@ describe('Quản lý tài khoản theo cấp quyền', () => {
     provisionProfileAccount('teacher', profile, store, 'office', () => {});
     expect(readAccounts('teacher')).toHaveLength(1);
   });
+  it('hồ sơ giảng viên trả metadata của chính người đăng nhập',()=>{
+    const file=path.join(root,'UI/db.json'),store=JSON.parse(fs.readFileSync(file,'utf8'));
+    Object.assign(store.teachers[0],{ngaySinh:'1980-01-01',maNgach:'V.07.01.02',quocGiaDaoTao:'Việt Nam',maPhanLoaiTT74:'140101'});fs.writeFileSync(file,JSON.stringify(store));
+    service.create(staff,{role:'teacher',key:'T1',username:'metadata@example.edu.vn',password:'TeacherPass123'});
+    const login=teacher.login('metadata@example.edu.vn','TeacherPass123','test');
+    const profile=teacher.getOwnProfile({headers:{cookie:teacher.cookieName()+'='+login.session}} as Request);
+    expect(profile.metadata?.ngaySinh).toBe('1980-01-01');expect(profile.metadata?.maNgach).toBe('V.07.01.02');
+    expect(JSON.stringify(profile)).not.toContain('passwordHash');
+  });
   it('Admin chỉ quản lý Phòng đào tạo; Phòng đào tạo chỉ quản lý giảng viên/học viên', () => {
     expect(service.list(admin, { role: 'training_office' }).total).toBe(1);
     for (const role of ['teacher', 'student']) {

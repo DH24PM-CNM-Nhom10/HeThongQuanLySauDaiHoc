@@ -952,3 +952,6 @@ a.noticeTitle:hover {
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+.sessionPlaceholder { min-height: 74px; min-width: min(320px,100%); display: flex; align-items: center; gap: 12px; color: #5a6d80; font-size: 13px; }
+.sessionPlaceholder button { padding: 8px 12px; border: 1px solid #c3d1dd; border-radius: 5px; background: #fff; color: #1757b8; cursor: pointer; }
