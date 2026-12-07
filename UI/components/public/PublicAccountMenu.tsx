@@ -112,6 +112,15 @@ export default function PublicAccountMenu({ user, onLogout }: Props) {
               <span title={identity}>{identity}</span>
             </div>
             <div className={styles.menuDivider} />
+            {(user.role !== "admin" || !!user.username) && (
+              <Link
+                href="/doi-mat-khau"
+                className={styles.menuLink}
+                onClick={() => setOpen(false)}
+              >
+                Đổi mật khẩu
+              </Link>
+            )}
             <button
               type="button"
               className={styles.logoutButton}

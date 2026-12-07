@@ -1,4 +1,66 @@
 import type { SessionUser } from "./session-client";
+export const officeWorkspaces = [
+  {
+    label: "Tổng quan và báo cáo",
+    href: "/phong-dao-tao",
+    tabs: [{ href: "/phong-dao-tao", label: "Tổng quan đào tạo thạc sĩ" }],
+  },
+  {
+    label: "Hồ sơ và nhập học",
+    href: "/students",
+    tabs: [
+      { href: "/students", label: "Hồ sơ học viên" },
+      { href: "/kiem-tra-van-bang", label: "Hồ sơ điện tử và minh chứng" },
+      { href: "/phong-dao-tao/bieu-mau", label: "Biểu mẫu hồ sơ" },
+    ],
+  },
+  {
+    label: "Giảng dạy và lịch học",
+    href: "/assignment",
+    tabs: [
+      { href: "/assignment", label: "Phân công và lớp học" },
+      { href: "/teachers", label: "Giảng viên" },
+      { href: "/schedule", label: "Thời khóa biểu Excel" },
+      { href: "/phong-dao-tao/danh-muc", label: "Ngành, khóa và lớp" },
+    ],
+  },
+  {
+    label: "Xét và công nhận tốt nghiệp",
+    href: "/phong-dao-tao/tot-nghiep",
+    tabs: [
+      {
+        href: "/phong-dao-tao/tot-nghiep",
+        label: "Hồ sơ và quyết định tốt nghiệp",
+      },
+      { href: "/phong-dao-tao/ngoai-ngu", label: "Chuẩn đầu ra ngoại ngữ" },
+      { href: "/thesis", label: "Luận văn / Đề án" },
+    ],
+  },
+  {
+    label: "Thông báo và nhắc hạn",
+    href: "/phong-dao-tao/thong-bao",
+    tabs: [{ href: "/phong-dao-tao/thong-bao", label: "Thông báo" }],
+  },
+  {
+    label: "Quản lý tài khoản",
+    href: "/phong-dao-tao/tai-khoan/hoc-vien",
+    tabs: [
+      {
+        href: "/phong-dao-tao/tai-khoan/hoc-vien",
+        label: "Tài khoản học viên",
+      },
+      {
+        href: "/phong-dao-tao/tai-khoan/giang-vien",
+        label: "Tài khoản giảng viên",
+      },
+    ],
+  },
+];
+export function officeWorkspace(pathname: string) {
+  return officeWorkspaces.find((group) =>
+    group.tabs.some((tab) => tab.href === pathname),
+  );
+}
 export const managementNavigation = {
   admin: {
     title: "Quản trị hệ thống",
@@ -11,8 +73,8 @@ export const managementNavigation = {
       {
         label: "Quản trị",
         items: [
-          { href: "/admin/tai-khoan", label: "Tài khoản Phòng đào tạo" },
-          { href: "/admin/nhat-ky", label: "Nhật ký hệ thống" },
+          { href: "/admin/tai-khoan", label: "Tài khoản hệ thống" },
+          { href: "/admin/nhat-ky", label: "Nhật ký hoạt động" },
         ],
       },
       { label: "Điều hướng", items: [{ href: "/", label: "Cổng thông tin" }] },
@@ -24,26 +86,20 @@ export const managementNavigation = {
     groups: [
       {
         label: "Tổng quan",
-        items: [
-          { href: "/phong-dao-tao", label: "Báo cáo tổng hợp" },
-          { href: "/phong-dao-tao/tuyen-sinh", label: "Quy mô tuyển sinh" },
-          {
-            href: "/phong-dao-tao/thong-ke-doi-ngu",
-            label: "Thống kê đội ngũ",
-          },
-        ],
+        items: [{ href: "/phong-dao-tao", label: "Tổng quan đào tạo" }],
       },
       {
-        label: "Hồ sơ đào tạo",
+        label: "Hồ sơ học viên",
         items: [
-          { href: "/students", label: "Học viên" },
-          { href: "/teachers", label: "Giảng viên" },
+          { href: "/students", label: "Danh sách học viên" },
           { href: "/kiem-tra-van-bang", label: "Hồ sơ và minh chứng" },
+          { href: "/phong-dao-tao/bieu-mau", label: "Biểu mẫu hồ sơ" },
         ],
       },
       {
-        label: "Tổ chức giảng dạy",
+        label: "Giảng dạy",
         items: [
+          { href: "/teachers", label: "Danh sách giảng viên" },
           { href: "/assignment", label: "Phân công giảng dạy" },
           { href: "/schedule", label: "Thời khóa biểu" },
         ],
@@ -51,25 +107,24 @@ export const managementNavigation = {
       {
         label: "Kết quả đào tạo",
         items: [
-          { href: "/phong-dao-tao/thong-ke-diem", label: "Thống kê điểm số" },
-          { href: "/thesis", label: "Luận văn / Đề án" },
-          { href: "/phong-dao-tao/tot-nghiep", label: "Tốt nghiệp" },
+          { href: "/thesis", label: "Luận văn và đề án" },
           { href: "/phong-dao-tao/ngoai-ngu", label: "Chuẩn đầu ra ngoại ngữ" },
+          { href: "/phong-dao-tao/tot-nghiep", label: "Xét tốt nghiệp" },
         ],
       },
       {
-        label: "Danh mục và thông báo",
+        label: "Quản lý chung",
         items: [
           { href: "/phong-dao-tao/danh-muc", label: "Danh mục đào tạo" },
-          { href: "/phong-dao-tao/tt74", label: "Phân loại TT74" },
-          { href: "/courses", label: "Môn học tham chiếu" },
-          { href: "/phong-dao-tao/thong-bao", label: "Thông báo đào tạo" },
-        ],
-      },
-      {
-        label: "Tài khoản",
-        items: [
-          { href: "/phong-dao-tao/tai-khoan", label: "Quản lý tài khoản" },
+          { href: "/phong-dao-tao/thong-bao", label: "Thông báo" },
+          {
+            href: "/phong-dao-tao/tai-khoan/hoc-vien",
+            label: "Tài khoản học viên",
+          },
+          {
+            href: "/phong-dao-tao/tai-khoan/giang-vien",
+            label: "Tài khoản giảng viên",
+          },
         ],
       },
       { label: "Điều hướng", items: [{ href: "/", label: "Cổng thông tin" }] },

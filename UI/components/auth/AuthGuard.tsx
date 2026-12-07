@@ -21,7 +21,13 @@ const publicRoutes = new Set([
   "/giang-vien/tra-cuu-diem",
   "/giang-vien/thoi-khoa-bieu",
 ]);
+const isPublicRoute = (path: string) => publicRoutes.has(path) || /^\/thong-bao\/[1-9]\d*$/.test(path) ||
+  /^\/thong-bao\/tep\/[a-f0-9-]{36}$/.test(path);
 const studentRoutes = ["/profile", "/grades", "/schedule", "/tien-do-hoc-tap"];
+const isStudentRoute = (path: string) =>
+  studentRoutes.includes(path) ||
+  path === "/ho-so" ||
+  path.startsWith("/ho-so/");
 const officeRoutes = [
   "/students",
   "/teachers",
@@ -29,19 +35,18 @@ const officeRoutes = [
   "/schedule",
   "/thesis",
   "/kiem-tra-van-bang",
-  "/courses",
-  "/academic",
 ];
 const adminRoutes = ["/admin", "/admin/tai-khoan", "/admin/nhat-ky"];
 const legacyOffice: Record<string, string> = {
   "/admin/danh-muc": "/phong-dao-tao/danh-muc",
   "/admin/thong-bao": "/phong-dao-tao/thong-bao",
-  "/admin/thong-ke-diem": "/phong-dao-tao/thong-ke-diem",
-  "/admin/diem": "/phong-dao-tao/thong-ke-diem",
+  "/admin/thong-ke-diem": "/phong-dao-tao",
+  "/admin/diem": "/phong-dao-tao",
 };
 function destination(path: string, role?: SessionUser["role"]): string | null {
-  if (publicRoutes.has(path)) return null;
+  if (isPublicRoute(path)) return null;
   if (!role) return "/";
+  if (path === "/doi-mat-khau") return null;
   if (role === "admin") return adminRoutes.includes(path) ? null : "/admin";
   if (role === "training_office")
     return (
@@ -52,7 +57,7 @@ function destination(path: string, role?: SessionUser["role"]): string | null {
         ? null
         : "/phong-dao-tao")
     );
-  if (role === "student") return studentRoutes.includes(path) ? null : "/home";
+  if (role === "student") return isStudentRoute(path) ? null : "/home";
   return path === "/giang-vien"
     ? "/giang-vien/thong-tin"
     : "/giang-vien/tra-cuu-diem";
@@ -94,6 +99,22 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
       setSessionError("");
       setLoading(false);
 
+      if (session?.mustChangePassword && pathname !== "/doi-mat-khau") {
+        router.replace("/doi-mat-khau");
+        return;
+      }
+      if (session && pathname === "/doi-mat-khau" && !session.mustChangePassword) {
+        router.replace(
+          session?.role === "admin"
+            ? "/admin"
+            : session?.role === "training_office"
+              ? "/phong-dao-tao"
+              : session?.role === "teacher"
+                ? "/giang-vien/thong-tin"
+                : "/profile",
+        );
+        return;
+      }
       if (pathname === "/login" && session) {
         router.replace(
           session.role === "admin"
@@ -128,7 +149,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     };
   }, [pathname, router]);
 
-  if (publicRoutes.has(pathname)) return withSession(children);
+  if (isPublicRoute(pathname)) return withSession(children);
   const blocked = !!destination(pathname, user?.role);
   if (sessionError && !user)
     return withSession(
@@ -156,15 +177,19 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
       </div>,
     );
 
+  if (pathname === "/doi-mat-khau" && user)
+    return withSession(children);
   // Học viên dùng cổng thông tin riêng. Phòng đào tạo dùng bố cục quản lý.
-  if (user?.role === "student" && studentRoutes.includes(pathname))
+  if (user?.role === "student" && isStudentRoute(pathname))
     return withSession(children);
   return withSession(
     <div className="app-layout management-layout">
       <Sidebar role={user.role || "student"} />
       <div className="main-wrapper">
         <Header />
-        <main className="main-content">{children}</main>
+        <main className="main-content">
+          {children}
+        </main>
         <Footer />
       </div>
     </div>,

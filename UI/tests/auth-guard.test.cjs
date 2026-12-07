@@ -30,7 +30,7 @@ async function destinations(pathname, session) {
 }
 
 test('Guests stay on public pages when opening a direct link', async () => {
-  for (const route of ['/', '/home', '/login', '/thong-bao', '/gioi-thieu', '/lien-he', '/chuong-trinh-dao-tao']) {
+  for (const route of ['/', '/home', '/login', '/thong-bao', '/thong-bao/12', '/thong-bao/tep/aabbccdd-1234-1234-1234-aabbccddeeff', '/gioi-thieu', '/lien-he', '/chuong-trinh-dao-tao']) {
     assert.deepEqual(await destinations(route, null), [], route);
   }
 });
@@ -42,8 +42,19 @@ test('Guest access to protected pages still redirects to home', async () => {
   assert.deepEqual(await destinations('/admin', null), ['/']);
 });
 
-test('First login stays on public pages while role restrictions still apply', async () => {
-  assert.deepEqual(await destinations('/thong-bao', { role: 'student', mustChangePassword: true }), []);
+test('First login is forced to change its password while role restrictions still apply', async () => {
+  assert.deepEqual(await destinations('/thong-bao', { role: 'student', mustChangePassword: true }), ['/doi-mat-khau']);
+  assert.deepEqual(await destinations('/doi-mat-khau', { role: 'student', mustChangePassword: true }), []);
+  for (const role of ['admin', 'training_office', 'teacher', 'student']) {
+    assert.deepEqual(
+      await destinations('/admin', { role, mustChangePassword: true }),
+      ['/doi-mat-khau'],
+    );
+    assert.deepEqual(
+      await destinations('/doi-mat-khau', { role, mustChangePassword: true }),
+      [],
+    );
+  }
   assert.deepEqual(await destinations('/students', { role: 'student' }), ['/home']);
   assert.deepEqual(await destinations('/admin', { role: 'training_office' }), ['/phong-dao-tao']);
   assert.deepEqual(await destinations('/login', { role: 'admin' }), ['/admin']);
@@ -57,8 +68,8 @@ test('Schedules belong to training office and the student personal view', async 
   assert.deepEqual(await destinations('/schedule', { role: 'teacher' }), ['/giang-vien/tra-cuu-diem']);
   assert.deepEqual(await destinations('/grades', { role: 'admin' }), ['/admin']);
 });
-test('Training office can manage student profiles, evidence and grade statistics', async () => {
-  for (const route of ['/students', '/teachers', '/schedule', '/thesis', '/academic', '/phong-dao-tao/thong-bao', '/kiem-tra-van-bang', '/phong-dao-tao/thong-ke-diem','/phong-dao-tao/tt74','/phong-dao-tao/tuyen-sinh','/phong-dao-tao/thong-ke-doi-ngu','/phong-dao-tao/tot-nghiep','/phong-dao-tao/ngoai-ngu']) assert.deepEqual(await destinations(route, { role: 'training_office' }), []);
+test('Training office can manage student profiles and evidence', async () => {
+  for (const route of ['/students', '/teachers', '/schedule', '/thesis', '/phong-dao-tao/thong-bao', '/kiem-tra-van-bang', '/phong-dao-tao/tt74','/phong-dao-tao/tuyen-sinh','/phong-dao-tao/thong-ke-doi-ngu','/phong-dao-tao/tot-nghiep','/phong-dao-tao/ngoai-ngu']) assert.deepEqual(await destinations(route, { role: 'training_office' }), []);
   assert.deepEqual(await destinations('/kiem-tra-van-bang', { role: 'student' }), ['/home']);
   assert.deepEqual(await destinations('/admin/thong-ke-diem', { role: 'student' }), ['/home']);
 });
@@ -132,9 +143,10 @@ test('Account management pages follow the Admin and training office hierarchy',a
 });
 
 test('Admin cannot open training operations while office retains all business pages',async()=>{
- for(const path of ['/students','/teachers','/assignment','/schedule','/thesis','/courses','/kiem-tra-van-bang','/phong-dao-tao/danh-muc']){
+ for(const path of ['/students','/teachers','/assignment','/schedule','/thesis','/kiem-tra-van-bang','/phong-dao-tao/danh-muc']){
   assert.deepEqual(await destinations(path,{role:'admin'}),['/admin']);assert.deepEqual(await destinations(path,{role:'training_office'}),[]);
  }
+ for(const path of ['/courses','/academic'])assert.deepEqual(await destinations(path,{role:'training_office'}),['/phong-dao-tao']);
  for(const path of ['/admin','/admin/tai-khoan','/admin/nhat-ky'])assert.deepEqual(await destinations(path,{role:'training_office'}),['/phong-dao-tao']);
 });
 
@@ -164,4 +176,36 @@ test('Transient network errors preserve verified identity; expired sessions clea
     assert.equal(h.session().user,null);assert.equal(managementShell(h.render()),false);
     assert.deepEqual(h.redirects,['/']);
   } finally {h.close();}
+});
+
+
+test('Office can manage student and teacher account pages, other roles cannot',async()=>{
+ for(const path of ['/phong-dao-tao/tai-khoan/hoc-vien','/phong-dao-tao/tai-khoan/giang-vien']){
+  assert.deepEqual(await destinations(path,{role:'training_office'}),[]);
+  assert.deepEqual(await destinations(path,{role:'admin'}),['/admin']);
+  assert.deepEqual(await destinations(path,{role:'student'}),['/home']);
+  assert.deepEqual(await destinations(path,null),['/']);
+ }
+});
+
+
+test('Student submission form pages stay in the portal and form administration belongs to training office',async()=>{
+ for(const page of ['/ho-so','/ho-so/da-nop','/ho-so/bachelor','/ho-so/language']){
+  assert.deepEqual(await destinations(page,{role:'student'}),[]);
+  assert.deepEqual(await destinations(page,null),['/']);
+  assert.deepEqual(await destinations(page,{role:'training_office'}),['/phong-dao-tao']);
+ }
+ assert.deepEqual(await destinations('/phong-dao-tao/bieu-mau',{role:'student'}),['/home']);
+ assert.deepEqual(await destinations('/phong-dao-tao/bieu-mau',{role:'training_office'}),[]);
+});
+
+
+test('Dedicated password page allows students and teachers while other roles keep their own area',async()=>{
+ assert.deepEqual(await destinations('/doi-mat-khau',{role:'student',mustChangePassword:true}),[]);
+ assert.deepEqual(await destinations('/doi-mat-khau',{role:'teacher',mustChangePassword:true}),[]);
+ assert.deepEqual(await destinations('/doi-mat-khau',{role:'student'}),['/profile']);
+ assert.deepEqual(await destinations('/doi-mat-khau',{role:'teacher'}),['/giang-vien/thong-tin']);
+ assert.deepEqual(await destinations('/doi-mat-khau',null),['/']);
+ assert.deepEqual(await destinations('/doi-mat-khau',{role:'admin'}),['/admin']);
+ assert.deepEqual(await destinations('/doi-mat-khau',{role:'training_office'}),['/phong-dao-tao']);
 });

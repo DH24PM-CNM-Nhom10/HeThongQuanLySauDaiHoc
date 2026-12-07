@@ -1,4 +1,4 @@
-import {readAccounts} from '../../../shared/account-files.cjs';
+import {readAccounts, mutateAccounts, hashPassword} from '../../../shared/account-files.cjs';
 import { isMasterStudent, isMasterAssignment } from '../../../shared/masters-scope.cjs';
 import { programSemester as getProgramSemester } from '../../../shared/program-period.cjs';
 import { requireManager } from '../common/management-access';
@@ -10,9 +10,9 @@ import { readStore, saveStore, projectRoot } from '../common/data-store';
 import { assignmentRoster } from '../common/enrollment-roster';
 import type { Request } from 'express';
 
-type OfficeAccount = { username: string; displayName: string; role: 'training_office'; passwordHash: string; active: boolean; sessionVersion?: number };
+type OfficeAccount = { username: string; displayName: string; role: 'training_office'; passwordHash: string; active: boolean; sessionVersion?: number; mustChangePassword?: boolean; revision?: number };
 type Payload = { sub: string; exp: number; v?: number };
-export type OfficeIdentity = { role: 'training_office'; username: string; hoTen: string };
+export type OfficeIdentity = { role: 'training_office'; username: string; hoTen: string; mustChangePassword: boolean };
 type Teacher = { id?: string; shcc?: string; hoten?: string; t_dvi?: string; t_tdcmon?: string; t_cmdtao?: string };
 type Student = { trinhDo?: string; lop?: string; loaiChuongTrinh?: string; maNganh?: string; tenNganh?: string; ngayNhapHoc?: string | number };
 export type TeachingAssignment = {
@@ -110,13 +110,45 @@ export class TrainingOfficeService {
       throw new UnauthorizedException('Sai tên đăng nhập hoặc mật khẩu');
     }
     this.attempts.delete(key);
-    const identity: OfficeIdentity = { role: 'training_office', username: a.username, hoTen: a.displayName };
+    const identity: OfficeIdentity = { role: 'training_office', username: a.username, hoTen: a.displayName, mustChangePassword: !!a.mustChangePassword };
     const body = Buffer.from(JSON.stringify({ sub: a.username, exp: Math.floor(now / 1000) + MAX_AGE, v: a.sessionVersion ?? 0 }), 'utf8').toString('base64url');
     const mac = crypto.createHmac('sha256', this.secretKey()).update(body).digest('base64url');
     return { identity, session: `${body}.${mac}` };
   }
 
-  fromRequest(req: Request): OfficeIdentity {
+  changePassword(req: Request, currentPassword: unknown, newPassword: unknown) {
+    if (
+      typeof currentPassword !== 'string' ||
+      typeof newPassword !== 'string' ||
+      newPassword.trim().length < 8 ||
+      newPassword.length > 128 ||
+      currentPassword === newPassword
+    )
+      throw new BadRequestException(
+        'Mật khẩu mới cần từ 8 đến 128 ký tự và khác mật khẩu hiện tại.',
+      );
+    const identity = this.fromRequest(req, true);
+    mutateAccounts('training_office', (accounts) => {
+      const account = accounts.find(
+        (row) => row.username === identity.username && row.active,
+      );
+      if (
+        !account ||
+        !this.matchesPassword(currentPassword, account.passwordHash)
+      )
+        throw new UnauthorizedException('Mật khẩu hiện tại không đúng.');
+      account.passwordHash = hashPassword(newPassword);
+      account.mustChangePassword = false;
+      account.sessionVersion = (account.sessionVersion ?? 0) + 1;
+      account.revision = (account.revision ?? 0) + 1;
+      account.updatedAt = new Date().toISOString();
+      account.updatedBy = identity.username;
+    });
+    const changed = this.login(identity.username, newPassword, req.ip || 'unknown');
+    return changed;
+  }
+
+  fromRequest(req: Request, allowPasswordChange = false): OfficeIdentity {
     const token = (req.headers.cookie || '').split(';').map(x => x.trim()).find(x => x.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1);
     if (!token) throw new UnauthorizedException('Phòng đào tạo chưa đăng nhập');
     const [body, signature, extra] = token.split('.');
@@ -128,7 +160,9 @@ export class TrainingOfficeService {
     try { payload = JSON.parse(Buffer.from(body, 'base64url').toString('utf8')); } catch { throw new UnauthorizedException('Phiên không hợp lệ'); }
     const a = this.accounts().find(row=>row.username===payload?.sub);
     if (!payload || !Number.isFinite(payload.exp) || payload.exp <= Date.now() / 1000 || !a || !a.active || (payload.v ?? 0)!==(a.sessionVersion ?? 0)) throw new UnauthorizedException('Phiên hết hạn hoặc bị khóa');
-    return { role: 'training_office', username: a.username, hoTen: a.displayName };
+    if (a.mustChangePassword && !allowPasswordChange)
+      throw new UnauthorizedException('Cần đổi mật khẩu trước khi sử dụng hệ thống.');
+    return { role: 'training_office', username: a.username, hoTen: a.displayName, mustChangePassword: !!a.mustChangePassword };
   }
 
   private source() {

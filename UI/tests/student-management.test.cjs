@@ -11,7 +11,7 @@ const vm = require('node:vm');
 const ts = require('typescript');
 const XLSX = require('xlsx');
 const { NextRequest } = require('next/server');
-const { studentCohort, filterStudents, expectedGraduation } = require('../../shared/student-profile.cjs');
+const { studentCohort, filterStudents } = require('../../shared/student-profile.cjs');
 const root = path.resolve(__dirname, '..'), cache = new Map();
 let store, writes;
 process.env.AGU_SESSION_SECRET = 'student-management-tests-secret-at-least-32-characters';
@@ -50,17 +50,15 @@ test('List pagination and Excel export apply the same major/cohort/status/search
 });
 test('New personal and academic information is validated and recorded in history', async () => {
   fixture();
-  const response = await entity.PUT(request('PUT', '/api/students', { maHocVien: 'S1', email: 'student@example.edu.vn', soDienThoai: '0901234567', diaChi: 'Địa chỉ', donViCongTac: 'Đơn vị', hinhThucDaoTao: 'Chính quy', thoiGianDaoTao: '24', ngayDuKienTotNghiep: '2027-09-01', ngayHetHan: '2029-09-01' }), ctx);
+  const response = await entity.PUT(request('PUT', '/api/students', { maHocVien: 'S1', email: 'student@example.edu.vn', soDienThoai: '0901234567', diaChi: 'Địa chỉ', donViCongTac: 'Đơn vị', hinhThucDaoTao: 'Chính quy', thoiGianDaoTao: '24', ngayDuKienTotNghiep: '2027-09-01', ngayHetHan: '2029-08-31' }), ctx);
   assert.equal(response.status, 200); assert.equal(store.students[0].thoiGianDaoTao, '24'); assert.equal(writes, 1);
   assert.equal(store.studentHistory[0].action, 'update');
   assert.equal((await entity.PUT(request('PUT', '/api/students', { maHocVien: 'S1', thoiGianDaoTao: '-1' }), ctx)).status, 400);
   assert.equal((await entity.PUT(request('PUT', '/api/students', { maHocVien: 'S1', ngayHetHan: '2020-01-01' }), ctx)).status, 400);
 });
-test('Cohort inference and month-end graduation estimates preserve legacy data', () => {
+test('Cohort inference preserves legacy data', () => {
   assert.equal(studentCohort({ ngayNhapHoc: '2018' }), '2018');
   assert.equal(studentCohort({ khoaHoc: 'K26', ngayNhapHoc: '2025-09-01' }), 'K26');
-  assert.equal(expectedGraduation('2026-01-31', 1), '2026-02-28');
-  assert.equal(expectedGraduation('2026-02-30', 24), '');
   assert.equal(filterStudents([{ maHocVien: 'S1', trangThai: 'Quá hạn' }], { status: 'overdue' }).length, 1);
 });
 test('Training office access is verified by the server and limited to authorized management operations', async () => {
@@ -149,9 +147,9 @@ test('Recognition and graduation metadata do not automatically graduate a studen
 });
 
 
-test('Adding a student creates the email account with student-code password and rejects missing email', async () => {
+test('Adding a student creates the email account with normalized-name password and rejects missing email', async () => {
   fixture();
-  const profile = { maHocVien: 'SNEW', hoTen: 'Học viên mới', lop: 'L1', maNganh: 'N1', tenNganh: 'Ngành 1', trangThai: 'Đang học' };
+  const profile = { maHocVien: 'SNEW', hoTen: 'Học viên mới', lop: 'L1', maNganh: 'N1', tenNganh: 'Ngành 1', trangThai: 'Đang học', ngayNhapHoc:'2026-12-02' };
   assert.equal((await entity.POST(request('POST', '/api/students', profile), ctx)).status, 400);
   assert.equal(writes, 0);
   const response = await entity.POST(request('POST', '/api/students', {...profile, email:' New.Student@Example.edu.vn '}), ctx);
@@ -161,23 +159,26 @@ test('Adding a student creates the email account with student-code password and 
   assert.equal(JSON.stringify(result).includes('passwordHash'), false);
   const account = require('../../shared/account-files.cjs').readAccounts('student').find(a=>a.maHocVien==='SNEW');
   const [,salt,digest] = account.passwordHash.split('$');
-  assert.equal(require('node:crypto').scryptSync('SNEW', Buffer.from(salt,'hex'),64).toString('hex'), digest);
+  assert.equal(require('node:crypto').scryptSync('hocvienmoi', Buffer.from(salt,'hex'),64).toString('hex'), digest);
   assert.equal(store.students.at(-1).email, 'new.student@example.edu.vn');
-  assert.equal(account.mustChangePassword, false);
+  assert.equal(account.mustChangePassword, true);
 });
 
 
-test('New training management APIs enforce office permissions and store versioned admission data', async()=>{
- fixture();store.classifications=[];store.admissionPlans=[];store.trainingManagementHistory=[];
- const route=load(path.join(root,'app/api/training-management/route'));
- const body={type:'admissions',year:'2026',majorCode:'N1',annualTarget:35,target1:35,admitted1:14,enrolled1:14,target2:21,admitted2:0,enrolled2:0,existingLearners:62,capacity:66};
- assert.equal((await route.POST(request('POST','/api/training-management',body,'invalid=cookie'))).status,403);assert.equal(writes,0);
- assert.equal((await route.POST(request('POST','/api/training-management',body))).status,200);assert.equal(writes,1);
- assert.equal(store.trainingManagementHistory[0].actor,'training_office');
- assert.equal((await route.POST(request('POST','/api/training-management',body))).status,409);assert.equal(writes,1);
- const result=await (await route.GET(request('GET','/api/training-management?type=admissions'))).json();assert.equal(result.data[0].remaining,-10);assert.equal(result.data[0].rate,14/35);
- assert.equal((await route.PUT(request('PUT','/api/training-management',{...body,revision:0,enrolled1:15}))).status,400);assert.equal(writes,1);
+test('Retired admissions, workforce and classification mutations enforce permissions and never change data',async()=>{
+ fixture();store.classifications=[{code:'14',name:'Historical'}];store.admissionPlans=[{year:'2026'}];
+ const before=JSON.stringify(store),route=load(path.join(root,'app/api/training-management/route'));
+ for(const type of ['admissions','classification','workforce']){
+  for(const method of ['POST','PUT','DELETE']){
+   assert.equal((await route[method](request(method,'/api/training-management',{type},'invalid=cookie'))).status,403);
+   assert.equal((await route[method](request(method,'/api/training-management',{type}))).status,410);
+  }
+ }
+ for(const type of ['admissions','workforce'])assert.equal((await route.GET(request('GET','/api/training-management?type='+type))).status,410);
+ const reference=await route.GET(request('GET','/api/training-management?type=classification'));assert.equal(reference.status,200);
+ assert.equal(JSON.stringify(store),before);assert.equal(writes,0);
 });
+
 test('Thesis decisions persist through both student and thesis workflows and export',async()=>{
  fixture();const route=load(path.join(root,'app/api/students/thesis/route'));const {thesisValues}=require('../../shared/thesis-progress.cjs');
  const changes={loaiDeTai:'Đề án',tenLuanVan:'Đề án ứng dụng',soQDGiaoDeTai:'01/QD',soQDChamLV:'02/QD',ngayQDChamLV:'2026-11-30',mienBaoVe:'Có',canCuMienBaoVe:'Quyết định chính thức'};
@@ -195,4 +196,90 @@ test('Graduation and language filters match the exported learner list',async()=>
  const r=await exportRoute.GET(request('GET','/api/export?entity=students&'+query));const book=XLSX.read(Buffer.from(await r.arrayBuffer()),{type:'buffer'});const rows=XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]]);assert.equal(rows.length,1);assert.equal(rows[0]['Mã học viên'],'S1');
  }
  assert.equal(filterStudents(store.students,{recognition:'pending'}).length,2);
+});
+
+
+test('Office exports all submitted documents for the inclusive Vietnam date range with matching filters and no private paths',async()=>{
+ fixture();
+ store.studentDocuments=Array.from({length:12},(_,i)=>({id:'D'+i,maHocVien:'S1',hoTen:'Học viên 1',kind:'bachelor',title:'Bằng đại học '+i,status:'submitted',createdAt:'2026-12-02T16:59:59.999Z',fileName:'bang.pdf',storedName:'private-secret.pdf',checksum:'private-hash'}));
+ store.studentDocuments.push({...store.studentDocuments[0],id:'before',createdAt:'2026-12-01T16:59:59.999Z'});
+ store.studentDocuments.push({...store.studentDocuments[0],id:'after',createdAt:'2026-12-02T17:00:00.000Z'});
+ store.studentDocuments.push({...store.studentDocuments[0],id:'deleted',deletedAt:'2026-12-02T12:00:00Z'});
+ const query='/api/export?entity=studentDocuments&from=2026-12-02&to=2026-12-02&kind=bachelor&status=submitted&search=S1';
+ assert.equal((await exportRoute.GET(request('GET',query,undefined,'invalid=cookie'))).status,403);
+ const response=await exportRoute.GET(request('GET',query));assert.equal(response.status,200);
+ assert.equal(response.headers.get('Cache-Control'),'private, no-store');
+ const book=XLSX.read(Buffer.from(await response.arrayBuffer()),{type:'buffer'});
+ const rows=XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]]);
+ assert.equal(rows.length,12);assert.equal(rows[0]['Mã học viên'],'S1');assert.equal(rows[0]['Tệp đính kèm'],'bang.pdf');
+ assert.ok(!JSON.stringify(rows).includes('private-secret'));assert.ok(!JSON.stringify(rows).includes('private-hash'));
+ assert.equal((await exportRoute.GET(request('GET','/api/export?entity=studentDocuments&from=2026-12-03&to=2026-12-02'))).status,400);
+ assert.equal((await exportRoute.GET(request('GET','/api/export?entity=studentDocuments&from=2026-02-30'))).status,400);
+ assert.equal((await exportRoute.GET(request('GET','/api/export?entity=studentDocuments&status=approved'))).status,404);
+ assert.equal(writes,0);
+});
+
+
+test('Document Excel keeps old form answers and includes appended fields from newer snapshots',async()=>{
+ fixture();store.studentDocuments=[1,2].map(version=>({id:'FORM'+version,maHocVien:'S1',hoTen:'Học viên 1',kind:'bachelor',title:'Bằng',createdAt:'2026-12-02T00:00:00Z',status:'submitted',formId:'bachelor',formVersion:version,formSnapshot:{name:'Văn bằng đại học',version,fields:version===1?[{key:'title',label:'Tên hồ sơ'}]:[{key:'title',label:'Tên hồ sơ'},{key:'field_new',label:'Thông tin mới'}]},formValues:version===1?{title:'Cũ'}:{title:'Mới',field_new:'Giá trị mới'}}));
+ const response=await exportRoute.GET(request('GET','/api/export?entity=studentDocuments'));
+ assert.equal(response.status,200);const book=XLSX.read(Buffer.from(await response.arrayBuffer()),{type:'buffer'}),rows=XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]],{defval:''});
+ const old=rows.find(row=>row['Phiên bản biểu mẫu']===1),current=rows.find(row=>row['Phiên bản biểu mẫu']===2);
+ assert.equal(old['Văn bằng đại học — Tên hồ sơ'],'Cũ');assert.equal(old['Văn bằng đại học — Thông tin mới'],'');assert.equal(current['Văn bằng đại học — Thông tin mới'],'Giá trị mới');
+});
+
+
+test('Admission changes recalculate deadlines and APIs reject manual overrides',async()=>{
+ fixture();
+ const response=await entity.PUT(request('PUT','/api/students',{maHocVien:'S1',ngayNhapHoc:'2024-02-29'}),ctx);assert.equal(response.status,200);
+ assert.equal(store.students[0].ngayDuKienTotNghiep,'2026-02-28');assert.equal(store.students[0].ngayHetHan,'2028-02-28');
+ assert.equal((await entity.PUT(request('PUT','/api/students',{maHocVien:'S1',ngayHetHan:'2028-02-29'}),ctx)).status,400);
+ assert.equal((await entity.PUT(request('PUT','/api/students',{maHocVien:'S1',ngayNhapHoc:''}),ctx)).status,400);
+ const exported=await exportRoute.GET(request('GET','/api/export?entity=students&search=S1'));assert.equal(exported.status,200);
+ const book=XLSX.read(Buffer.from(await exported.arrayBuffer()),{type:'buffer'}),row=XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]])[0];
+ assert.equal(row['Thời hạn đào tạo'],'2026-02-28');assert.equal(row['Thời hạn đào tạo tối đa'],'2028-02-28');
+});
+
+
+test('Student profile API rejects enrollment statuses removed from the shared list',async()=>{
+  fixture();
+  for(const trangThai of ['Xóa tên','Bảo lưu','Tạm dừng','Thôi học','Hoàn thành','']) {
+    assert.equal((await entity.PUT(request('PUT','/api/students',{maHocVien:'S1',trangThai,ngayChuyenTrangThai:'2026-12-02'}),ctx)).status,400);
+  }
+  assert.equal(writes,0);assert.equal(store.students[0].trangThai,'Đang học');
+  assert.equal((await entity.PUT(request('PUT','/api/students',{maHocVien:'S1',trangThai:'Quá hạn',ngayChuyenTrangThai:'2026-12-02'}),ctx)).status,200);
+});
+
+
+test('Each student page edits and exports only its own business fields', async()=>{
+  fixture();
+  const {studentPageScope,studentPageValues}=load(path.join(root,'lib/student-page-scope'));
+  const fields=load(path.join(root,'lib/schemas')).ENTITY_SCHEMAS.students.fields;
+  const language=studentPageScope('language',fields),graduation=studentPageScope('graduation',fields),profile=studentPageScope('students',fields);
+  assert.ok(language.editFields.every(field=>['trangThaiCDRTA','chuanDauRaTA','ngayCongNhanCDRTA','soQDCongNhanCDRTA','ghiChuCDRTA'].includes(field.key)));
+  assert.ok(!profile.editFields.some(field=>['soQDTN','trangThaiCDRTA','tenLuanVan','gvHuongDan1'].includes(field.key)));
+  assert.ok(graduation.editFields.some(field=>field.key==='soQDTN'));
+  assert.ok(!graduation.editFields.some(field=>['email','tenLuanVan','trangThaiCDRTA','lop'].includes(field.key)));
+  assert.deepEqual(studentPageValues('language',fields,{email:'ignored@example.edu.vn',soQDTN:'ignored',tenLuanVan:'ignored',trangThaiCDRTA:'Đã công nhận'}),{trangThaiCDRTA:'Đã công nhận'});
+  for(const view of ['students','language','graduation']) {
+    const response=await exportRoute.GET(request('GET','/api/export?entity=students&view='+view));
+    assert.equal(response.status,200);
+    const book=XLSX.read(Buffer.from(await response.arrayBuffer()),{type:'buffer'}),sheet=book.Sheets[book.SheetNames[0]];
+    const headers=XLSX.utils.sheet_to_json(sheet,{header:1})[0];
+    assert.deepEqual(headers,studentPageScope(view,fields).detailFields.map(field=>field.label));
+  }
+  assert.equal((await exportRoute.GET(request('GET','/api/export?entity=students&view=unknown'))).status,400);
+});
+
+
+test('Form, stage, class and cohort filters keep per-template Excel archives consistent',async()=>{
+ fixture();store.studentDocuments=[
+  {id:'D1',maHocVien:'S1',hoTen:'Học viên 1',kind:'evidence',formId:'form-a',title:'Mẫu A',status:'approved',createdAt:'2026-12-03T01:00:00Z'},
+  {id:'D2',maHocVien:'S1',hoTen:'Học viên 1',kind:'evidence',formId:'form-b',title:'Mẫu B',status:'approved',createdAt:'2026-12-03T01:00:00Z'},
+  {id:'D3',maHocVien:'S3',hoTen:'Học viên 3',kind:'evidence',formId:'form-a',title:'Mẫu A',status:'supplement_requested',createdAt:'2026-12-03T01:00:00Z'},
+ ];
+ const response=await exportRoute.GET(request('GET','/api/export?entity=studentDocuments&form=form%3Aform-a&stage=processed&classCode=L1&cohort=K25'));
+ assert.equal(response.status,200);
+ const book=XLSX.read(Buffer.from(await response.arrayBuffer()),{type:'buffer'}),rows=XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]]);
+ assert.equal(rows.length,1);assert.equal(rows[0]['Mã tiếp nhận'],'D1');
 });

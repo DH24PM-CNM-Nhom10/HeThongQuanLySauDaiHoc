@@ -13,6 +13,7 @@ const officeGroups = managementNavigation.training_office.groups;
 const menuStudent = [
   { href: "/home", label: "Trang chủ thông báo", icon: "🏠", page: "home" },
   { href: "/profile", label: "Hồ sơ học viên", icon: "👤", page: "profile" },
+  { href: "/ho-so", label: "Nộp hồ sơ", page: "documents" },
   { href: "/grades", label: "Kết quả học tập", icon: "📝", page: "grades" },
   { href: "/schedule", label: "Thời khóa biểu", icon: "🗓️", page: "schedule" },
   {
@@ -31,6 +32,7 @@ function isMobileViewport() {
 export default function Sidebar({ role = "admin" }: { role?: string }) {
   const pathname = usePathname();
   const isStudent = role === "student";
+  const activeHref = pathname;
   const groups =
     role === "teacher"
       ? [
@@ -136,6 +138,46 @@ export default function Sidebar({ role = "admin" }: { role?: string }) {
         >
           {groups.map(({ label, items }, index) => {
             const headingId = `sidebar-group-${index}`;
+            const links = (
+              <ul
+                className="sidebar-links"
+                aria-labelledby={label ? headingId : undefined}
+              >
+                {items.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className={`nav-item ${activeHref === item.href ? "active" : ""}`}
+                      aria-current={
+                        activeHref === item.href ? "page" : undefined
+                      }
+                      onClick={handleNavClick}
+                    >
+                      {"icon" in item && typeof item.icon === "string" && (
+                        <span className="nav-icon" aria-hidden="true">
+                          {item.icon}
+                        </span>
+                      )}
+                      <span>{item.label}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            );
+            if (role === "training_office" && items.length > 1) {
+              return (
+                <details
+                  key={label}
+                  className="sidebar-group sidebar-section"
+                  open={items.some((item) => item.href === activeHref)}
+                >
+                  <summary id={headingId} className="sidebar-section-heading">
+                    {label}
+                  </summary>
+                  {links}
+                </details>
+              );
+            }
             return (
               <div key={label} className="sidebar-group">
                 {label && (
@@ -143,30 +185,7 @@ export default function Sidebar({ role = "admin" }: { role?: string }) {
                     {label}
                   </h2>
                 )}
-                <ul
-                  className="sidebar-links"
-                  aria-labelledby={label ? headingId : undefined}
-                >
-                  {items.map((item) => (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        className={`nav-item ${pathname === item.href ? "active" : ""}`}
-                        aria-current={
-                          pathname === item.href ? "page" : undefined
-                        }
-                        onClick={handleNavClick}
-                      >
-                        {"icon" in item && typeof item.icon === "string" && (
-                          <span className="nav-icon" aria-hidden="true">
-                            {item.icon}
-                          </span>
-                        )}
-                        <span>{item.label}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+                {links}
               </div>
             );
           })}

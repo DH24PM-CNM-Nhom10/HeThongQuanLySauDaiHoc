@@ -20,6 +20,7 @@ const db = { execute: async (sql, values) => {
 } };
 
 function load(file) {
+  if (file.endsWith('.cjs')) return require(file);
   file = path.resolve(file);
   if (file === path.join(root, 'lib/mysql.ts')) return { getDb: () => db };
   if (cache.has(file)) return cache.get(file).exports;
@@ -29,7 +30,7 @@ function load(file) {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
   }).outputText;
   const localRequire = name => name.startsWith('.')
-    ? load(path.resolve(path.dirname(file), name + '.ts')) : require(name);
+    ? load(path.resolve(path.dirname(file), name + (name.endsWith('.cjs') ? '' : '.ts'))) : require(name);
   vm.runInThisContext(`(function(require,module,exports){${code}\n})`, { filename: file })(localRequire, module, module.exports);
   return module.exports;
 }
@@ -77,7 +78,7 @@ test('Training office can create, edit, publish and delete notices using paramet
   assert.equal(calls[0].values[4], 'nhap');
   assert.equal((await detail.PUT(request('PUT', '/9', { ...draft, trang_thai: 'da_dang' }), context('9'))).status, 200);
   assert.equal(calls[1].values[4], 'da_dang');
-  assert.equal(calls[1].values[5], 9);
+  assert.equal(calls[1].values[6], 9);
   assert.equal((await detail.DELETE(request('DELETE', '/9'), context('9'))).status, 200);
   assert.deepEqual(calls[2].values, [9]);
 });
@@ -108,4 +109,32 @@ test('Verified training office can manage public notices but cannot use a forged
  try {global.fetch=async()=>Response.json({user:{role:'training_office'}});reset({insertId:99});assert.equal((await collection.POST(officeRequest())).status,201);assert.equal(calls.length,1);
  global.fetch=async()=>Response.json({message:'Invalid'},{status:401});reset();assert.equal((await collection.POST(officeRequest())).status,403);assert.equal(calls.length,0);
  }finally{global.fetch=original;}
+});
+
+
+test('Notice categories are saved explicitly, old requests default to other and unknown categories are rejected', async () => {
+  reset({insertId: 10}, {affectedRows: 1}, {insertId: 11});
+  assert.equal((await collection.POST(request('POST', '', {...draft, loai:'tuyen_sinh'}))).status, 201);
+  assert.equal(calls[0].values[5], 'tuyen_sinh');
+  assert.equal((await detail.PUT(request('PUT','/10',{...draft,loai:'dao_tao'}),context('10'))).status,200);
+  assert.equal(calls[1].values[5], 'dao_tao');
+  assert.equal((await collection.POST(request('POST','',draft))).status,201);
+  assert.equal(calls[2].values[5], 'khac');
+  reset();
+  for (const loai of ['invalid', '__proto__', null, 1]) {
+    assert.equal((await collection.POST(request('POST','',{...draft,loai}))).status,400);
+  }
+  assert.equal(calls.length,0);
+});
+
+test('Public notice detail only selects published records and missing or invalid IDs do not disclose drafts', async () => {
+  reset([{ma_thong_bao: 12, ...draft, loai:'dao_tao',trang_thai:'da_dang'}], []);
+  const response = await detail.GET(request('GET','/12',undefined,null),context('12'));
+  assert.equal(response.status,200);
+  assert.equal((await response.json()).data.loai,'dao_tao');
+  assert.match(calls[0].sql,/ma_thong_bao=\? AND trang_thai='da_dang'/);
+  assert.deepEqual(calls[0].values,[12]);
+  assert.equal((await detail.GET(request('GET','/13',undefined,null),context('13'))).status,404);
+  assert.equal((await detail.GET(request('GET','/invalid',undefined,null),context('invalid'))).status,404);
+  assert.equal(calls.length,2);
 });

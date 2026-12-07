@@ -103,10 +103,10 @@ export default function Header() {
             >
               <div
                 style={{
-                  width: "36px",
-                  height: "36px",
+                  width: "32px",
+                  height: "32px",
                   borderRadius: "50%",
-                  backgroundColor: isAdmin ? "#2563eb" : "#7c3aed",
+                  backgroundColor: "var(--ui-primary)",
                   color: "#ffffff",
                   display: "flex",
                   alignItems: "center",

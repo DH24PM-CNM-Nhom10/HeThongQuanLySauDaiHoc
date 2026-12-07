@@ -16,9 +16,9 @@ export default function StudentContactForm({ student, onSaved }: { student: Stor
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Không lưu được thông tin.'); }
     finally { setBusy(false); }
   }
-  return <details className={styles.editSection}><summary>Cập nhật thông tin liên hệ</summary>
+  return <section className={styles.editSection}><h3 className="expanded-section-title">Cập nhật thông tin liên hệ</h3>
     <form onSubmit={save}><div className={styles.editFields}>{FIELDS.map(([key, label]) => <label key={key}>{label}<input name={key} type={key === 'email' ? 'email' : key === 'soDienThoai' ? 'tel' : 'text'} maxLength={key === 'diaChi' ? 1000 : 255} defaultValue={String(student[key] || '')} /></label>)}</div>
       <p>Thông tin học tập và định danh được cập nhật bởi bộ phận quản lý.</p>
       {message && <p role="status">{message}</p>}<button type="submit" className={styles.addButton} disabled={busy}>{busy ? 'Đang lưu...' : 'Lưu thông tin liên hệ'}</button>
-    </form></details>;
+    </form></section>;
 }

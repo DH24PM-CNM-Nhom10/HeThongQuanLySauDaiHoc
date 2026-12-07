@@ -1,5 +1,5 @@
 import { normalizeTeacher } from '../../../shared/teacher-profile.cjs';
-import { readAccounts, writeAccounts } from '../../../shared/account-files.cjs';
+import { readAccounts, writeAccounts, teacherInitialPassword } from '../../../shared/account-files.cjs';
 import {
   BadRequestException,
   Injectable,
@@ -159,7 +159,7 @@ export class TeacherAuthService {
         username: generatedUsername,
         ...(teacher.shcc ? { shcc: String(teacher.shcc) } : {}),
         passwordHash: '',
-        mustChangePassword: false,
+        mustChangePassword: true,
         sessionVersion: 0,
         active: true,
       };
@@ -203,9 +203,14 @@ export class TeacherAuthService {
       const candidate = this.accountFromSource(normalized, accounts);
       if (
         candidate &&
-        this.matchesInitialPassword(password, candidate.teacherId)
+        this.matchesInitialPassword(
+          password,
+          teacherInitialPassword(candidate.hoTen),
+        )
       ) {
-        candidate.passwordHash = this.hashPassword(candidate.teacherId);
+        candidate.passwordHash = this.hashPassword(
+          teacherInitialPassword(candidate.hoTen),
+        );
         accounts.push(candidate);
         this.saveAccounts(accounts);
         account = candidate;
@@ -238,7 +243,7 @@ export class TeacherAuthService {
       teacherId: account.teacherId,
       hoTen: account.hoTen,
       username: account.username,
-      mustChangePassword: false,
+      mustChangePassword: !!account.mustChangePassword,
       ...(account.shcc ? { shcc: account.shcc } : {}),
     };
   }
@@ -303,7 +308,7 @@ export class TeacherAuthService {
     };
   }
 
-  fromRequest(req: Request, _allowPasswordChange = false): TeacherIdentity {
+  fromRequest(req: Request, allowPasswordChange = false): TeacherIdentity {
     const rawCookie = (req.headers.cookie ?? '')
       .split(';')
       .map((entry) => entry.trim())
@@ -349,6 +354,8 @@ export class TeacherAuthService {
       throw new UnauthorizedException('Tài khoản không tồn tại hoặc đã khóa');
     if ((payload.v ?? 0) !== (account.sessionVersion ?? 0))
       throw new UnauthorizedException('Phiên đăng nhập đã hết hạn');
+    if (account.mustChangePassword && !allowPasswordChange)
+      throw new UnauthorizedException('Cần đổi mật khẩu trước khi sử dụng hệ thống.');
 
     return this.publicIdentity(account);
   }

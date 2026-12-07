@@ -3,7 +3,7 @@ const {NextRequest}=require('next/server');
 const root=path.resolve(__dirname,'..');
 function route(env={},fetch=async()=>{throw new Error('Unexpected upstream request');}){
  const cache=new Map(),context=vm.createContext({process:{env:{NODE_ENV:'test',AGU_SESSION_SECRET:'isolated-login-session-secret-longer-than-32',NEST_API_URL:'http://backend.test:3001',...env}},fetch,Buffer,AbortSignal});
- function load(file){if(cache.has(file))return cache.get(file).exports;const module={exports:{}};cache.set(file,module);const source=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;vm.runInContext(`(function(require,module,exports){${source}\n})`,context)(name=>name.startsWith('.')?load(path.resolve(path.dirname(file),name+'.ts')):require(name),module,module.exports);return module.exports;}
+ function load(file){if(file.endsWith('.cjs'))return require(file);if(cache.has(file))return cache.get(file).exports;const module={exports:{}};cache.set(file,module);const source=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;vm.runInContext(`(function(require,module,exports){${source}\n})`,context)(name=>name.startsWith('.')?load(path.resolve(path.dirname(file),name+(name.endsWith('.cjs')?'':'.ts'))):require(name),module,module.exports);return module.exports;}
  return load(path.join(root,'app/api/auth/login/route.ts'));
 }
 const request=(username,password,origin='http://localhost:3000')=>new NextRequest('http://localhost:3000/api/auth/login',{method:'POST',headers:{origin,'content-type':'application/json',cookie:'agu_training_office_session=old; agu_student_grades_session=old; agu_session=old'},body:JSON.stringify({username,password})});
@@ -40,8 +40,19 @@ test('Production Admin authentication never falls back to a demo password',async
 });
 test('Management navigation keeps Admin and training office menus and landing pages separate',()=>{
  const source=ts.transpileModule(fs.readFileSync(path.join(root,'lib/management-navigation.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;const module={exports:{}};vm.runInNewContext(`(function(module,exports){${source}\n})`)(module,module.exports);
- const {managementNavigation,loginDestination}=module.exports;const admin=managementNavigation.admin.groups.flatMap(g=>g.items.map(i=>i.href)),office=managementNavigation.training_office.groups.flatMap(g=>g.items.map(i=>i.href));
+ const {managementNavigation,loginDestination,officeWorkspaces,officeWorkspace}=module.exports;const admin=managementNavigation.admin.groups.flatMap(g=>g.items.map(i=>i.href)),office=managementNavigation.training_office.groups.flatMap(g=>g.items.map(i=>i.href));
  assert.ok(admin.every(url=>url==='/'||url==='/admin'||url==='/admin/tai-khoan'||url==='/admin/nhat-ky'));assert.ok(office.every(url=>!url.startsWith('/admin')));
- for(const url of ['/students','/teachers','/assignment','/schedule','/thesis','/phong-dao-tao/danh-muc','/phong-dao-tao/tai-khoan'])assert.ok(office.includes(url),url);
+ assert.equal(office.filter(url=>url!=='/').length,14);
+ assert.equal(new Set(office).size,office.length,'Sidebar links must not be duplicated');
+ const tabs=officeWorkspaces.flatMap(group=>group.tabs.map(tab=>tab.href));
+ assert.equal(new Set(tabs).size,tabs.length,'Each operation belongs to exactly one workspace');
+ for(const url of ['/students','/teachers','/assignment','/schedule','/thesis','/phong-dao-tao/danh-muc','/phong-dao-tao/tai-khoan/hoc-vien','/phong-dao-tao/tai-khoan/giang-vien','/phong-dao-tao/tot-nghiep','/phong-dao-tao/ngoai-ngu','/kiem-tra-van-bang']){
+  assert.ok(office.includes(url),url);assert.ok(tabs.includes(url),url);assert.ok(office.includes(officeWorkspace(url).href),url);
+ }
+ assert.equal(officeWorkspace('/courses'),undefined);
+ assert.equal(officeWorkspace('/phong-dao-tao/tot-nghiep').href,'/phong-dao-tao/tot-nghiep');
+ assert.equal(officeWorkspace('/phong-dao-tao/tai-khoan/giang-vien').href,'/phong-dao-tao/tai-khoan/hoc-vien');
+ for(const retired of ['/phong-dao-tao/thong-ke-diem','/phong-dao-tao/tuyen-sinh','/phong-dao-tao/thong-ke-doi-ngu','/phong-dao-tao/tt74'])assert.equal(officeWorkspace(retired),undefined);
+ assert.equal(officeWorkspace('/admin'),undefined);
  assert.equal(loginDestination('admin'),'/admin');assert.equal(loginDestination('training_office'),'/phong-dao-tao');assert.equal(loginDestination('student'),'/');assert.equal(loginDestination('teacher'),'/');
 });

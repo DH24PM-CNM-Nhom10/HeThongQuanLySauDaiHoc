@@ -1702,6 +1702,7 @@ CREATE TABLE IF NOT EXISTS `thong_bao` (
   `ma_thong_bao` int unsigned NOT NULL AUTO_INCREMENT,
   `tieu_de` varchar(255) NOT NULL,
   `noi_dung` text NOT NULL,
+  `loai` enum('tuyen_sinh','dao_tao','khac') NOT NULL DEFAULT 'khac',
   `ten_file` varchar(255) NOT NULL DEFAULT '',
   `duong_dan_file` varchar(1024) NOT NULL DEFAULT '',
   `ngay_dang` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,

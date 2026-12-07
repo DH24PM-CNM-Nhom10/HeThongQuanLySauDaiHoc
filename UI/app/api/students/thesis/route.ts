@@ -66,6 +66,14 @@ export async function PATCH(request: NextRequest) {
     for (const key of ["ngayQD", "ngayBaoVe", "ngayTotNghiep", "ngayHetHan"])
       if (changes[key] && dateISO(changes[key]) !== changes[key])
         return fail("Hãy chọn ngày hợp lệ từ lịch.");
+    if (
+      row.trainingDeadlineRule &&
+      Object.hasOwn(changes, "ngayHetHan") &&
+      changes.ngayHetHan !== row.ngayHetHan
+    )
+      return fail(
+        "Thời hạn đào tạo tối đa được tính tự động từ ngày nhập học.",
+      );
     const metadataError = validateThesisMetadata(next, previous);
     if (metadataError) return fail(metadataError);
     const names = new Set(

@@ -1,4 +1,4 @@
-import {readAccounts,writeAccounts} from '../../../shared/account-files.cjs';
+import {studentAccountBlocked,readAccounts,writeAccounts,teacherInitialPassword} from '../../../shared/account-files.cjs';
 import { isMasterStudent } from '../../../shared/masters-scope.cjs';
 import { BadRequestException, Injectable, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
 import * as crypto from 'node:crypto';
@@ -64,19 +64,24 @@ export class StudentRecordsService {
     return matches[0];
   }
 
-  private identity(student: SourceStudent): StudentIdentity {
+  private identity(
+    student: SourceStudent,
+    account?: StudentAccount,
+  ): StudentIdentity {
     const maHocVien = studentCode(student);
     return {
       role: 'student',
       maHocVien,
       hoTen: String(student.hoTen || student.ho_ten || student.HO_TEN || 'Học viên').trim(),
       email: String(student.email || `${maHocVien}@student.agu.edu.vn`),
-      mustChangePassword: false,
+      mustChangePassword: !!account?.mustChangePassword,
     };
   }
 
   private initialPassword(student: SourceStudent): string {
-    return studentCode(student);
+    return teacherInitialPassword(
+      String(student.hoTen || student.ho_ten || student.HO_TEN || ''),
+    );
   }
 
   private accounts(): StudentAccount[] { return readAccounts('student') as StudentAccount[]; }
@@ -129,7 +134,7 @@ export class StudentRecordsService {
     const accounts = this.accounts();
     let account = accounts.find(item => item.maHocVien.toUpperCase() === maHocVien);
     const firstPassword = !account && student && process.env.ENABLE_LEGACY_ACCOUNT_PROVISIONING === 'true' && (process.env.NODE_ENV !== 'production' || process.env.ENABLE_DEMO_STUDENT_AUTH === 'true') ? this.initialPassword(student) : '';
-    const valid = student && (account
+    const valid = student && !studentAccountBlocked(student) && (account
       ? account.active && this.matchesPassword(password, account.passwordHash)
       : Boolean(firstPassword) && this.matchesInitialPassword(password, firstPassword));
     if (!valid || !account && !firstPassword) {
@@ -141,7 +146,7 @@ export class StudentRecordsService {
       account = {
         maHocVien,
         passwordHash: this.hashPassword(firstPassword),
-        mustChangePassword: false,
+        mustChangePassword: true,
         sessionVersion: 0,
         active: true,
       };
@@ -150,7 +155,7 @@ export class StudentRecordsService {
     }
     this.attempts.delete(key);
     return {
-      user: this.identity(student),
+      user: this.identity(student, account),
       session: this.createSession(maHocVien, account?.sessionVersion ?? 0),
     };
   }
@@ -180,7 +185,7 @@ export class StudentRecordsService {
     };
   }
 
-  fromRequest(req: Request, _allowPasswordChange = false): StudentIdentity {
+  fromRequest(req: Request, allowPasswordChange = false): StudentIdentity {
     const raw = (req.headers.cookie || '').split(';').map(v => v.trim())
       .find(v => v.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1);
     if (!raw) throw new UnauthorizedException('Học viên cần đăng nhập lại');
@@ -200,12 +205,14 @@ export class StudentRecordsService {
       throw new UnauthorizedException('Phiên đăng nhập đã hết hạn');
     }
     const student = this.findStudent(payload.sub);
-    if (!student) throw new UnauthorizedException('Không tìm thấy tài khoản học viên');
+    if (!student || studentAccountBlocked(student)) throw new UnauthorizedException('Tài khoản học viên đã bị khóa theo trạng thái học tập');
     const account = this.accounts().find(item => item.maHocVien === studentCode(student) && item.active);
     if (!account || (payload.v ?? 0) !== (account.sessionVersion ?? 0)) {
       throw new UnauthorizedException('Phiên đăng nhập đã hết hạn');
     }
+    if (account.mustChangePassword && !allowPasswordChange)
+      throw new UnauthorizedException('Cần đổi mật khẩu trước khi sử dụng hệ thống.');
 
-    return this.identity(student);
+    return this.identity(student, account);
   }
 }

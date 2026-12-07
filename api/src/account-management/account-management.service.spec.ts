@@ -131,9 +131,11 @@ describe('Quản lý tài khoản theo cấp quyền', () => {
     provisionProfileAccount('student', sv, store, 'office', save);
     provisionProfileAccount('teacher', gv, store, 'office', save);
     expect(teacherInitialPassword('  ĐẶNG  Thị Ánh  ')).toBe('dangthianh');
-    expect(student.login(sv.email, 'CHNEW1', 'test').user.maHocVien).toBe(
+    const studentLogin = student.login(sv.email, 'hocvienmoi', 'test');
+    expect(studentLogin.user.maHocVien).toBe(
       'CHNEW1',
     );
+    expect(studentLogin.user.mustChangePassword).toBe(true);
     expect(
       teacher.login(gv.email, 'nguyenvandat', 'test').identity.teacherId,
     ).toBe('GVNEW1');
@@ -171,37 +173,140 @@ describe('Quản lý tài khoản theo cấp quyền', () => {
     provisionProfileAccount('teacher', profile, store, 'office', () => {});
     expect(readAccounts('teacher')).toHaveLength(1);
   });
+  it('chặn tự cấp hồ sơ có email đã dùng bởi tài khoản Admin', () => {
+    const profile = {
+      maHocVien: 'S2',
+      hoTen: 'Học viên hai',
+      trinhDo: 'Thạc sĩ',
+      email: 'admin.user@example.edu.vn',
+    };
+    const admins = readAccounts('admin');
+    admins.push({
+      username: profile.email,
+      active: true,
+    });
+    writeAccounts('admin', admins);
+    expect(() =>
+      provisionProfileAccount(
+        'student',
+        profile,
+        { students: [profile], teachers: [] },
+        'office',
+        () => {},
+      ),
+    ).toThrow('Email hoặc hồ sơ đã có tài khoản');
+  });
   it('hồ sơ giảng viên trả metadata của chính người đăng nhập',()=>{
     const file=path.join(root,'UI/db.json'),store=JSON.parse(fs.readFileSync(file,'utf8'));
     Object.assign(store.teachers[0],{ngaySinh:'1980-01-01',maNgach:'V.07.01.02',quocGiaDaoTao:'Việt Nam',maPhanLoaiTT74:'140101'});fs.writeFileSync(file,JSON.stringify(store));
-    service.create(staff,{role:'teacher',key:'T1',username:'metadata@example.edu.vn',password:'TeacherPass123'});
-    const login=teacher.login('metadata@example.edu.vn','TeacherPass123','test');
-    const profile=teacher.getOwnProfile({headers:{cookie:teacher.cookieName()+'='+login.session}} as Request);
+    service.create(staff,{role:'teacher',key:'T1',username:'metadata@example.edu.vn',password:'IgnoredCustomPass123'});
+    const login=teacher.login('metadata@example.edu.vn','giangvien1','test');
+    const changed=teacher.changePassword({headers:{cookie:teacher.cookieName()+'='+login.session}} as Request,'giangvien1','ChangedTeacher123');
+    const profile=teacher.getOwnProfile({headers:{cookie:teacher.cookieName()+'='+changed.session}} as Request);
     expect(profile.metadata?.ngaySinh).toBe('1980-01-01');expect(profile.metadata?.maNgach).toBe('V.07.01.02');
     expect(JSON.stringify(profile)).not.toContain('passwordHash');
   });
-  it('Admin chỉ quản lý Phòng đào tạo; Phòng đào tạo chỉ quản lý giảng viên/học viên', () => {
+  it('Admin quản lý mọi vai trò; Phòng đào tạo chỉ quản lý giảng viên/học viên', () => {
     expect(service.list(admin, { role: 'training_office' }).total).toBe(1);
     for (const role of ['teacher', 'student']) {
-      expect(() => service.list(admin, { role })).toThrow(ForbiddenException);
+      expect(service.list(admin, { role }).total).toBe(0);
       expect(service.list(staff, { role }).total).toBe(0);
     }
+    expect(service.list(admin, { role: 'admin' }).total).toBe(1);
     expect(() => service.list(staff, { role: 'training_office' })).toThrow(
+      ForbiddenException,
+    );
+    expect(() => service.list(staff, { role: 'admin' })).toThrow(
       ForbiddenException,
     );
     expect(() =>
       service.list({ headers: {} } as Request, { role: 'teacher' }),
     ).toThrow(UnauthorizedException);
     expect(() => service.create(staff, { role: 'admin' })).toThrow(
-      BadRequestException,
+      ForbiddenException,
     );
+  });
+  it('cấp tài khoản Admin theo email, mật khẩu tên chuẩn hóa và bắt buộc đổi lần đầu', () => {
+    const created = service.create(admin, {
+      role: 'admin',
+      email: 'new.admin@example.edu.vn',
+      name: 'Đặng Thị Ánh',
+    }).data;
+    expect(created.username).toBe('new.admin@example.edu.vn');
+    const login = service.loginAdmin(
+        'NEW.ADMIN@example.edu.vn',
+        'dangthianh',
+        'test',
+      ),
+      req = {
+        headers: { cookie: `agu_session=${login.session}` },
+      } as Request;
+    expect(login.user.mustChangePassword).toBe(true);
+    expect(require('../../../shared/account-files.cjs').readAccounts('admin'))
+      .toHaveLength(1);
+    expect(() => require('../common/admin-session.guard').requireAdminIdentity(req))
+      .toThrow(UnauthorizedException);
+    expect(
+      require('../common/admin-session.guard').requireAdminIdentity(req, true)
+        .username,
+    ).toBe('new.admin@example.edu.vn');
+    const changed = service.changeAdminPassword(
+      req,
+      'dangthianh',
+      'StrongerPass123',
+    );
+    expect(changed.user.mustChangePassword).toBe(false);
+    expect(
+      require('../common/admin-session.guard').requireAdminIdentity(
+        { headers: { cookie: `agu_session=${changed.session}` } } as Request,
+      ).username,
+    ).toBe('new.admin@example.edu.vn');
+    expect(() =>
+      require('../common/admin-session.guard').requireAdminIdentity(req, true),
+    ).toThrow(UnauthorizedException);
+  });
+  it('nhập Excel theo từng dòng, gán vai trò và báo lỗi email/hồ sơ không khớp', () => {
+    const result = service.bulkCreate(admin, {
+      rows: [
+        {
+          role: 'training_office',
+          email: 'bulk.office@example.edu.vn',
+          name: 'Cán bộ Excel',
+        },
+        {
+          role: 'student',
+          email: 'S1@student.agu.edu.vn',
+          name: 'Học viên 1',
+        },
+        {
+          role: 'teacher',
+          email: 'teacher@example.edu.vn',
+          name: 'Giảng viên 1',
+        },
+        {
+          role: 'student',
+          email: 'not-a-profile@example.edu.vn',
+          name: 'Không có hồ sơ',
+        },
+      ],
+    });
+    expect(result.created).toBe(3);
+    expect(result.total).toBe(4);
+    expect(result.results[3].message).toContain('khớp');
+    expect(
+      require('../../../shared/account-files.cjs').readAccounts('teacher')[0]
+        .username,
+    ).toBe('teacher@example.edu.vn');
+    expect(
+      service.list(admin, { role: 'student' }).data[0].username,
+    ).toBe('S1@student.agu.edu.vn');
   });
   it('cấp nhiều tài khoản Phòng đào tạo và đăng nhập ngay từ trang chủ', () => {
     service.create(admin, {
       role: 'training_office',
       username: 'canbo2@agu.edu.vn',
       displayName: 'Cán bộ 2',
-      password: 'StaffPass123',
+      password: 'IgnoredCustomPass123',
     });
     expect(
       office.login('office@agu.edu.vn', 'OfficePass123', 'test').identity
@@ -216,7 +321,7 @@ describe('Quản lý tài khoản theo cấp quyền', () => {
       cookie = jest.fn();
     const result = controller.login(
       { headers: {}, ip: 'test' } as Request,
-      { username: 'canbo2@agu.edu.vn', password: 'StaffPass123' },
+      { username: 'canbo2@agu.edu.vn', password: 'canbo2' },
       { cookie } as unknown as Response,
     );
     expect(result.user.role).toBe('training_office');
@@ -235,7 +340,14 @@ describe('Quản lý tài khoản theo cấp quyền', () => {
       service.create(staff, { role: 'student', key: 'NCS1' }),
     ).toThrow(BadRequestException);
     service.create(staff, { role: 'student', key: 'S1' });
-    expect(student.login('S1', 'S1', 'test').user.maHocVien).toBe('S1');
+    const login = student.login('S1', 'hocvien1', 'test');
+    expect(login.user.maHocVien).toBe('S1');
+    expect(login.user.mustChangePassword).toBe(true);
+    const req = {
+      headers: { cookie: student.cookieName() + '=' + login.session },
+    } as Request;
+    expect(() => student.fromRequest(req)).toThrow(UnauthorizedException);
+    expect(student.fromRequest(req, true).mustChangePassword).toBe(true);
     expect(() => service.create(staff, { role: 'student', key: 'S1' })).toThrow(
       ConflictException,
     );
@@ -252,7 +364,7 @@ describe('Quản lý tài khoản theo cấp quyền', () => {
       username: 'gv1@agu.edu.vn',
     });
     expect(
-      teacher.login('gv1@agu.edu.vn', 'T1', 'test').identity.teacherId,
+      teacher.login('gv1@agu.edu.vn', 'giangvien1', 'test').identity.teacherId,
     ).toBe('T1');
     expect(
       service.list(staff, { role: 'student', candidates: 'true' }).data,
@@ -270,7 +382,7 @@ describe('Quản lý tài khoản theo cấp quyền', () => {
   });
   it('khóa, mở khóa và đặt lại mật khẩu học viên thu hồi phiên cũ, không khôi phục tài khoản bằng đăng nhập', () => {
     const created = service.create(staff, { role: 'student', key: 'S1' }).data;
-    const first = student.login('S1', 'S1', 'test');
+    const first = student.login('S1', 'hocvien1', 'test');
     const req = {
       headers: { cookie: student.cookieName() + '=' + first.session },
     } as Request;
@@ -282,7 +394,7 @@ describe('Quản lý tài khoản theo cấp quyền', () => {
       active: false,
     }).data;
     expect(() => student.fromRequest(req)).toThrow(UnauthorizedException);
-    expect(() => student.login('S1', 'S1', 'other')).toThrow(
+    expect(() => student.login('S1', 'hocvien1', 'other')).toThrow(
       UnauthorizedException,
     );
     const unlocked = service.update(staff, {
@@ -293,17 +405,24 @@ describe('Quản lý tài khoản theo cấp quyền', () => {
       active: true,
     }).data;
     expect(() => student.fromRequest(req)).toThrow(UnauthorizedException);
+    const changedLogin = student.login('S1', 'hocvien1', 'before-reset'),
+      changedRequest = {
+        headers: {
+          cookie: student.cookieName() + '=' + changedLogin.session,
+        },
+      } as Request;
+    student.changePassword(changedRequest, 'hocvien1', 'ChangedStudent123');
+    const resetRow = service.list(staff, { role: 'student' }).data[0];
     service.update(staff, {
       role: 'student',
       key: 'S1',
-      revision: unlocked.revision,
+      revision: resetRow.revision,
       action: 'reset-password',
-      password: 'NewStudent123',
     });
-    expect(() => student.login('S1', 'S1', 'new')).toThrow(
+    expect(() => student.login('S1', 'ChangedStudent123', 'new')).toThrow(
       UnauthorizedException,
     );
-    expect(student.login('S1', 'NewStudent123', 'new').user.maHocVien).toBe(
+    expect(student.login('S1', 'hocvien1', 'new').user.maHocVien).toBe(
       'S1',
     );
   });
@@ -313,7 +432,7 @@ describe('Quản lý tài khoản theo cấp quyền', () => {
       key: 'T1',
       username: 'teacher1@agu.edu.vn',
     }).data;
-    const first = teacher.login(row.username, 'T1', 'test'),
+    const first = teacher.login(row.username, 'giangvien1', 'test'),
       req = {
         headers: { cookie: teacher.cookieName() + '=' + first.session },
       } as Request;
@@ -328,14 +447,13 @@ describe('Quản lý tài khoản theo cấp quyền', () => {
     expect(() => teacher.login('teacher1@agu.edu.vn', 'T1', 'a')).toThrow(
       UnauthorizedException,
     );
-    row = service.update(staff, {
+    row =     service.update(staff, {
       role: 'teacher',
       key: 'T1',
       revision: row.revision,
       action: 'reset-password',
-      password: 'NewTeacher123',
     }).data;
-    const latest = teacher.login(row.username, 'NewTeacher123', 'b'),
+    const latest = teacher.login(row.username, 'giangvien1', 'b'),
       request = {
         headers: { cookie: teacher.cookieName() + '=' + latest.session },
       } as Request;
@@ -355,7 +473,6 @@ describe('Quản lý tài khoản theo cấp quyền', () => {
       key: row.key,
       revision: row.revision,
       action: 'reset-password',
-      password: 'NewOffice123',
     }).data;
     expect(() => service.list(staff, { role: 'student' })).toThrow(
       UnauthorizedException,
@@ -363,7 +480,7 @@ describe('Quản lý tài khoản theo cấp quyền', () => {
     expect(() =>
       office.login('office@agu.edu.vn', 'OfficePass123', 'a'),
     ).toThrow(UnauthorizedException);
-    const login = office.login('office@agu.edu.vn', 'NewOffice123', 'b'),
+    const login =         office.login('office@agu.edu.vn', 'canbo', 'b'),
       req = {
         headers: { cookie: office.cookieName() + '=' + login.session },
       } as Request;
@@ -407,7 +524,7 @@ describe('Quản lý tài khoản theo cấp quyền', () => {
     service.create(staff, { role: 'student', key: 'S1' });
     process.env.NODE_ENV = 'production';
     delete process.env.ENABLE_DEMO_STUDENT_AUTH;
-    expect(student.login('S1', 'S1', 'p').user.maHocVien).toBe('S1');
+    expect(student.login('S1', 'hocvien1', 'p').user.maHocVien).toBe('S1');
   });
   it('không cấp tài khoản trùng tên Admin được cấu hình riêng', () => {
     process.env.AGU_ADMIN_USERNAME = 'root.it@agu.edu.vn';

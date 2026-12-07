@@ -1,5 +1,6 @@
 // UI/app/layout.tsx
 import type { Metadata } from "next";
+import "./design-system.css";
 import "./globals.css";
 import "./management.css";
 import "./data-grid.css";
@@ -17,7 +18,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="vi">
-      <body>
+      <body data-ui="compact">
         <AuthGuard>{children}</AuthGuard>
       </body>
     </html>

@@ -1,8 +1,8 @@
 /* Shared spreadsheet appearance for every data table. Keep domain-specific
    widths, sticky columns, score inputs and status/action colors in modules. */
 .excel-grid[data-grid="excel"] {
-  --grid-line: #d3ded8;
-  --grid-heading: #e9f2ed;
+  --grid-line: var(--ui-border);
+  --grid-heading: var(--ui-primary-soft);
   --grid-hover: #f0f7f2;
   width: 100%;
   border-collapse: separate;
@@ -11,7 +11,7 @@
   border-right: 0;
   border-bottom: 0;
   border-radius: 0;
-  background: #fff;
+  background: var(--ui-surface);
   color: #243c4b;
   font-family: inherit;
   font-size: 13px;
@@ -32,7 +32,7 @@
 }
 .excel-grid[data-grid="excel"] > thead > tr > th {
   background: var(--grid-heading);
-  color: #244b35;
+  color: var(--ui-ink);
   font-weight: 650;
   text-align: left;
   white-space: nowrap;
@@ -42,7 +42,7 @@
   box-shadow: 0 1px 0 var(--grid-line);
 }
 .excel-grid[data-grid="excel"] > tbody > tr > td {
-  background: #fff;
+  background: var(--ui-surface);
   color: #243c4b;
 }
 .excel-grid[data-grid="excel"] > tbody > tr:nth-child(even) > td {
@@ -88,12 +88,12 @@ html body div:has(> .excel-grid[data-grid="excel"]) {
 }
 /* Keep the pager and toolbar outside the scrolling management list. */
 html body .management-layout div:has(> .excel-grid[data-grid="excel"]) {
-  max-height: min(65vh, 640px);
-  max-height: min(65dvh, 640px);
+  max-height: max(240px, calc(100vh - 270px));
+  max-height: max(240px, calc(100dvh - 270px));
   overflow: auto;
   scrollbar-gutter: stable;
   scrollbar-width: auto;
-  scrollbar-color: #8ba99a #edf3ef;
+  scrollbar-color: #94a9bf var(--ui-surface-soft);
 }
 html body .management-layout div:has(> .excel-grid[data-grid="excel"]):focus-visible {
   outline: 2px solid #21834d;
@@ -104,25 +104,25 @@ html body .management-layout div:has(> .excel-grid[data-grid="excel"])::-webkit-
   height: 12px;
 }
 html body .management-layout div:has(> .excel-grid[data-grid="excel"])::-webkit-scrollbar-track {
-  background: #edf3ef;
+  background: var(--ui-surface-soft);
 }
 html body .management-layout div:has(> .excel-grid[data-grid="excel"])::-webkit-scrollbar-thumb {
-  border: 3px solid #edf3ef;
+  border: 3px solid var(--ui-surface-soft);
   border-radius: 8px;
-  background: #8ba99a;
+  background: #94a9bf;
 }
 html body .management-layout div:has(> .excel-grid[data-grid="excel"])::-webkit-scrollbar-thumb:hover {
-  background: #597e6c;
+  background: #607d9b;
 }
 html body .management-layout div:has(> .excel-grid[data-grid="excel"])::-webkit-scrollbar-corner {
-  background: #edf3ef;
+  background: var(--ui-surface-soft);
 }
 .excel-grid[data-grid="excel"] .grid-row-number {
   width: 48px;
   min-width: 48px;
   text-align: center;
   font-size: 12px;
-  color: #6b8174;
+  color: var(--ui-muted);
   position: sticky;
   left: 0;
   z-index: 1;

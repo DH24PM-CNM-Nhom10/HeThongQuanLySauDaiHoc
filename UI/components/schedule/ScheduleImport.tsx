@@ -1,4 +1,5 @@
 "use client";
+import { useListPageScroll } from "../../lib/use-list-page-scroll";
 import ManagementHeader from "../shared/ManagementHeader";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { DB, type StoredRecord } from "../../lib/db";
@@ -24,6 +25,7 @@ export default function ScheduleImport() {
     [message, setMessage] = useState(""),
     [search, setSearch] = useState(""),
     [page, setPage] = useState(1);
+  const listScrollRef = useListPageScroll(page, true);
   const [terms, setTerms] = useState<any[]>([]),
     [termYear, setTermYear] = useState(""),
     [termSemester, setTermSemester] = useState("1");
@@ -127,17 +129,16 @@ export default function ScheduleImport() {
     X.writeFile(book, "Mau_thoi_khoa_bieu.xlsx");
   }
   const data = (preview || rows).filter(
-      (r) =>
-        !search ||
-        Object.values(r).join(" ").toLowerCase().includes(search.toLowerCase()),
-    ),
+    (r) =>
+      !search ||
+      Object.values(r).join(" ").toLowerCase().includes(search.toLowerCase()),
+  ),
     pages = Math.max(1, Math.ceil(data.length / 20)),
     current = Math.min(page, pages);
   return (
     <section data-management-page className={styles.management}>
       <ManagementHeader
         title="Thời khóa biểu"
-        description="Nhập, kiểm tra và quản lý lịch học từ tệp Excel."
       >
         <div className={styles.actions}>
           <button onClick={() => void template()}>Tải file mẫu</button>
@@ -146,14 +147,10 @@ export default function ScheduleImport() {
           </button>
         </div>
       </ManagementHeader>
-      <p>
-        Nhập lịch đã lập từ Excel. Mỗi dòng là một ngày học, gắn với phân công
-        đã lưu; hệ thống kiểm tra trùng lịch và giữ dữ liệu cũ.
-      </p>
-      <details className={styles.editSection}>
-        <summary>
+      <section className={styles.editSection}>
+        <h3 className="expanded-section-title">
           Khoảng ngày học kỳ (cần cấu hình trước khi nhập Excel)
-        </summary>
+        </h3>
         <form onSubmit={saveTerm} className={styles.editFields}>
           <label>
             Năm học
@@ -216,7 +213,7 @@ export default function ScheduleImport() {
             </li>
           ))}
         </ul>
-      </details>
+      </section>
       <div className={styles.actions} style={{ marginBlock: 16 }}>
         <input
           ref={input}
@@ -273,7 +270,7 @@ export default function ScheduleImport() {
       )}
       <h2>{preview ? "Xem trước lịch sẽ nhập" : "Danh sách lịch đã lưu"}</h2>
       <div
-        className={styles.sheet}
+        ref={listScrollRef} data-list-scroll className={styles.sheet}
         tabIndex={0}
         role="region"
         aria-label="Lịch học"

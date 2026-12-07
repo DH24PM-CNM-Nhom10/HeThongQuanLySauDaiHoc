@@ -1,0 +1,2457 @@
+02efae1dc7d88f425581b0ed91009cd4
+[
+  {
+    "id": "thesis-revision-explanation",
+    "kind": "evidence",
+    "name": "Bảng thuyết minh chỉnh sửa luận văn thạc sĩ",
+    "version": 1,
+    "fields": [
+      {
+        "key": "title",
+        "label": "Tên biểu mẫu",
+        "type": "text",
+        "required": true,
+        "hidden": true,
+        "defaultValue": "Bảng thuyết minh chỉnh sửa luận văn thạc sĩ"
+      },
+      {
+        "key": "student_name",
+        "label": "Họ và tên",
+        "type": "text",
+        "required": true,
+        "profileKey": "hoTen"
+      },
+      {
+        "key": "student_code",
+        "label": "Mã học viên",
+        "type": "text",
+        "required": true,
+        "profileKey": "maHocVien",
+        "readOnly": true
+      },
+      {
+        "key": "class_code",
+        "label": "Lớp",
+        "type": "text",
+        "required": true,
+        "profileKey": "lop"
+      },
+      {
+        "key": "major_name",
+        "label": "Ngành / Chuyên ngành",
+        "type": "text",
+        "required": true,
+        "profileKey": "tenNganh"
+      },
+      {
+        "key": "cohort",
+        "label": "Khóa năm",
+        "type": "text",
+        "required": true,
+        "profileKey": "khoaHoc"
+      },
+      {
+        "key": "major_code",
+        "label": "Mã số chuyên ngành",
+        "type": "text",
+        "required": false,
+        "profileKey": "maNganh"
+      },
+      {
+        "key": "thesis_title",
+        "label": "Tên đề tài luận văn",
+        "type": "textarea",
+        "required": true,
+        "profileKey": "tenLuanVan"
+      },
+      {
+        "key": "advisor",
+        "label": "Người hướng dẫn khoa học",
+        "type": "text",
+        "required": true,
+        "profileKey": "gvHuongDan1"
+      },
+      {
+        "key": "advisor_workplace",
+        "label": "Đơn vị công tác người hướng dẫn",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "defense_date",
+        "label": "Ngày thông qua hội đồng bảo vệ",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "revisions",
+        "label": "Các nội dung góp ý và chỉnh sửa",
+        "type": "table",
+        "required": true,
+        "columns": [
+          {
+            "key": "feedback",
+            "label": "Nội dung góp ý, mục và trang",
+            "type": "textarea",
+            "required": false
+          },
+          {
+            "key": "revised",
+            "label": "Nội dung đã chỉnh sửa",
+            "type": "textarea",
+            "required": false
+          }
+        ]
+      },
+      {
+        "key": "application_date",
+        "label": "Ngày lập / nộp đơn",
+        "type": "date",
+        "required": true
+      }
+    ],
+    "publishedAt": null,
+    "publishedBy": "source-template",
+    "sourceFiles": [
+      {
+        "file": "bb554e78cbbd07361280f66b8be2589c.doc",
+        "sha256": "f381daa6ae1eda524e4e4df497270c2b70fea2d939aab38e61f19b0391d09f72"
+      }
+    ],
+    "instructions": "Phần xác nhận của người hướng dẫn, thư ký, chủ tịch hội đồng và khoa không do học viên tự xác nhận. Đính kèm bản có chữ ký khi được yêu cầu.",
+    "group": "Biểu mẫu của trường"
+  },
+  {
+    "id": "graduation-application",
+    "kind": "evidence",
+    "name": "Đơn đề nghị xét tốt nghiệp cao học",
+    "version": 1,
+    "fields": [
+      {
+        "key": "title",
+        "label": "Tên biểu mẫu",
+        "type": "text",
+        "required": true,
+        "hidden": true,
+        "defaultValue": "Đơn đề nghị xét tốt nghiệp cao học"
+      },
+      {
+        "key": "student_name",
+        "label": "Họ và tên",
+        "type": "text",
+        "required": true,
+        "profileKey": "hoTen"
+      },
+      {
+        "key": "birth_date",
+        "label": "Ngày sinh",
+        "type": "date",
+        "required": true,
+        "profileKey": "ngaySinh"
+      },
+      {
+        "key": "birth_place",
+        "label": "Nơi sinh",
+        "type": "text",
+        "required": true,
+        "profileKey": "noiSinh"
+      },
+      {
+        "key": "student_code",
+        "label": "Mã học viên",
+        "type": "text",
+        "required": true,
+        "profileKey": "maHocVien",
+        "readOnly": true
+      },
+      {
+        "key": "class_code",
+        "label": "Lớp",
+        "type": "text",
+        "required": true,
+        "profileKey": "lop"
+      },
+      {
+        "key": "cohort",
+        "label": "Khóa năm",
+        "type": "text",
+        "required": true,
+        "profileKey": "khoaHoc"
+      },
+      {
+        "key": "major_name",
+        "label": "Ngành / Chuyên ngành",
+        "type": "text",
+        "required": true,
+        "profileKey": "tenNganh"
+      },
+      {
+        "key": "faculty",
+        "label": "Khoa quản lý ngành",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "ward",
+        "label": "Hộ khẩu thường trú: xã / phường / thị trấn",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "district",
+        "label": "Huyện / quận / thị xã / thành phố",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "province",
+        "label": "Tỉnh / thành phố",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "phone",
+        "label": "Số điện thoại",
+        "type": "text",
+        "required": true,
+        "profileKey": "soDienThoai"
+      },
+      {
+        "key": "email",
+        "label": "Email",
+        "type": "text",
+        "required": true,
+        "profileKey": "email"
+      },
+      {
+        "key": "eligibility_declaration",
+        "label": "Cam kết về học phần và điều kiện tốt nghiệp",
+        "type": "select",
+        "required": true,
+        "options": [
+          "Tôi đề nghị được đối chiếu các điều kiện tốt nghiệp theo hồ sơ đã nộp"
+        ]
+      },
+      {
+        "key": "application_date",
+        "label": "Ngày lập / nộp đơn",
+        "type": "date",
+        "required": true
+      }
+    ],
+    "publishedAt": null,
+    "publishedBy": "source-template",
+    "sourceFiles": [
+      {
+        "file": "e3b06c1d5ca399d36bb2121afdb11b04.doc",
+        "sha256": "674f4619bcdd10d1d9036243287736b4a6894d12f100cbcacdbc5e047f12ae54"
+      }
+    ],
+    "instructions": "Theo mẫu: hồ sơ đính kèm gồm bản sao bằng tốt nghiệp đại học và bản sao giấy khai sinh. Có thể gộp thành một tệp PDF. Đây là đề nghị của học viên, không tự công nhận đủ điều kiện tốt nghiệp.",
+    "group": "Biểu mẫu của trường"
+  },
+  {
+    "id": "thesis-defense-extension",
+    "kind": "evidence",
+    "name": "Đơn xin gia hạn thời gian bảo vệ luận văn thạc sĩ",
+    "version": 1,
+    "fields": [
+      {
+        "key": "title",
+        "label": "Tên biểu mẫu",
+        "type": "text",
+        "required": true,
+        "hidden": true,
+        "defaultValue": "Đơn xin gia hạn thời gian bảo vệ luận văn thạc sĩ"
+      },
+      {
+        "key": "faculty",
+        "label": "Khoa quản lý ngành",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "student_name",
+        "label": "Họ và tên",
+        "type": "text",
+        "required": true,
+        "profileKey": "hoTen"
+      },
+      {
+        "key": "birth_date",
+        "label": "Ngày sinh",
+        "type": "date",
+        "required": true,
+        "profileKey": "ngaySinh"
+      },
+      {
+        "key": "birth_place",
+        "label": "Nơi sinh",
+        "type": "text",
+        "required": true,
+        "profileKey": "noiSinh"
+      },
+      {
+        "key": "student_code",
+        "label": "Mã học viên",
+        "type": "text",
+        "required": true,
+        "profileKey": "maHocVien",
+        "readOnly": true
+      },
+      {
+        "key": "class_code",
+        "label": "Lớp",
+        "type": "text",
+        "required": true,
+        "profileKey": "lop"
+      },
+      {
+        "key": "major_name",
+        "label": "Ngành / Chuyên ngành",
+        "type": "text",
+        "required": true,
+        "profileKey": "tenNganh"
+      },
+      {
+        "key": "cohort",
+        "label": "Khóa năm",
+        "type": "text",
+        "required": true,
+        "profileKey": "khoaHoc"
+      },
+      {
+        "key": "phone",
+        "label": "Số điện thoại",
+        "type": "text",
+        "required": true,
+        "profileKey": "soDienThoai"
+      },
+      {
+        "key": "email",
+        "label": "Email",
+        "type": "text",
+        "required": true,
+        "profileKey": "email"
+      },
+      {
+        "key": "contact_address",
+        "label": "Địa chỉ liên hệ",
+        "type": "text",
+        "required": true,
+        "profileKey": "diaChi"
+      },
+      {
+        "key": "topic_decision",
+        "label": "Số quyết định giao đề tài",
+        "type": "text",
+        "required": true,
+        "profileKey": "soQDGiaoDeTai"
+      },
+      {
+        "key": "topic_decision_date",
+        "label": "Ngày quyết định giao đề tài",
+        "type": "date",
+        "required": true,
+        "profileKey": "ngayQD"
+      },
+      {
+        "key": "thesis_title",
+        "label": "Tên đề tài luận văn",
+        "type": "textarea",
+        "required": true,
+        "profileKey": "tenLuanVan"
+      },
+      {
+        "key": "advisor",
+        "label": "Người hướng dẫn khoa học",
+        "type": "text",
+        "required": true,
+        "profileKey": "gvHuongDan1"
+      },
+      {
+        "key": "requested_month",
+        "label": "Xin gia hạn đến tháng",
+        "type": "month",
+        "required": true
+      },
+      {
+        "key": "extension_reason",
+        "label": "Lý do xin gia hạn",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "application_date",
+        "label": "Ngày lập / nộp đơn",
+        "type": "date",
+        "required": true
+      }
+    ],
+    "publishedAt": null,
+    "publishedBy": "source-template",
+    "sourceFiles": [
+      {
+        "file": "d9a6415063adb0630f7bd322a26290c5.doc",
+        "sha256": "7e8c8fb23e5c26ed9c3efc14f20813463b9b052e33295c8d0131f5553412b985"
+      }
+    ],
+    "instructions": "Ý kiến người hướng dẫn, khoa, phòng và phê duyệt của Ban Giám hiệu không phải phần học viên điền. Nộp đơn không tự gia hạn thời hạn trong hồ sơ.",
+    "group": "Biểu mẫu của trường"
+  },
+  {
+    "id": "thesis-topic-advisor-change",
+    "kind": "evidence",
+    "name": "Đơn xin thay đổi đề tài / người hướng dẫn khoa học",
+    "version": 1,
+    "fields": [
+      {
+        "key": "title",
+        "label": "Tên biểu mẫu",
+        "type": "text",
+        "required": true,
+        "hidden": true,
+        "defaultValue": "Đơn xin thay đổi đề tài / người hướng dẫn khoa học"
+      },
+      {
+        "key": "faculty",
+        "label": "Khoa quản lý ngành",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "student_name",
+        "label": "Họ và tên",
+        "type": "text",
+        "required": true,
+        "profileKey": "hoTen"
+      },
+      {
+        "key": "birth_date",
+        "label": "Ngày sinh",
+        "type": "date",
+        "required": true,
+        "profileKey": "ngaySinh"
+      },
+      {
+        "key": "birth_place",
+        "label": "Nơi sinh",
+        "type": "text",
+        "required": true,
+        "profileKey": "noiSinh"
+      },
+      {
+        "key": "student_code",
+        "label": "Mã học viên",
+        "type": "text",
+        "required": true,
+        "profileKey": "maHocVien",
+        "readOnly": true
+      },
+      {
+        "key": "class_code",
+        "label": "Lớp",
+        "type": "text",
+        "required": true,
+        "profileKey": "lop"
+      },
+      {
+        "key": "major_name",
+        "label": "Ngành / Chuyên ngành",
+        "type": "text",
+        "required": true,
+        "profileKey": "tenNganh"
+      },
+      {
+        "key": "cohort",
+        "label": "Khóa năm",
+        "type": "text",
+        "required": true,
+        "profileKey": "khoaHoc"
+      },
+      {
+        "key": "phone",
+        "label": "Số điện thoại",
+        "type": "text",
+        "required": true,
+        "profileKey": "soDienThoai"
+      },
+      {
+        "key": "email",
+        "label": "Email",
+        "type": "text",
+        "required": true,
+        "profileKey": "email"
+      },
+      {
+        "key": "contact_address",
+        "label": "Địa chỉ liên hệ",
+        "type": "text",
+        "required": true,
+        "profileKey": "diaChi"
+      },
+      {
+        "key": "thesis_title",
+        "label": "Tên đề tài luận văn",
+        "type": "textarea",
+        "required": true,
+        "profileKey": "tenLuanVan"
+      },
+      {
+        "key": "advisor",
+        "label": "Người hướng dẫn khoa học",
+        "type": "text",
+        "required": true,
+        "profileKey": "gvHuongDan1"
+      },
+      {
+        "key": "topic_decision",
+        "label": "Số quyết định giao đề tài",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "topic_decision_date",
+        "label": "Ngày quyết định giao đề tài",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "change_scope",
+        "label": "Nội dung xin thay đổi",
+        "type": "select",
+        "required": true,
+        "options": [
+          "Đề tài",
+          "Người hướng dẫn",
+          "Đề tài và người hướng dẫn"
+        ]
+      },
+      {
+        "key": "change_reason",
+        "label": "Lý do thay đổi",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "new_topic",
+        "label": "Tên đề tài mới (nếu xin đổi đề tài)",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "new_advisor",
+        "label": "Người hướng dẫn mới (nếu xin đổi người hướng dẫn)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "application_date",
+        "label": "Ngày lập / nộp đơn",
+        "type": "date",
+        "required": true
+      }
+    ],
+    "publishedAt": null,
+    "publishedBy": "source-template",
+    "sourceFiles": [
+      {
+        "file": "25d452547911854203d511a687f40333.docx",
+        "sha256": "a39a2d8b77677dd0b2db0eaccc8544130a9034191bb3c8cd3c07e26f84797205"
+      }
+    ],
+    "instructions": "Học viên ghi nội dung đề nghị. Phần ý kiến khoa, phòng và duyệt của Ban Giám hiệu để đơn vị có thẩm quyền xử lý.",
+    "group": "Biểu mẫu của trường"
+  },
+  {
+    "id": "scientific-cv-original",
+    "kind": "evidence",
+    "name": "Lý lịch khoa học – mẫu đầy đủ",
+    "version": 1,
+    "fields": [
+      {
+        "key": "title",
+        "label": "Tên biểu mẫu",
+        "type": "text",
+        "required": true,
+        "hidden": true,
+        "defaultValue": "Lý lịch khoa học – mẫu đầy đủ"
+      },
+      {
+        "key": "student_name",
+        "label": "Họ và tên",
+        "type": "text",
+        "required": true,
+        "profileKey": "hoTen"
+      },
+      {
+        "key": "gender",
+        "label": "Giới tính",
+        "type": "select",
+        "required": true,
+        "options": [
+          "Nam",
+          "Nữ"
+        ],
+        "profileKey": "gioiTinh"
+      },
+      {
+        "key": "birth_date",
+        "label": "Ngày sinh",
+        "type": "date",
+        "required": true,
+        "profileKey": "ngaySinh"
+      },
+      {
+        "key": "birth_place",
+        "label": "Nơi sinh",
+        "type": "text",
+        "required": true,
+        "profileKey": "noiSinh"
+      },
+      {
+        "key": "hometown",
+        "label": "Quê quán",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "ethnicity",
+        "label": "Dân tộc",
+        "type": "text",
+        "required": false,
+        "profileKey": "danToc"
+      },
+      {
+        "key": "position_workplace",
+        "label": "Chức vụ, đơn vị trước khi đi học",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "residence",
+        "label": "Chỗ ở riêng / địa chỉ liên lạc",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "office_phone",
+        "label": "Điện thoại cơ quan",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "home_phone",
+        "label": "Điện thoại nhà riêng",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "fax",
+        "label": "Fax",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "email",
+        "label": "Email",
+        "type": "text",
+        "required": true,
+        "profileKey": "email"
+      },
+      {
+        "key": "vocational_mode",
+        "label": "Trung học chuyên nghiệp: hệ đào tạo",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "vocational_start",
+        "label": "Trung học chuyên nghiệp: từ tháng",
+        "type": "month",
+        "required": false
+      },
+      {
+        "key": "vocational_end",
+        "label": "Trung học chuyên nghiệp: đến tháng",
+        "type": "month",
+        "required": false
+      },
+      {
+        "key": "vocational_school",
+        "label": "Trung học chuyên nghiệp: nơi học",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "vocational_major",
+        "label": "Trung học chuyên nghiệp: ngành học",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "bachelor_mode",
+        "label": "Đại học: hệ đào tạo",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "bachelor_start",
+        "label": "Đại học: từ tháng",
+        "type": "month",
+        "required": false
+      },
+      {
+        "key": "bachelor_end",
+        "label": "Đại học: đến tháng",
+        "type": "month",
+        "required": false
+      },
+      {
+        "key": "bachelor_school",
+        "label": "Đại học: trường / thành phố",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "bachelor_major",
+        "label": "Đại học: ngành học",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "bachelor_thesis",
+        "label": "Tên đồ án / luận án / môn thi tốt nghiệp",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "bachelor_defense",
+        "label": "Ngày và nơi bảo vệ hoặc thi tốt nghiệp",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "bachelor_advisor",
+        "label": "Người hướng dẫn đại học",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "language_ability",
+        "label": "Ngoại ngữ và trình độ",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "qualifications",
+        "label": "Học vị, học hàm, chức vụ kỹ thuật; số bằng, ngày và nơi cấp",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "work_history",
+        "label": "Quá trình công tác chuyên môn",
+        "type": "table",
+        "required": false,
+        "columns": [
+          {
+            "key": "period",
+            "label": "Thời gian",
+            "type": "text",
+            "required": false
+          },
+          {
+            "key": "workplace",
+            "label": "Nơi công tác",
+            "type": "text",
+            "required": false
+          },
+          {
+            "key": "duties",
+            "label": "Công việc đảm nhiệm",
+            "type": "textarea",
+            "required": false
+          }
+        ]
+      },
+      {
+        "key": "publications",
+        "label": "Các công trình khoa học đã công bố",
+        "type": "table",
+        "required": false,
+        "columns": [
+          {
+            "key": "authors",
+            "label": "Tên nhóm tác giả",
+            "type": "text",
+            "required": false
+          },
+          {
+            "key": "title",
+            "label": "Tên bài báo / đề tài",
+            "type": "textarea",
+            "required": false
+          },
+          {
+            "key": "journal",
+            "label": "Tên tạp chí / đề tài",
+            "type": "text",
+            "required": false
+          },
+          {
+            "key": "classification",
+            "label": "Phân loại công trình",
+            "type": "text",
+            "required": false
+          },
+          {
+            "key": "year",
+            "label": "Năm đăng / nghiệm thu",
+            "type": "number",
+            "required": false
+          }
+        ]
+      },
+      {
+        "key": "application_date",
+        "label": "Ngày lập / nộp đơn",
+        "type": "date",
+        "required": true
+      }
+    ],
+    "publishedAt": null,
+    "publishedBy": "source-template",
+    "sourceFiles": [
+      {
+        "file": "8c3e2c5fca7babdc4e9dd716f3797441.doc",
+        "sha256": "ef6c483a01cdbd0307c69aff602b4121c59af26283b6d064c1b83961523f129e"
+      }
+    ],
+    "instructions": "Ảnh 3×4 và bản sao công trình có thể đính kèm trong một PDF. Phần lời cam đoan và chữ ký do người khai chịu trách nhiệm.",
+    "group": "Biểu mẫu của trường"
+  },
+  {
+    "id": "defense-registration",
+    "kind": "evidence",
+    "name": "Phiếu đăng ký bảo vệ luận văn thạc sĩ",
+    "version": 1,
+    "fields": [
+      {
+        "key": "title",
+        "label": "Tên biểu mẫu",
+        "type": "text",
+        "required": true,
+        "hidden": true,
+        "defaultValue": "Phiếu đăng ký bảo vệ luận văn thạc sĩ"
+      },
+      {
+        "key": "faculty",
+        "label": "Khoa quản lý ngành",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "student_name",
+        "label": "Họ và tên",
+        "type": "text",
+        "required": true,
+        "profileKey": "hoTen"
+      },
+      {
+        "key": "student_code",
+        "label": "Mã học viên",
+        "type": "text",
+        "required": true,
+        "profileKey": "maHocVien",
+        "readOnly": true
+      },
+      {
+        "key": "birth_date",
+        "label": "Ngày sinh",
+        "type": "date",
+        "required": true,
+        "profileKey": "ngaySinh"
+      },
+      {
+        "key": "birth_place",
+        "label": "Nơi sinh",
+        "type": "text",
+        "required": true,
+        "profileKey": "noiSinh"
+      },
+      {
+        "key": "major_name",
+        "label": "Ngành / Chuyên ngành",
+        "type": "text",
+        "required": true,
+        "profileKey": "tenNganh"
+      },
+      {
+        "key": "cohort",
+        "label": "Khóa năm",
+        "type": "text",
+        "required": true,
+        "profileKey": "khoaHoc"
+      },
+      {
+        "key": "accumulated_credits",
+        "label": "Tổng số tín chỉ chuyên môn đã tích lũy",
+        "type": "number",
+        "required": true
+      },
+      {
+        "key": "philosophy_score",
+        "label": "Điểm môn Triết học",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "language_evidence",
+        "label": "Hình thức minh chứng ngoại ngữ",
+        "type": "select",
+        "required": true,
+        "options": [
+          "Chứng chỉ",
+          "Văn bằng"
+        ]
+      },
+      {
+        "key": "language_certificate",
+        "label": "Tên chứng chỉ / văn bằng",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "language_level",
+        "label": "Trình độ / điểm",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "language_mode",
+        "label": "Hình thức đào tạo của văn bằng",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "language_issued",
+        "label": "Ngày cấp chứng chỉ / văn bằng",
+        "type": "date",
+        "required": false
+      },
+      {
+        "key": "language_issuer",
+        "label": "Nơi cấp chứng chỉ / văn bằng",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "thesis_title",
+        "label": "Tên đề tài luận văn",
+        "type": "textarea",
+        "required": true,
+        "profileKey": "tenLuanVan"
+      },
+      {
+        "key": "advisor",
+        "label": "Người hướng dẫn khoa học",
+        "type": "text",
+        "required": true,
+        "profileKey": "gvHuongDan1"
+      },
+      {
+        "key": "advisor_workplace",
+        "label": "Cơ quan công tác cán bộ hướng dẫn",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "advisor_phone",
+        "label": "Điện thoại cán bộ hướng dẫn",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "advisor_email",
+        "label": "Email cán bộ hướng dẫn",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "application_date",
+        "label": "Ngày lập / nộp đơn",
+        "type": "date",
+        "required": true
+      }
+    ],
+    "publishedAt": null,
+    "publishedBy": "source-template",
+    "sourceFiles": [
+      {
+        "file": "b14020e5a4fa440c83cfa7ad61354b6a.docx",
+        "sha256": "ad81165926225506752ea5e04c9146dce4062015196494336cff045ebc3c0e7d",
+        "part": "Mẫu 1"
+      }
+    ],
+    "instructions": "Số tín chỉ và điều kiện do học viên khai phải được Phòng đào tạo đối chiếu. Không tự chấp thuận bảo vệ; ý kiến cán bộ hướng dẫn không cho học viên điền.",
+    "group": "Biểu mẫu của trường"
+  },
+  {
+    "id": "advisor-review-submission",
+    "kind": "evidence",
+    "name": "Nộp nhận xét luận văn của cán bộ hướng dẫn",
+    "version": 1,
+    "fields": [
+      {
+        "key": "title",
+        "label": "Tên biểu mẫu",
+        "type": "text",
+        "required": true,
+        "hidden": true,
+        "defaultValue": "Nộp nhận xét luận văn của cán bộ hướng dẫn"
+      },
+      {
+        "key": "student_name",
+        "label": "Họ và tên",
+        "type": "text",
+        "required": true,
+        "profileKey": "hoTen"
+      },
+      {
+        "key": "student_code",
+        "label": "Mã học viên",
+        "type": "text",
+        "required": true,
+        "profileKey": "maHocVien",
+        "readOnly": true
+      },
+      {
+        "key": "major_name",
+        "label": "Ngành / Chuyên ngành",
+        "type": "text",
+        "required": true,
+        "profileKey": "tenNganh"
+      },
+      {
+        "key": "cohort",
+        "label": "Khóa năm",
+        "type": "text",
+        "required": true,
+        "profileKey": "khoaHoc"
+      },
+      {
+        "key": "thesis_title",
+        "label": "Tên đề tài luận văn",
+        "type": "textarea",
+        "required": true,
+        "profileKey": "tenLuanVan"
+      },
+      {
+        "key": "advisor",
+        "label": "Người hướng dẫn khoa học",
+        "type": "text",
+        "required": true,
+        "profileKey": "gvHuongDan1"
+      },
+      {
+        "key": "major_code",
+        "label": "Mã số chuyên ngành",
+        "type": "text",
+        "required": false,
+        "profileKey": "maNganh"
+      },
+      {
+        "key": "advisor_phone",
+        "label": "Điện thoại người hướng dẫn",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "advisor_email",
+        "label": "Email người hướng dẫn",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "advisor_workplace",
+        "label": "Cơ quan công tác người hướng dẫn",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "application_date",
+        "label": "Ngày lập / nộp đơn",
+        "type": "date",
+        "required": true
+      }
+    ],
+    "publishedAt": null,
+    "publishedBy": "source-template",
+    "sourceFiles": [
+      {
+        "file": "b14020e5a4fa440c83cfa7ad61354b6a.docx",
+        "sha256": "ad81165926225506752ea5e04c9146dce4062015196494336cff045ebc3c0e7d",
+        "part": "Mẫu 2 – phần do cán bộ hướng dẫn lập"
+      }
+    ],
+    "instructions": "Đây là mẫu dành cho cán bộ hướng dẫn. Học viên chỉ khai thông tin nhận diện và đính kèm bản nhận xét đã được cán bộ hướng dẫn lập, ký. Không tự nhập nhận xét, kết luận đạt/không đạt hoặc cho phép bảo vệ.",
+    "group": "Biểu mẫu của trường"
+  },
+  {
+    "id": "scientific-cv-defense",
+    "kind": "evidence",
+    "name": "Lý lịch khoa học – hồ sơ bảo vệ",
+    "version": 1,
+    "fields": [
+      {
+        "key": "title",
+        "label": "Tên biểu mẫu",
+        "type": "text",
+        "required": true,
+        "hidden": true,
+        "defaultValue": "Lý lịch khoa học – hồ sơ bảo vệ"
+      },
+      {
+        "key": "student_name",
+        "label": "Họ và tên",
+        "type": "text",
+        "required": true,
+        "profileKey": "hoTen"
+      },
+      {
+        "key": "gender",
+        "label": "Giới tính",
+        "type": "select",
+        "required": true,
+        "options": [
+          "Nam",
+          "Nữ"
+        ],
+        "profileKey": "gioiTinh"
+      },
+      {
+        "key": "birth_date",
+        "label": "Ngày sinh",
+        "type": "date",
+        "required": true,
+        "profileKey": "ngaySinh"
+      },
+      {
+        "key": "birth_place",
+        "label": "Nơi sinh",
+        "type": "text",
+        "required": true,
+        "profileKey": "noiSinh"
+      },
+      {
+        "key": "ethnicity",
+        "label": "Dân tộc",
+        "type": "text",
+        "required": false,
+        "profileKey": "danToc"
+      },
+      {
+        "key": "nationality",
+        "label": "Quốc tịch",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "workplace",
+        "label": "Đơn vị công tác hiện tại",
+        "type": "text",
+        "required": false,
+        "profileKey": "donViCongTac"
+      },
+      {
+        "key": "contact_address",
+        "label": "Địa chỉ liên hệ",
+        "type": "text",
+        "required": true,
+        "profileKey": "diaChi"
+      },
+      {
+        "key": "permanent_address",
+        "label": "Hộ khẩu thường trú",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "phone",
+        "label": "Số điện thoại",
+        "type": "text",
+        "required": true,
+        "profileKey": "soDienThoai"
+      },
+      {
+        "key": "email",
+        "label": "Email",
+        "type": "text",
+        "required": true,
+        "profileKey": "email"
+      },
+      {
+        "key": "bachelor_start",
+        "label": "Đại học: từ tháng",
+        "type": "month",
+        "required": false
+      },
+      {
+        "key": "bachelor_end",
+        "label": "Đại học: đến tháng",
+        "type": "month",
+        "required": false
+      },
+      {
+        "key": "bachelor_school",
+        "label": "Đại học: nơi học",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "bachelor_major",
+        "label": "Đại học: ngành học",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "bachelor_classification",
+        "label": "Đại học: xếp loại tốt nghiệp",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "bachelor_defense",
+        "label": "Ngày và nơi bảo vệ khóa luận / thi tốt nghiệp",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "bachelor_advisor",
+        "label": "Người hướng dẫn đại học",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "masters_start",
+        "label": "Thạc sĩ: từ tháng",
+        "type": "month",
+        "required": false
+      },
+      {
+        "key": "masters_end",
+        "label": "Thạc sĩ: đến tháng",
+        "type": "month",
+        "required": false
+      },
+      {
+        "key": "masters_school",
+        "label": "Thạc sĩ: nơi học",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "masters_major",
+        "label": "Thạc sĩ: ngành học",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "masters_thesis",
+        "label": "Thạc sĩ: tên luận văn",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "masters_advisor",
+        "label": "Thạc sĩ: người hướng dẫn",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "work_history",
+        "label": "Quá trình học tập và công tác",
+        "type": "table",
+        "required": false,
+        "columns": [
+          {
+            "key": "period",
+            "label": "Thời gian",
+            "type": "text",
+            "required": false
+          },
+          {
+            "key": "activity",
+            "label": "Học hay làm việc gì",
+            "type": "text",
+            "required": false
+          },
+          {
+            "key": "location",
+            "label": "Ở đâu",
+            "type": "text",
+            "required": false
+          },
+          {
+            "key": "achievement",
+            "label": "Thành tích / công việc đảm nhiệm",
+            "type": "textarea",
+            "required": false
+          }
+        ]
+      },
+      {
+        "key": "publications",
+        "label": "Các công trình khoa học đã công bố",
+        "type": "table",
+        "required": false,
+        "columns": [
+          {
+            "key": "authors",
+            "label": "Tên nhóm tác giả",
+            "type": "text",
+            "required": false
+          },
+          {
+            "key": "title",
+            "label": "Tên bài báo / đề tài",
+            "type": "textarea",
+            "required": false
+          },
+          {
+            "key": "journal",
+            "label": "Tên tạp chí / đề tài",
+            "type": "text",
+            "required": false
+          },
+          {
+            "key": "classification",
+            "label": "Phân loại công trình",
+            "type": "text",
+            "required": false
+          },
+          {
+            "key": "year",
+            "label": "Năm đăng / nghiệm thu",
+            "type": "number",
+            "required": false
+          }
+        ]
+      },
+      {
+        "key": "application_date",
+        "label": "Ngày lập / nộp đơn",
+        "type": "date",
+        "required": true
+      }
+    ],
+    "publishedAt": null,
+    "publishedBy": "source-template",
+    "sourceFiles": [
+      {
+        "file": "b14020e5a4fa440c83cfa7ad61354b6a.docx",
+        "sha256": "ad81165926225506752ea5e04c9146dce4062015196494336cff045ebc3c0e7d",
+        "part": "Mẫu 3"
+      }
+    ],
+    "instructions": "Kèm ảnh 3×4 và bản sao công trình nếu có. Không tự tính điểm công trình từ thông tin kê khai.",
+    "group": "Biểu mẫu của trường"
+  },
+  {
+    "id": "thesis-information",
+    "kind": "evidence",
+    "name": "Trang thông tin về luận văn thạc sĩ",
+    "version": 1,
+    "fields": [
+      {
+        "key": "title",
+        "label": "Tên biểu mẫu",
+        "type": "text",
+        "required": true,
+        "hidden": true,
+        "defaultValue": "Trang thông tin về luận văn thạc sĩ"
+      },
+      {
+        "key": "student_name",
+        "label": "Họ và tên",
+        "type": "text",
+        "required": true,
+        "profileKey": "hoTen"
+      },
+      {
+        "key": "gender",
+        "label": "Giới tính",
+        "type": "select",
+        "required": true,
+        "options": [
+          "Nam",
+          "Nữ"
+        ],
+        "profileKey": "gioiTinh"
+      },
+      {
+        "key": "birth_date",
+        "label": "Ngày sinh",
+        "type": "date",
+        "required": true,
+        "profileKey": "ngaySinh"
+      },
+      {
+        "key": "birth_place",
+        "label": "Nơi sinh",
+        "type": "text",
+        "required": true,
+        "profileKey": "noiSinh"
+      },
+      {
+        "key": "major_name",
+        "label": "Ngành / Chuyên ngành",
+        "type": "text",
+        "required": true,
+        "profileKey": "tenNganh"
+      },
+      {
+        "key": "student_code",
+        "label": "Mã học viên",
+        "type": "text",
+        "required": true,
+        "profileKey": "maHocVien",
+        "readOnly": true
+      },
+      {
+        "key": "cohort",
+        "label": "Khóa năm",
+        "type": "text",
+        "required": true,
+        "profileKey": "khoaHoc"
+      },
+      {
+        "key": "admission_date",
+        "label": "Ngày nhập học",
+        "type": "date",
+        "required": false,
+        "profileKey": "ngayNhapHoc"
+      },
+      {
+        "key": "topic_changes",
+        "label": "Các thay đổi tên đề tài",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "extension_changes",
+        "label": "Các lần gia hạn",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "advisor_changes",
+        "label": "Thay đổi cán bộ hướng dẫn",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "other_changes",
+        "label": "Thay đổi khác",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "official_title_vi",
+        "label": "Tên đề tài chính thức bảo vệ bằng tiếng Việt",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "official_title_en",
+        "label": "Tên đề tài bằng tiếng Anh (nếu có)",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "advisor",
+        "label": "Người hướng dẫn khoa học",
+        "type": "text",
+        "required": true,
+        "profileKey": "gvHuongDan1"
+      },
+      {
+        "key": "research_results",
+        "label": "Tóm tắt kết quả luận văn, kết quả mới",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "practical_applications",
+        "label": "Khả năng ứng dụng thực tiễn",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "future_research",
+        "label": "Hướng nghiên cứu tiếp theo",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "publications",
+        "label": "Các công trình khoa học đã công bố",
+        "type": "table",
+        "required": false,
+        "columns": [
+          {
+            "key": "authors",
+            "label": "Tên nhóm tác giả",
+            "type": "text",
+            "required": false
+          },
+          {
+            "key": "title",
+            "label": "Tên bài báo / đề tài",
+            "type": "textarea",
+            "required": false
+          },
+          {
+            "key": "journal",
+            "label": "Tên tạp chí / đề tài",
+            "type": "text",
+            "required": false
+          },
+          {
+            "key": "classification",
+            "label": "Phân loại công trình",
+            "type": "text",
+            "required": false
+          },
+          {
+            "key": "year",
+            "label": "Năm đăng / nghiệm thu",
+            "type": "number",
+            "required": false
+          }
+        ]
+      },
+      {
+        "key": "application_date",
+        "label": "Ngày lập / nộp đơn",
+        "type": "date",
+        "required": true
+      }
+    ],
+    "publishedAt": null,
+    "publishedBy": "source-template",
+    "sourceFiles": [
+      {
+        "file": "b14020e5a4fa440c83cfa7ad61354b6a.docx",
+        "sha256": "ad81165926225506752ea5e04c9146dce4062015196494336cff045ebc3c0e7d",
+        "part": "Mẫu 4"
+      }
+    ],
+    "instructions": "Cán bộ hướng dẫn và học viên ký xác nhận trên bản chính thức theo yêu cầu của đơn vị.",
+    "group": "Biểu mẫu của trường"
+  },
+  {
+    "id": "thesis-correction-confirmation",
+    "kind": "evidence",
+    "name": "Bản xác nhận chỉnh sửa luận văn",
+    "version": 1,
+    "fields": [
+      {
+        "key": "title",
+        "label": "Tên biểu mẫu",
+        "type": "text",
+        "required": true,
+        "hidden": true,
+        "defaultValue": "Bản xác nhận chỉnh sửa luận văn"
+      },
+      {
+        "key": "student_name",
+        "label": "Họ và tên",
+        "type": "text",
+        "required": true,
+        "profileKey": "hoTen"
+      },
+      {
+        "key": "gender",
+        "label": "Giới tính",
+        "type": "select",
+        "required": true,
+        "options": [
+          "Nam",
+          "Nữ"
+        ],
+        "profileKey": "gioiTinh"
+      },
+      {
+        "key": "major_name",
+        "label": "Ngành / Chuyên ngành",
+        "type": "text",
+        "required": true,
+        "profileKey": "tenNganh"
+      },
+      {
+        "key": "cohort",
+        "label": "Khóa năm",
+        "type": "text",
+        "required": true,
+        "profileKey": "khoaHoc"
+      },
+      {
+        "key": "defense_date",
+        "label": "Ngày trình hội đồng",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "thesis_title",
+        "label": "Tên đề tài luận văn",
+        "type": "textarea",
+        "required": true,
+        "profileKey": "tenLuanVan"
+      },
+      {
+        "key": "adjusted_title_vi",
+        "label": "Tên đề tài điều chỉnh bằng tiếng Việt (nếu có)",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "adjusted_title_en",
+        "label": "Tên đề tài điều chỉnh bằng tiếng Anh (nếu có)",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "content_adjustments",
+        "label": "Các nội dung đã hiệu chỉnh theo góp ý hội đồng và phản biện",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "application_date",
+        "label": "Ngày lập / nộp đơn",
+        "type": "date",
+        "required": true
+      }
+    ],
+    "publishedAt": null,
+    "publishedBy": "source-template",
+    "sourceFiles": [
+      {
+        "file": "b14020e5a4fa440c83cfa7ad61354b6a.docx",
+        "sha256": "ad81165926225506752ea5e04c9146dce4062015196494336cff045ebc3c0e7d",
+        "part": "Bản xác nhận chỉnh sửa luận văn"
+      }
+    ],
+    "instructions": "Không cho học viên tự điền phần xác nhận của cán bộ hướng dẫn hoặc phản biện 1, 2. Đính kèm bản xác nhận đã ký nếu được yêu cầu.",
+    "group": "Biểu mẫu của trường"
+  },
+  {
+    "id": "thesis-progress-report",
+    "kind": "evidence",
+    "name": "Phiếu theo dõi tiến độ thực hiện luận văn tốt nghiệp",
+    "version": 1,
+    "fields": [
+      {
+        "key": "title",
+        "label": "Tên biểu mẫu",
+        "type": "text",
+        "required": true,
+        "hidden": true,
+        "defaultValue": "Phiếu theo dõi tiến độ thực hiện luận văn tốt nghiệp"
+      },
+      {
+        "key": "student_name",
+        "label": "Họ và tên",
+        "type": "text",
+        "required": true,
+        "profileKey": "hoTen"
+      },
+      {
+        "key": "student_code",
+        "label": "Mã học viên",
+        "type": "text",
+        "required": true,
+        "profileKey": "maHocVien",
+        "readOnly": true
+      },
+      {
+        "key": "class_code",
+        "label": "Lớp",
+        "type": "text",
+        "required": true,
+        "profileKey": "lop"
+      },
+      {
+        "key": "phone",
+        "label": "Số điện thoại",
+        "type": "text",
+        "required": true,
+        "profileKey": "soDienThoai"
+      },
+      {
+        "key": "email",
+        "label": "Email",
+        "type": "text",
+        "required": true,
+        "profileKey": "email"
+      },
+      {
+        "key": "major_name",
+        "label": "Ngành / Chuyên ngành",
+        "type": "text",
+        "required": true,
+        "profileKey": "tenNganh"
+      },
+      {
+        "key": "cohort",
+        "label": "Khóa năm",
+        "type": "text",
+        "required": true,
+        "profileKey": "khoaHoc"
+      },
+      {
+        "key": "thesis_title",
+        "label": "Tên đề tài luận văn",
+        "type": "textarea",
+        "required": true,
+        "profileKey": "tenLuanVan"
+      },
+      {
+        "key": "advisor",
+        "label": "Người hướng dẫn khoa học",
+        "type": "text",
+        "required": true,
+        "profileKey": "gvHuongDan1"
+      },
+      {
+        "key": "advisor_phone",
+        "label": "Số điện thoại cán bộ hướng dẫn",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "advisor_email",
+        "label": "Email cán bộ hướng dẫn",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "advisor_workplace",
+        "label": "Đơn vị công tác cán bộ hướng dẫn",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "monthly_progress",
+        "label": "Tiến độ thực hiện từ tháng 1 đến tháng 6",
+        "type": "table",
+        "required": true,
+        "columns": [
+          {
+            "key": "month",
+            "label": "Tháng thứ",
+            "type": "number",
+            "required": false
+          },
+          {
+            "key": "date",
+            "label": "Ngày",
+            "type": "date",
+            "required": false
+          },
+          {
+            "key": "content",
+            "label": "Nội dung thực hiện",
+            "type": "textarea",
+            "required": false
+          }
+        ]
+      },
+      {
+        "key": "application_date",
+        "label": "Ngày lập / nộp đơn",
+        "type": "date",
+        "required": true
+      }
+    ],
+    "publishedAt": null,
+    "publishedBy": "source-template",
+    "sourceFiles": [
+      {
+        "file": "0d3a867076ee7a021044d81bd932cb27.docx",
+        "sha256": "33cf112dbddd264818ade5926410629a18c1d84823931277c6c6bafc9dcd884e"
+      }
+    ],
+    "instructions": "Thêm từng dòng tiến độ cho tháng 1–6. Nhận xét, ký xác nhận, ngày kiểm tra, đánh giá % hoàn thành và quyết định được tiếp tục/không tiếp tục thuộc cán bộ có thẩm quyền; học viên không tự đánh giá thay.",
+    "group": "Biểu mẫu của trường"
+  },
+  {
+    "id": "diploma-information-confirmation",
+    "kind": "evidence",
+    "name": "Phiếu xác nhận thông tin in trên bằng thạc sĩ",
+    "version": 1,
+    "fields": [
+      {
+        "key": "title",
+        "label": "Tên biểu mẫu",
+        "type": "text",
+        "required": true,
+        "hidden": true,
+        "defaultValue": "Phiếu xác nhận thông tin in trên bằng thạc sĩ"
+      },
+      {
+        "key": "student_name",
+        "label": "Họ và tên",
+        "type": "text",
+        "required": true,
+        "profileKey": "hoTen"
+      },
+      {
+        "key": "birth_date",
+        "label": "Ngày sinh",
+        "type": "date",
+        "required": true,
+        "profileKey": "ngaySinh"
+      },
+      {
+        "key": "identity_number",
+        "label": "Số CCCD",
+        "type": "text",
+        "required": true,
+        "profileKey": "cccd"
+      },
+      {
+        "key": "gender",
+        "label": "Giới tính",
+        "type": "select",
+        "required": true,
+        "options": [
+          "Nam",
+          "Nữ"
+        ],
+        "profileKey": "gioiTinh"
+      },
+      {
+        "key": "birth_place",
+        "label": "Nơi sinh",
+        "type": "text",
+        "required": true,
+        "profileKey": "noiSinh"
+      },
+      {
+        "key": "ethnicity",
+        "label": "Dân tộc",
+        "type": "text",
+        "required": false,
+        "profileKey": "danToc"
+      },
+      {
+        "key": "nationality",
+        "label": "Quốc tịch",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "class_code",
+        "label": "Lớp",
+        "type": "text",
+        "required": true,
+        "profileKey": "lop"
+      },
+      {
+        "key": "major_name",
+        "label": "Ngành / Chuyên ngành",
+        "type": "text",
+        "required": true,
+        "profileKey": "tenNganh"
+      },
+      {
+        "key": "faculty",
+        "label": "Khoa quản lý ngành",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "student_code",
+        "label": "Mã học viên",
+        "type": "text",
+        "required": true,
+        "profileKey": "maHocVien",
+        "readOnly": true
+      },
+      {
+        "key": "phone",
+        "label": "Số điện thoại",
+        "type": "text",
+        "required": true,
+        "profileKey": "soDienThoai"
+      },
+      {
+        "key": "email",
+        "label": "Email",
+        "type": "text",
+        "required": true,
+        "profileKey": "email"
+      },
+      {
+        "key": "permanent_address",
+        "label": "Địa chỉ thường trú đầy đủ",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "application_date",
+        "label": "Ngày lập / nộp đơn",
+        "type": "date",
+        "required": true
+      }
+    ],
+    "publishedAt": null,
+    "publishedBy": "source-template",
+    "sourceFiles": [
+      {
+        "file": "ec8627a947f53a39427d8025da78495e.docx",
+        "sha256": "026b635eb4bf05500a4d6e0178da1c6a0dc314d06010575b8f104798a3ad9a58"
+      }
+    ],
+    "instructions": "Học viên kiểm tra kỹ thông tin dùng để in bằng. Nộp phiếu không tự cập nhật dữ liệu gốc hay phát hành bằng.",
+    "group": "Biểu mẫu của trường"
+  },
+  {
+    "id": "personal-curriculum-vitae",
+    "kind": "evidence",
+    "name": "Sơ yếu lý lịch",
+    "version": 1,
+    "fields": [
+      {
+        "key": "title",
+        "label": "Tên biểu mẫu",
+        "type": "text",
+        "required": true,
+        "hidden": true,
+        "defaultValue": "Sơ yếu lý lịch"
+      },
+      {
+        "key": "student_name",
+        "label": "Họ và tên",
+        "type": "text",
+        "required": true,
+        "profileKey": "hoTen"
+      },
+      {
+        "key": "gender",
+        "label": "Giới tính",
+        "type": "select",
+        "required": true,
+        "options": [
+          "Nam",
+          "Nữ"
+        ],
+        "profileKey": "gioiTinh"
+      },
+      {
+        "key": "birth_date",
+        "label": "Ngày sinh",
+        "type": "date",
+        "required": true,
+        "profileKey": "ngaySinh"
+      },
+      {
+        "key": "birth_place",
+        "label": "Nơi sinh",
+        "type": "text",
+        "required": true,
+        "profileKey": "noiSinh"
+      },
+      {
+        "key": "hometown",
+        "label": "Quê quán",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "ethnicity",
+        "label": "Dân tộc",
+        "type": "text",
+        "required": false,
+        "profileKey": "danToc"
+      },
+      {
+        "key": "religion",
+        "label": "Tôn giáo",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "permanent_address",
+        "label": "Nơi đăng ký hộ khẩu thường trú",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "education_level",
+        "label": "Trình độ văn hóa",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "language_level",
+        "label": "Trình độ ngoại ngữ",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "informatics_level",
+        "label": "Trình độ tin học",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "bachelor_mode",
+        "label": "Đại học: hệ đào tạo",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "bachelor_major",
+        "label": "Đại học: ngành",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "bachelor_year",
+        "label": "Đại học: năm tốt nghiệp",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "bachelor_classification",
+        "label": "Đại học: xếp loại tốt nghiệp",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "bachelor_school",
+        "label": "Đại học: trường",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "current_work",
+        "label": "Nghề nghiệp, đơn vị công tác hiện nay",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "experience_years",
+        "label": "Số năm công tác trong chuyên ngành",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "youth_union_date",
+        "label": "Ngày vào Đoàn TNCS Hồ Chí Minh",
+        "type": "date",
+        "required": false
+      },
+      {
+        "key": "youth_union_place",
+        "label": "Nơi vào Đoàn",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "party_date",
+        "label": "Ngày vào Đảng Cộng sản Việt Nam",
+        "type": "date",
+        "required": false
+      },
+      {
+        "key": "party_place",
+        "label": "Nơi vào Đảng",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "contact_address",
+        "label": "Địa chỉ liên hệ",
+        "type": "text",
+        "required": true,
+        "profileKey": "diaChi"
+      },
+      {
+        "key": "mobile_phone",
+        "label": "Điện thoại di động",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "home_phone",
+        "label": "Điện thoại nhà riêng",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "activities",
+        "label": "Quá trình hoạt động bản thân",
+        "type": "table",
+        "required": false,
+        "columns": [
+          {
+            "key": "period",
+            "label": "Thời gian",
+            "type": "text",
+            "required": false
+          },
+          {
+            "key": "job",
+            "label": "Công việc",
+            "type": "textarea",
+            "required": false
+          },
+          {
+            "key": "unit",
+            "label": "Đơn vị công tác",
+            "type": "text",
+            "required": false
+          },
+          {
+            "key": "position",
+            "label": "Chức vụ",
+            "type": "text",
+            "required": false
+          }
+        ]
+      },
+      {
+        "key": "awards",
+        "label": "Khen thưởng",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "discipline",
+        "label": "Kỷ luật",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "father_name",
+        "label": "Bố: họ tên",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "father_birth_year",
+        "label": "Bố: năm sinh",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "father_job",
+        "label": "Bố: nghề nghiệp",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "father_workplace",
+        "label": "Bố: nơi làm việc",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "father_address",
+        "label": "Bố: nơi ở hiện nay",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "mother_name",
+        "label": "Mẹ: họ tên",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "mother_birth_year",
+        "label": "Mẹ: năm sinh",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "mother_job",
+        "label": "Mẹ: nghề nghiệp",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "mother_workplace",
+        "label": "Mẹ: nơi làm việc",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "mother_address",
+        "label": "Mẹ: nơi ở hiện nay",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "spouse_name",
+        "label": "Vợ / chồng: họ tên",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "spouse_birth_year",
+        "label": "Vợ / chồng: năm sinh",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "spouse_job",
+        "label": "Vợ / chồng: nghề nghiệp",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "spouse_workplace",
+        "label": "Vợ / chồng: nơi làm việc",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "spouse_address",
+        "label": "Vợ / chồng: nơi ở hiện nay",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "siblings",
+        "label": "Anh chị em ruột",
+        "type": "table",
+        "required": false,
+        "columns": [
+          {
+            "key": "name",
+            "label": "Họ tên",
+            "type": "text",
+            "required": false
+          },
+          {
+            "key": "age",
+            "label": "Tuổi",
+            "type": "number",
+            "required": false
+          },
+          {
+            "key": "job",
+            "label": "Nghề nghiệp",
+            "type": "textarea",
+            "required": false
+          },
+          {
+            "key": "residence",
+            "label": "Nơi ở",
+            "type": "text",
+            "required": false
+          }
+        ]
+      },
+      {
+        "key": "children",
+        "label": "Các con",
+        "type": "table",
+        "required": false,
+        "columns": [
+          {
+            "key": "name",
+            "label": "Họ tên",
+            "type": "text",
+            "required": false
+          },
+          {
+            "key": "age",
+            "label": "Tuổi",
+            "type": "number",
+            "required": false
+          },
+          {
+            "key": "job",
+            "label": "Nghề nghiệp",
+            "type": "textarea",
+            "required": false
+          },
+          {
+            "key": "residence",
+            "label": "Nơi ở",
+            "type": "text",
+            "required": false
+          }
+        ]
+      },
+      {
+        "key": "application_date",
+        "label": "Ngày lập / nộp đơn",
+        "type": "date",
+        "required": true
+      }
+    ],
+    "publishedAt": null,
+    "publishedBy": "source-template",
+    "sourceFiles": [
+      {
+        "file": "05fb88450bf8e2eb1a67f0bc2039eb57.doc",
+        "sha256": "2394545cb63614dbabebc7a348482525704c07c29597ecdeaefe7270dfcb0e2d"
+      }
+    ],
+    "instructions": "Họ tên ghi chữ in hoa theo mẫu. Ảnh 3×4 có đóng dấu giáp lai và xác nhận cơ quan/địa phương nằm trong bản đính kèm; không cho học viên tự xác nhận thay cơ quan.",
+    "group": "Biểu mẫu của trường"
+  },
+  {
+    "id": "language-outcome-recognition",
+    "kind": "evidence",
+    "name": "Đơn đề nghị xét và công nhận chuẩn đầu ra ngoại ngữ",
+    "version": 1,
+    "fields": [
+      {
+        "key": "title",
+        "label": "Tên biểu mẫu",
+        "type": "text",
+        "required": true,
+        "hidden": true,
+        "defaultValue": "Đơn đề nghị xét và công nhận chuẩn đầu ra ngoại ngữ"
+      },
+      {
+        "key": "student_name",
+        "label": "Họ và tên",
+        "type": "text",
+        "required": true,
+        "profileKey": "hoTen"
+      },
+      {
+        "key": "birth_date",
+        "label": "Ngày sinh",
+        "type": "date",
+        "required": true,
+        "profileKey": "ngaySinh"
+      },
+      {
+        "key": "birth_place",
+        "label": "Nơi sinh",
+        "type": "text",
+        "required": true,
+        "profileKey": "noiSinh"
+      },
+      {
+        "key": "phone",
+        "label": "Số điện thoại",
+        "type": "text",
+        "required": true,
+        "profileKey": "soDienThoai"
+      },
+      {
+        "key": "student_code",
+        "label": "Mã học viên",
+        "type": "text",
+        "required": true,
+        "profileKey": "maHocVien",
+        "readOnly": true
+      },
+      {
+        "key": "class_code",
+        "label": "Lớp",
+        "type": "text",
+        "required": true,
+        "profileKey": "lop"
+      },
+      {
+        "key": "major_name",
+        "label": "Ngành / Chuyên ngành",
+        "type": "text",
+        "required": true,
+        "profileKey": "tenNganh"
+      },
+      {
+        "key": "faculty",
+        "label": "Khoa quản lý ngành",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "language_name",
+        "label": "Ngoại ngữ",
+        "type": "text",
+        "required": true,
+        "defaultValue": "Tiếng Anh"
+      },
+      {
+        "key": "language_level",
+        "label": "Trình độ",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "course_cohort",
+        "label": "Khóa chứng chỉ",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "certificate_date",
+        "label": "Ngày cấp chứng chỉ",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "certificate_issuer",
+        "label": "Nơi cấp chứng chỉ",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "certificate_number",
+        "label": "Số hiệu chứng chỉ",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "identity_number",
+        "label": "Số CCCD",
+        "type": "text",
+        "required": true,
+        "profileKey": "cccd"
+      },
+      {
+        "key": "identity_date",
+        "label": "Ngày cấp CCCD",
+        "type": "date",
+        "required": false
+      },
+      {
+        "key": "recognition_reason",
+        "label": "Lý do đề nghị",
+        "type": "textarea",
+        "required": true,
+        "defaultValue": "Đã đạt chuẩn trình độ theo quy định của Trường Đại học An Giang."
+      },
+      {
+        "key": "application_date",
+        "label": "Ngày lập / nộp đơn",
+        "type": "date",
+        "required": true
+      }
+    ],
+    "publishedAt": null,
+    "publishedBy": "source-template",
+    "sourceFiles": [
+      {
+        "file": "b17a2d5fd48a6c47a09067350a9a46d9.docx",
+        "sha256": "5f98113a278935857fe92c1d077d5ef64c229c49ab5b31c56dc2e4a5e6180cd0"
+      }
+    ],
+    "instructions": "Theo mẫu dành cho học viên cao học chính quy. Ý kiến/chữ ký trợ lý sau đại học thuộc khoa, không do học viên tự nhập. Nộp đơn không tự công nhận chuẩn đầu ra.",
+    "group": "Biểu mẫu của trường"
+  }
+]

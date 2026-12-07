@@ -1,33 +1,33 @@
 .page {
   --period-height: 34px;
-  color: #173d59;
-  background: #fff;
+  color: var(--ui-ink);
+  background: var(--ui-surface);
   border: 1px solid #c5d5df;
-  border-radius: 8px;
+  border-radius: var(--ui-radius);
   overflow: hidden;
 }
 .heading {
-  padding: 12px 16px;
+  padding: 12px 12px;
   background: linear-gradient(100deg, #17617a, #318ca0);
-  color: #fff;
+  color: var(--ui-surface);
 }
 .heading h1 { margin: 0; font-size: 18px; }
-.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 16px 16px 8px; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; padding: 12px 12px 8px; }
 .toolbar label { display: flex; align-items: center; gap: 8px; font-weight: 600; min-width: 0; }
 .toolbar select, .actions button {
   padding: 8px 10px;
   min-height: 36px;
   border: 1px solid #b9cbd7;
   border-radius: 5px;
-  background: #fff;
-  color: #173d59;
+  background: var(--ui-surface);
+  color: var(--ui-ink);
   font: inherit;
 }
 .toolbar select { max-width: 100%; }
-.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 12px 16px; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 12px 12px; }
 .actions button { cursor: pointer; }
 .actions button:hover { background: #edf4fa; }
-.weekTitle { padding: 4px 16px 14px; font-weight: 600; font-size: 13px; }
+.weekTitle { padding: 4px 12px 14px; font-weight: 600; font-size: 13px; }
 .scroll { overflow-x: auto; }
 .grid { display: grid; grid-template-columns: 48px repeat(7, minmax(105px, 1fr)) 48px; min-width: 840px; }
 .corner, .dayHeading {
@@ -36,16 +36,16 @@
   gap: 2px;
   padding: 5px 3px;
   text-align: center;
-  border-right: 1px solid #cbd7e2;
-  border-bottom: 1px solid #cbd7e2;
+  border-right: 1px solid var(--ui-input-border);
+  border-bottom: 1px solid var(--ui-input-border);
   background: #6798c5;
-  color: #fff;
+  color: var(--ui-surface);
   font-size: 12px;
 }
 .dayHeading strong { text-transform: uppercase; }
 .dayHeading span { font-size: 11px; }
-.corner { background: #e8eff5; color: #244b67; font-weight: 600; }
-.periods { background: #6798c5; color: #fff; font-size: 12px; font-weight: 600; }
+.corner { background: #e8eff5; color: var(--ui-ink); font-weight: 600; }
+.periods { background: #6798c5; color: var(--ui-surface); font-size: 12px; font-weight: 600; }
 .periods > div {
   display: grid;
   place-items: center;
@@ -57,8 +57,8 @@
   display: grid;
   align-items: stretch;
   min-width: 0;
-  border-right: 1px solid #cbd7e2;
-  background: repeating-linear-gradient(to bottom, #fff 0, #fff calc(var(--period-height) - 1px), #cbd7e2 calc(var(--period-height) - 1px), #cbd7e2 var(--period-height));
+  border-right: 1px solid var(--ui-input-border);
+  background: repeating-linear-gradient(to bottom, var(--ui-surface) 0, var(--ui-surface) calc(var(--period-height) - 1px), var(--ui-input-border) calc(var(--period-height) - 1px), var(--ui-input-border) var(--period-height));
 }
 .lesson {
   min-width: 0;
@@ -74,10 +74,10 @@
 }
 .lesson strong, .lesson span, .lesson small { display: block; }
 .lesson small { color: #5c654f; }
-.notice { margin: 12px 16px; color: #526a7b; }
-.pending { margin: 12px 16px 16px; padding: 10px; border: 1px solid #d8e1e8; border-radius: 5px; }
-.pending summary { cursor: pointer; font-weight: 600; }
-.pending ul { padding-left: 20px; margin-top: 8px; }
+.notice { margin: 12px 12px; color: #526a7b; }
+.pending { margin: 12px 12px 12px; padding: 10px; border: 1px solid #d8e1e8; border-radius: 5px; }
+.pending h3 { cursor: default; font-weight: 600; }
+.pending ul { padding-left: 14px; margin-top: 8px; }
 .pending li + li { margin-top: 6px; }
 @media (max-width: 600px) {
   .toolbar label { width: 100%; flex-wrap: wrap; }

@@ -5,13 +5,15 @@ import styles from "./ChangePasswordForm.module.css";
 import type { SessionUser } from "../../lib/session-client";
 
 type Props = {
-  role: "student" | "teacher";
+  role: "admin" | "training_office" | "student" | "teacher";
 };
 
 function isSessionUser(value: unknown): value is SessionUser {
   if (!value || typeof value !== "object") return false;
   const user = value as Partial<SessionUser>;
-  return user.role === "student" || user.role === "teacher";
+  return ["admin", "training_office", "student", "teacher"].includes(
+    user.role,
+  );
 }
 
 function responseMessage(value: unknown): string | null {
@@ -43,7 +45,14 @@ export default function ChangePasswordForm({ role }: Props) {
     setSaving(true);
     setError("");
     try {
-      const endpoint = role === "student" ? "/api/student-records" : "/api/teacher-auth";
+      const endpoint =
+        role === "student"
+          ? "/api/student-records"
+          : role === "teacher"
+            ? "/api/teacher-auth"
+            : role === "training_office"
+              ? "/api/training-office"
+              : "/api/account-management";
       const response = await fetch(`${endpoint}/change-password`, {
         method: "POST",
         credentials: "same-origin",

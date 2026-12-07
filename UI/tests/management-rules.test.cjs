@@ -35,7 +35,7 @@ test('Approved extensions restore overdue enrollment status and retain student c
  const s=fixture();s.students[0].trangThai='Quá hạn';s.students[0].ngayHetHan='2020-01-01';
  const w=applyWorkflow(s,'S1',{manager:false,name:'S1'},{action:'extension_request',revision:0,deadline:'2099-01-01',reason:'Xin gia hạn'});
  applyWorkflow(s,'S1',{manager:true,name:'office'},{action:'approve',revision:1,requestId:w.requests[0].id,reason:'Theo quyết định gia hạn'});
- assert.equal(s.students[0].ngayHetHan,'2099-01-01');assert.equal(s.students[0].trangThai,'Đang học');assert.equal(s.studentHistory[0].before.trangThai,'Quá hạn');
+ assert.equal(s.students[0].hanGiaHanLuanVan,'2099-01-01');assert.equal(s.students[0].ngayHetHan,'2020-01-01');assert.equal(s.students[0].trangThai,'Đang học');assert.equal(s.studentHistory[0].before.trangThai,'Quá hạn');
  const {councilConflict}=require('../../shared/thesis-workflow.cjs');s.thesisWorkflows[0].council={chair:'T2',reviewer:'T3'};assert.equal(councilConflict(s,'S1',['Chủ tịch']),true);assert.equal(councilConflict(s,'S1',['Hướng dẫn']),false);
 });
 

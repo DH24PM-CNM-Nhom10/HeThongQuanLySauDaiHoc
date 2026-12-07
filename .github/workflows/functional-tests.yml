@@ -1,0 +1,33 @@
+name: Functional tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            UI/package-lock.json
+            api/package-lock.json
+      - name: Install application dependencies
+        run: npm run install:apps
+      - name: Run functional suites and production build
+        run: npm run test:release
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: functional-test-results
+          path: .test-results/
+          retention-days: 7
+          if-no-files-found: warn

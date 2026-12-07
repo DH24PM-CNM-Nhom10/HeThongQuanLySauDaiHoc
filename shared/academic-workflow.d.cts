@@ -1,0 +1,15 @@
+export function init(store:any):void;
+export function audit(store:any,action:string,actor:string,before:any,after:any):void;
+export function notify(store:any,code:string,title:string,body:string,eventKey:string):void;
+export function ruleFor(store:any,student:any):any;
+export function courseRule(store:any,assignment:any):any;
+export function saveRule(store:any,input:any,actor:string):any;
+export function nextStudentCode(store:any,student:any):string;
+export function transition(store:any,input:any,actor:string):any;
+export function applyStatusDecisions(store:any,day?:string):boolean;
+export function finishGradebooks(store:any,now?:number):boolean;
+export function progressFor(store:any,code:string):any;
+export function eligibility(store:any,student:any):any;
+export function graduationAction(store:any,input:any,actor:string):any;
+export function issueDiploma(store:any,input:any,actor:string):any;
+export function runAcademicJobs(store:any,now?:number):boolean;

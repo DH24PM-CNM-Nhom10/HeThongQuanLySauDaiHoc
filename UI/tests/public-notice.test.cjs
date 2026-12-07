@@ -12,7 +12,9 @@ const normalizeNode = source.statements.find(node => ts.isFunctionDeclaration(no
 const code = ts.transpileModule(normalizeNode.getText(source), {
   compilerOptions: { target: ts.ScriptTarget.ES2022 },
 }).outputText;
-const normalize = vm.runInNewContext(code + '\nchuanHoaThongBao;');
+const categorySource=ts.transpileModule(fs.readFileSync(path.join(__dirname,'../lib/notice-categories.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+const categories={exports:{}};vm.runInNewContext(categorySource,{exports:categories.exports});
+const normalize = vm.runInNewContext(code + '\nchuanHoaThongBao;', {noticeCategory: categories.exports.noticeCategory});
 const notice = { ma_thong_bao: 1, tieu_de: 'Thông báo', noi_dung: 'Nội dung', ngay_dang: '2026-11-26T10:00:00' };
 
 test('Published SQL statuses survive the public list filter', () => {
@@ -33,4 +35,10 @@ test('Malformed API rows are discarded', () => {
   for (const row of [null, [], {}, { ...notice, ma_thong_bao: 'bad' }, { ...notice, tieu_de: null }]) {
     assert.equal(normalize(row), null);
   }
+});
+
+
+test('Notice categories survive normalization and legacy or unknown categories become other', () => {
+  for (const loai of ['tuyen_sinh', 'dao_tao', 'khac']) assert.equal(normalize({...notice, loai}).loai,loai);
+  for (const loai of [undefined, null, '__proto__', 'unknown']) assert.equal(normalize({...notice, loai}).loai,'khac');
 });

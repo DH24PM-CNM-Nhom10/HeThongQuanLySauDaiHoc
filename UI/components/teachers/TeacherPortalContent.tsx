@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import styles from "./TeacherPortalContent.module.css";
-import ChangePasswordForm from "../auth/ChangePasswordForm";
 
 type TeacherUser = {
   role: "teacher";
@@ -278,10 +277,7 @@ export default function TeacherPortalContent({
           </div>
         </div>
       </section>
-      <details>
-        <summary>Đổi mật khẩu</summary>
-        <ChangePasswordForm role="teacher" />
-      </details>
+
     </div>
   );
 }

@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import path from "node:path";
 
 const nextConfig: NextConfig = {
+  distDir: process.env.QLDT_RELEASE_CHECK === "1" ? ".next-release" : ".next",
   experimental: { proxyClientMaxBodySize: '20mb' },
   turbopack: { root: path.resolve(__dirname, "..") },
   async rewrites() {

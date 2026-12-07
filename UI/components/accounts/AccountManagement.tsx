@@ -1,8 +1,9 @@
 "use client";
+import { useListPageScroll } from "../../lib/use-list-page-scroll";
 import ManagementHeader from "../shared/ManagementHeader";
 import { useEffect, useState, useRef } from "react";
 import styles from "./AccountManagement.module.css";
-type Role = "training_office" | "teacher" | "student";
+type Role = "admin" | "training_office" | "teacher" | "student";
 type Account = {
   key: string;
   role: Role;
@@ -11,6 +12,8 @@ type Account = {
   classCode: string;
   email: string;
   active: boolean;
+  statusBlocked?: boolean;
+  protected?: boolean;
   profileExists: boolean;
   revision: number;
 };
@@ -18,15 +21,18 @@ type Candidate = {
   key: string;
   name: string;
   classCode: string;
+  email: string;
   username: string;
 };
 type Form = { mode: "create" | "edit" | "reset-password"; row?: Account };
 const label = (role: Role) =>
-  role === "student"
-    ? "học viên"
-    : role === "teacher"
-      ? "giảng viên"
-      : "Phòng đào tạo";
+  role === "admin"
+    ? "Admin"
+    : role === "student"
+      ? "học viên"
+      : role === "teacher"
+        ? "giảng viên"
+        : "Phòng đào tạo";
 async function read(response: Response) {
   const body = await response.json().catch(() => null);
   if (!response.ok)
@@ -39,11 +45,13 @@ async function read(response: Response) {
 }
 export default function AccountManagement({
   manager,
+  accountRole,
 }: {
   manager: "admin" | "training_office";
+  accountRole?: "student" | "teacher";
 }) {
   const [role, setRole] = useState<Role>(
-    manager === "admin" ? "training_office" : "teacher",
+    manager === "admin" ? "training_office" : accountRole || "student",
   );
   const [q, setQ] = useState(""),
     [status, setStatus] = useState("all"),
@@ -56,6 +64,7 @@ export default function AccountManagement({
     [working, setWorking] = useState(false),
     [error, setError] = useState(""),
     [message, setMessage] = useState("");
+  const listScrollRef = useListPageScroll(page, !loading);
   const [form, setForm] = useState<Form | null>(null),
     [profileSearch, setProfileSearch] = useState(""),
     [candidates, setCandidates] = useState<Candidate[]>([]),
@@ -63,10 +72,23 @@ export default function AccountManagement({
     [key, setKey] = useState(""),
     [username, setUsername] = useState(""),
     [name, setName] = useState(""),
-    [password, setPassword] = useState(""),
     [formError, setFormError] = useState("");
+  const [importing, setImporting] = useState(false),
+    [importResults, setImportResults] = useState<
+      Array<{ row: number; email: string; role: string; message: string }>
+    >([]);
   const dialog = useRef<HTMLDialogElement>(null),
+    fileInput = useRef<HTMLInputElement>(null),
     busy = useRef(false);
+  useEffect(() => {
+    setRole(manager === "admin" ? "training_office" : accountRole || "student");
+    setPage(1);
+    setQ("");
+    setStatus("all");
+    setMessage("");
+    setImportResults([]);
+    setForm(null);
+  }, [manager, accountRole]);
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
@@ -107,7 +129,12 @@ export default function AccountManagement({
     };
   }, [form]);
   useEffect(() => {
-    if (form?.mode !== "create" || role === "training_office") return;
+    if (
+      form?.mode !== "create" ||
+      role === "training_office" ||
+      role === "admin"
+    )
+      return;
     const controller = new AbortController();
     setCandidateLoading(true);
     const timer = setTimeout(() => {
@@ -133,7 +160,6 @@ export default function AccountManagement({
     setKey("");
     setUsername(next.row?.username || "");
     setName(next.row?.name || "");
-    setPassword("");
     setFormError("");
     setProfileSearch("");
     setCandidates([]);
@@ -142,7 +168,6 @@ export default function AccountManagement({
   const close = () => {
     if (!busy.current) {
       setForm(null);
-      setPassword("");
       setFormError("");
     }
   };
@@ -166,9 +191,10 @@ export default function AccountManagement({
         key: form.mode === "create" ? key : form.row!.key,
         revision: form.row?.revision,
         action: form.mode === "reset-password" ? "reset-password" : "edit",
+        email: username,
         username,
+        name,
         displayName: name,
-        password,
       });
       setMessage(
         form.mode === "create"
@@ -177,7 +203,6 @@ export default function AccountManagement({
             ? "Đã đặt lại mật khẩu và thu hồi phiên đăng nhập cũ."
             : "Đã cập nhật tài khoản.",
       );
-      setPassword("");
       setForm(null);
       setRefresh((v) => v + 1);
     } catch (e) {
@@ -224,18 +249,146 @@ export default function AccountManagement({
       setWorking(false);
     }
   };
+  const downloadTemplate = async () => {
+    try {
+      const XLSX = await import("xlsx");
+      const sheet = XLSX.utils.aoa_to_sheet([
+        ["role", "email", "name"],
+        ["training_office", "canbo@example.edu.vn", "Nguyễn Văn An"],
+        ["teacher", "giangvien@example.edu.vn", "Nguyễn Văn Bình"],
+        ["student", "hocvien@example.edu.vn", "Trần Thị Chi"],
+        ["admin", "quantri@example.edu.vn", "Lê Văn Dũng"],
+      ]);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, sheet, "Tai khoan");
+      XLSX.writeFile(workbook, "mau_tai_khoan.xlsx");
+    } catch (reason) {
+      setError(
+        reason instanceof Error
+          ? reason.message
+          : "Không tạo được tệp mẫu Excel.",
+      );
+    }
+  };
+  const importFile = async (file: File) => {
+    setImporting(true);
+    setError("");
+    setMessage("");
+    setImportResults([]);
+    try {
+      const XLSX = await import("xlsx");
+      const workbook = XLSX.read(await file.arrayBuffer(), { type: "array" });
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      if (!sheet) throw new Error("Tệp Excel không có trang tính.");
+      const rawRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, {
+        defval: "",
+        raw: false,
+      });
+      if (!rawRows.length) throw new Error("Tệp Excel chưa có dòng tài khoản.");
+      if (rawRows.length > 500)
+        throw new Error("Mỗi lần chỉ nhập tối đa 500 tài khoản.");
+      const normalizeHeader = (value: string) =>
+        value
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[đĐ]/g, "d")
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, "");
+      const normalizeRole = (value: unknown): Role | "" => {
+        const role = normalizeHeader(String(value));
+        if (["admin", "quantrivien", "quantrihethong"].includes(role))
+          return "admin";
+        if (["trainingoffice", "phongdaotao"].includes(role))
+          return "training_office";
+        if (["teacher", "giangvien"].includes(role)) return "teacher";
+        if (["student", "hocvien"].includes(role)) return "student";
+        return "";
+      };
+      const rows = rawRows.map((row) => {
+        const fields = Object.fromEntries(
+          Object.entries(row).map(([header, value]) => [
+            normalizeHeader(header),
+            value,
+          ]),
+        );
+        return {
+          role: normalizeRole(
+            fields.role || fields.vaitro || fields.nhomtaikhoan,
+          ),
+          email: String(fields.email || fields.taikhoan || "").trim(),
+          name: String(
+            fields.name ||
+            fields.fullname ||
+            fields.hovaten ||
+            fields.hoten ||
+            "",
+          ).trim(),
+        };
+      });
+      const result = await read(
+        await fetch("/api/account-management/bulk", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ rows }),
+        }),
+      );
+      setImportResults(result.results);
+      setMessage(`Đã tạo ${result.created}/${result.total} tài khoản.`);
+      setRefresh((v) => v + 1);
+    } catch (reason) {
+      setError(
+        reason instanceof Error
+          ? reason.message
+          : "Không thể nhập danh sách tài khoản.",
+      );
+    } finally {
+      setImporting(false);
+      if (fileInput.current) fileInput.current.value = "";
+    }
+  };
   return (
     <section data-management-page className={styles.root}>
       <ManagementHeader
         title={
-          manager === "admin" ? "Tài khoản Phòng đào tạo" : "Quản lý tài khoản"
-        }
-        description={
           manager === "admin"
-            ? "Cấp và quản lý tài khoản cho cán bộ Phòng đào tạo."
-            : "Quản lý tài khoản đăng nhập của giảng viên và học viên."
+            ? "Quản lý người dùng và tài khoản"
+            : accountRole
+              ? `Tài khoản ${label(accountRole)}`
+              : "Quản lý tài khoản"
         }
+
       >
+        {manager === "admin" && (
+          <>
+            <button
+              type="button"
+              data-variant="info"
+              onClick={() => fileInput.current?.click()}
+              disabled={working || importing}
+            >
+              {importing ? "Đang nhập..." : "Nhập Excel"}
+            </button>
+            <input
+              ref={fileInput}
+              type="file"
+              accept=".xlsx,.xls,.csv"
+              hidden
+              aria-label="Chọn tệp Excel tài khoản"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) void importFile(file);
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => void downloadTemplate()}
+              disabled={working || importing}
+            >
+              Tải mẫu Excel
+            </button>
+          </>
+        )}
         <button
           data-variant="primary"
           className={styles.primary}
@@ -246,7 +399,26 @@ export default function AccountManagement({
         </button>
       </ManagementHeader>
       <div data-ui="filters" className={styles.filters}>
-        {manager === "training_office" && (
+        {manager === "admin" && (
+          <label>
+            Nhóm quyền
+            <select
+              value={role}
+              disabled={working || importing}
+              onChange={(e) => {
+                setRole(e.target.value as Role);
+                setPage(1);
+                setMessage("");
+              }}
+            >
+              <option value="training_office">Phòng đào tạo</option>
+              <option value="teacher">Giảng viên</option>
+              <option value="student">Học viên</option>
+              <option value="admin">Admin</option>
+            </select>
+          </label>
+        )}
+        {manager === "training_office" && !accountRole && (
           <label>
             Nhóm tài khoản
             <select
@@ -301,8 +473,23 @@ export default function AccountManagement({
           {message}
         </p>
       )}
+      {importResults.some((result) => result.message !== "Đã tạo tài khoản.") && (
+        <div className={styles.error} role="status">
+          <strong>Các dòng chưa nhập được:</strong>
+          <ul>
+            {importResults
+              .filter((result) => result.message !== "Đã tạo tài khoản.")
+              .map((result) => (
+                <li key={`${result.row}:${result.email}`}>
+                  Dòng {result.row} · {result.email || "chưa có email"}:{" "}
+                  {result.message}
+                </li>
+              ))}
+          </ul>
+        </div>
+      )}
       <div
-        className={styles.scroll}
+        ref={listScrollRef} data-list-scroll className={styles.scroll}
         tabIndex={0}
         role="region"
         aria-label="Danh sách tài khoản"
@@ -313,7 +500,9 @@ export default function AccountManagement({
               <th>STT</th>
               <th>Tên đăng nhập</th>
               <th>Họ và tên</th>
-              {role !== "training_office" && <th>Lớp / đơn vị</th>}
+              {(role === "student" || role === "teacher") && (
+                <th>Lớp / đơn vị</th>
+              )}
               <th>Trạng thái</th>
               <th>Thao tác</th>
             </tr>
@@ -325,9 +514,6 @@ export default function AccountManagement({
                   <td>{(page - 1) * 20 + i + 1}</td>
                   <td>
                     {row.username}
-                    {role === "student" && row.email && (
-                      <small>{row.email}</small>
-                    )}
                   </td>
                   <td>
                     {row.name}
@@ -337,7 +523,7 @@ export default function AccountManagement({
                       </small>
                     )}
                   </td>
-                  {role !== "training_office" && (
+                  {(role === "student" || role === "teacher") && (
                     <td>{row.classCode || "—"}</td>
                   )}
                   <td>
@@ -345,42 +531,56 @@ export default function AccountManagement({
                       className={row.active ? styles.active : styles.locked}
                     >
                       {row.active ? "Hoạt động" : "Đã khóa"}
+                      {row.statusBlocked && <small>Khóa theo trạng thái học tập</small>}
                     </span>
                   </td>
                   <td>
                     <div className={styles.actions}>
-                      {role !== "student" && (
-                        <button
-                          data-variant="warning"
-                          className={styles.edit}
-                          disabled={working}
-                          onClick={() => open({ mode: "edit", row })}
-                        >
-                          Sửa
-                        </button>
+                      {row.protected ? (
+                        <span className={styles.note}>
+                          Tài khoản gốc · quản lý trên máy chủ
+                        </span>
+                      ) : (
+                        <>
+                          {role !== "student" && (
+                            <button
+                              data-variant="warning"
+                              className={styles.edit}
+                              disabled={working}
+                              onClick={() => open({ mode: "edit", row })}
+                            >
+                              Sửa
+                            </button>
+                          )}
+                          <button
+                            data-variant="info"
+                            className={styles.reset}
+                            disabled={working}
+                            onClick={() => open({ mode: "reset-password", row })}
+                          >
+                            Đặt lại mật khẩu
+                          </button>
+                          <button
+                            className={row.active ? styles.lock : styles.unlock}
+                            disabled={working || row.statusBlocked}
+                            title={row.statusBlocked ? "Học viên đã tốt nghiệp, thôi học hoặc xóa tên" : undefined}
+                            onClick={() => void toggle(row)}
+                          >
+                            {row.active ? "Khóa" : "Mở khóa"}
+                          </button>
+                        </>
                       )}
-                      <button
-                        data-variant="info"
-                        className={styles.reset}
-                        disabled={working}
-                        onClick={() => open({ mode: "reset-password", row })}
-                      >
-                        Đặt lại mật khẩu
-                      </button>
-                      <button
-                        className={row.active ? styles.lock : styles.unlock}
-                        disabled={working}
-                        onClick={() => void toggle(row)}
-                      >
-                        {row.active ? "Khóa" : "Mở khóa"}
-                      </button>
                     </div>
                   </td>
                 </tr>
               ))}
             {(loading || !rows.length) && (
               <tr>
-                <td colSpan={role === "training_office" ? 5 : 6}>
+                <td
+                  colSpan={
+                    role === "training_office" || role === "admin" ? 5 : 6
+                  }
+                >
                   {loading
                     ? "Đang tải tài khoản..."
                     : error
@@ -431,54 +631,56 @@ export default function AccountManagement({
                 Đóng
               </button>
             </div>
-            {form.mode === "create" && role !== "training_office" && (
-              <>
-                <label>
-                  Tìm hồ sơ chưa có tài khoản
-                  <input
-                    value={profileSearch}
-                    onChange={(e) => {
-                      setProfileSearch(e.target.value);
-                      setKey("");
-                      setUsername("");
-                    }}
-                    placeholder="Tìm mã, họ tên hoặc lớp"
-                  />
-                </label>
-                <label>
-                  Chọn {label(role)}
-                  <select
-                    required
-                    value={key}
-                    disabled={candidateLoading || working}
-                    onChange={(e) => {
-                      const c = candidates.find(
-                        (p) => p.key === e.target.value,
-                      );
-                      setKey(e.target.value);
-                      setUsername(c?.username || "");
-                    }}
-                  >
-                    <option value="">
-                      {candidateLoading ? "Đang tìm hồ sơ..." : "Chọn hồ sơ"}
-                    </option>
-                    {candidates.map((p) => (
-                      <option key={p.key} value={p.key}>
-                        {p.key} — {p.name}{" "}
-                        {p.classCode ? `(${p.classCode})` : ""}
+            {form.mode === "create" &&
+              role !== "training_office" &&
+              role !== "admin" && (
+                <>
+                  <label>
+                    Tìm hồ sơ chưa có tài khoản
+                    <input
+                      value={profileSearch}
+                      onChange={(e) => {
+                        setProfileSearch(e.target.value);
+                        setKey("");
+                        setUsername("");
+                      }}
+                      placeholder="Tìm mã, họ tên hoặc lớp"
+                    />
+                  </label>
+                  <label>
+                    Chọn {label(role)}
+                    <select
+                      required
+                      value={key}
+                      disabled={candidateLoading || working}
+                      onChange={(e) => {
+                        const c = candidates.find(
+                          (p) => p.key === e.target.value,
+                        );
+                        setKey(e.target.value);
+                        setUsername(c?.username || "");
+                      }}
+                    >
+                      <option value="">
+                        {candidateLoading ? "Đang tìm hồ sơ..." : "Chọn hồ sơ"}
                       </option>
-                    ))}
-                  </select>
-                </label>
-                <p className={styles.note}>
-                  Chỉ hiển thị tối đa 50 hồ sơ phù hợp chưa được cấp tài khoản.
-                </p>
-              </>
-            )}
+                      {candidates.map((p) => (
+                        <option key={p.key} value={p.key}>
+                          {p.key} — {p.name}{" "}
+                          {p.classCode ? `(${p.classCode})` : ""}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <p className={styles.note}>
+                    Chỉ hiển thị tối đa 50 hồ sơ phù hợp chưa được cấp tài khoản.
+                  </p>
+                </>
+              )}
             {form.mode !== "reset-password" ? (
               <>
                 <label>
-                  Tên đăng nhập
+                  Email tài khoản
                   <input
                     required
                     value={username}
@@ -489,9 +691,9 @@ export default function AccountManagement({
                     autoComplete="off"
                   />
                 </label>
-                {role === "training_office" && (
+                {(role === "training_office" || role === "admin") && (
                   <label>
-                    Họ và tên cán bộ
+                    Họ và tên
                     <input
                       required
                       maxLength={150}
@@ -509,28 +711,10 @@ export default function AccountManagement({
               </p>
             )}
             {form.mode !== "edit" && (
-              <>
-                <label>
-                  {form.mode === "create" ? "Mật khẩu ban đầu" : "Mật khẩu mới"}
-                  <input
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required={role === "training_office"}
-                    minLength={8}
-                    maxLength={128}
-                    autoComplete="new-password"
-                    disabled={working}
-                  />
-                </label>
-                {role !== "training_office" && (
-                  <p className={styles.note}>
-                    Để trống sẽ dùng{" "}
-                    {role === "student" ? "mã học viên" : "mã giảng viên"} làm
-                    mật khẩu. Mật khẩu tự nhập cần ít nhất 8 ký tự.
-                  </p>
-                )}
-              </>
+              <p className={styles.note}>
+                Mật khẩu khởi tạo/đặt lại là họ tên viết liền, bỏ dấu. Người
+                dùng phải đổi mật khẩu ở lần đăng nhập đầu tiên.
+              </p>
             )}
             {formError && (
               <p role="alert" className={styles.error}>
@@ -544,7 +728,10 @@ export default function AccountManagement({
                 className={styles.primary}
                 disabled={
                   working ||
-                  (form.mode === "create" && role !== "training_office" && !key)
+                  (form.mode === "create" &&
+                    role !== "training_office" &&
+                    role !== "admin" &&
+                    !key)
                 }
               >
                 {working

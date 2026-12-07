@@ -1,4 +1,4 @@
-const {isMasterStudent}=require("./masters-scope.cjs");
+const { isMasterStudent } = require("./masters-scope.cjs");
 const { studentStatus } = require("./student-status.cjs");
 const { dateISO, thesisValues } = require("./thesis-progress.cjs");
 function workflowView(store, code) {
@@ -11,7 +11,8 @@ function applyWorkflow(store, code, actor, input) {
   const student = store.students.find(
     (s) => String(s.maHocVien || s.ma_hoc_vien || "").toUpperCase() === code,
   );
-  if (student && !isMasterStudent(student)) throw new Error("Chỉ xử lý luận văn/đề án thạc sĩ trong hệ thống này.");
+  if (student && !isMasterStudent(student))
+    throw new Error("Chỉ xử lý luận văn/đề án thạc sĩ trong hệ thống này.");
   if (!student) throw new Error("Không tìm thấy học viên.");
   const beforeStudent = JSON.parse(JSON.stringify(student));
   const old = workflowView(store, code);
@@ -40,12 +41,28 @@ function applyWorkflow(store, code, actor, input) {
       (!dateISO(input.deadline) ||
         dateISO(input.deadline) !== input.deadline ||
         input.deadline <= now.slice(0, 10) ||
-        (dateISO(student.ngayHetHan) &&
-          input.deadline <= dateISO(student.ngayHetHan)))
+        (dateISO(
+          student.hanGiaHanLuanVan ||
+            student.ngayDuKienTotNghiep ||
+            student.ngayHetHan,
+        ) &&
+          input.deadline <=
+            dateISO(
+              student.hanGiaHanLuanVan ||
+                student.ngayDuKienTotNghiep ||
+                student.ngayHetHan,
+            )))
     )
       throw new Error(
         "Ngày gia hạn phải sau thời hạn hiện tại và ngày hôm nay.",
       );
+    if (
+      kind === "extension" &&
+      student.trainingDeadlineRule &&
+      dateISO(student.ngayHetHan) &&
+      input.deadline > dateISO(student.ngayHetHan)
+    )
+      throw new Error("Ngày gia hạn không được vượt thời hạn đào tạo tối đa.");
     if (kind === "defense" && !text(student.tenLuanVan))
       throw new Error("Chưa có đề tài được ghi nhận.");
     w.requests.push({
@@ -73,7 +90,10 @@ function applyWorkflow(store, code, actor, input) {
         );
       if (
         [chair.name, reviewer.name].some((name) =>
-          [thesisValues(student).gvHuongDan1, thesisValues(student).gvHuongDan2].includes(name),
+          [
+            thesisValues(student).gvHuongDan1,
+            thesisValues(student).gvHuongDan2,
+          ].includes(name),
         )
       )
         throw new Error(
@@ -109,12 +129,30 @@ function applyWorkflow(store, code, actor, input) {
         }
         if (r.kind === "extension") {
           if (
-            dateISO(student.ngayHetHan) &&
-            r.deadline <= dateISO(student.ngayHetHan)
+            dateISO(
+              student.hanGiaHanLuanVan ||
+                student.ngayDuKienTotNghiep ||
+                student.ngayHetHan,
+            ) &&
+            r.deadline <=
+              dateISO(
+                student.hanGiaHanLuanVan ||
+                  student.ngayDuKienTotNghiep ||
+                  student.ngayHetHan,
+              )
           )
             throw new Error("Thời hạn đã thay đổi. Cần nộp lại yêu cầu.");
-          student.ngayHetHan = r.deadline;
-          if (studentStatus(student) === "overdue") student.trangThai = "Đang học";
+          if (
+            student.trainingDeadlineRule &&
+            dateISO(student.ngayHetHan) &&
+            r.deadline > dateISO(student.ngayHetHan)
+          )
+            throw new Error(
+              "Ngày gia hạn vượt thời hạn đào tạo tối đa hiện tại.",
+            );
+          student.hanGiaHanLuanVan = r.deadline;
+          if (studentStatus(student) === "overdue")
+            student.trangThai = "Đang học";
         }
         if (r.kind === "defense") {
           if (!w.council || input.eligibilityConfirmed !== true)
@@ -132,7 +170,14 @@ function applyWorkflow(store, code, actor, input) {
   }
   if (JSON.stringify(student) !== JSON.stringify(beforeStudent)) {
     store.studentHistory ??= [];
-    store.studentHistory.push({action:'thesis-decision',code,actor:actor.name,at:now,before:beforeStudent,after:{...student}});
+    store.studentHistory.push({
+      action: "thesis-decision",
+      code,
+      actor: actor.name,
+      at: now,
+      before: beforeStudent,
+      after: { ...student },
+    });
   }
   w.revision++;
   store.thesisWorkflows = (store.thesisWorkflows || []).filter(
@@ -150,10 +195,18 @@ function applyWorkflow(store, code, actor, input) {
   });
   return w;
 }
-function councilConflict(store,code,names) {
-  const council=(store.thesisWorkflows||[]).find(w=>w.maHocVien===code)?.council;
-  if(!council)return false;
-  const roleNames=(store.teachers||[]).filter(t=>[council.chair,council.reviewer].includes(String(t.shcc||t.id))).map(t=>String(t.hoten||t.hoTen||t.ho_ten||'').trim());
-  return names.filter(Boolean).some(name=>roleNames.includes(String(name).trim()));
+function councilConflict(store, code, names) {
+  const council = (store.thesisWorkflows || []).find(
+    (w) => w.maHocVien === code,
+  )?.council;
+  if (!council) return false;
+  const roleNames = (store.teachers || [])
+    .filter((t) =>
+      [council.chair, council.reviewer].includes(String(t.shcc || t.id)),
+    )
+    .map((t) => String(t.hoten || t.hoTen || t.ho_ten || "").trim());
+  return names
+    .filter(Boolean)
+    .some((name) => roleNames.includes(String(name).trim()));
 }
 module.exports = { workflowView, applyWorkflow, councilConflict };

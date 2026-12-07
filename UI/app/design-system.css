@@ -1,0 +1,72 @@
+/* Shared visual tokens for public, student, teacher and management pages. */
+:root {
+  --ui-primary: #1757b8;
+  --ui-primary-hover: #124592;
+  --ui-primary-soft: #edf4ff;
+  --ui-ink: #20364e;
+  --ui-muted: #5a6d80;
+  --ui-subtle: #718296;
+  --ui-bg: #f4f7fb;
+  --ui-surface: #ffffff;
+  --ui-surface-soft: #f8fafc;
+  --ui-border: #d7e1ea;
+  --ui-input-border: #bfcedb;
+  --ui-success: #08734e;
+  --ui-success-soft: #eaf6ef;
+  --ui-danger: #b4232c;
+  --ui-danger-soft: #fff0f1;
+  --ui-warning: #825c04;
+  --ui-warning-soft: #fff5d6;
+  --ui-radius: 6px;
+  --ui-control-height: 32px;
+  --ui-font-sm: 12px;
+  --ui-font-base: 14px;
+  --ui-font-control: 13px;
+  --ui-title: 22px;
+  --ui-section-title: 17px;
+}
+
+body[data-ui="compact"] { color: var(--ui-ink); background: var(--ui-bg); line-height: 1.5; }
+body[data-ui="compact"] :is(h1, h2, h3) { line-height: 1.35; }
+body[data-ui="compact"] h1 { font-size: var(--ui-title); letter-spacing: -.3px; }
+body[data-ui="compact"] h2 { font-size: var(--ui-section-title); }
+body[data-ui="compact"] h3 { font-size: 15px; }
+body[data-ui="compact"] :is(button, input, select, textarea) { font-family: inherit; font-size: var(--ui-font-control); }
+body[data-ui="compact"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]), select) {
+  min-height: var(--ui-control-height);
+  height: var(--ui-control-height);
+  padding: 5px 9px;
+  border: 1px solid var(--ui-input-border);
+  border-radius: var(--ui-radius);
+  color: var(--ui-ink);
+  background: var(--ui-surface);
+}
+body[data-ui="compact"] select[multiple] { height: auto; min-height: 100px; }
+body[data-ui="compact"] textarea { padding: 8px 10px; border: 1px solid var(--ui-input-border); border-radius: var(--ui-radius); line-height: 1.5; }
+body[data-ui="compact"] button:not(.btn-icon):not([aria-label]) { padding: 5px 10px; }
+body[data-ui="compact"] button { min-height: var(--ui-control-height); border-radius: var(--ui-radius); line-height: 1.4; }
+body[data-ui="compact"] :is(input, select, textarea):focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+body[data-ui="compact"] :is(button, a):focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 3px; }
+body[data-ui="compact"] :is(input, select, textarea):disabled { background: var(--ui-surface-soft); color: var(--ui-muted); }
+body[data-ui="compact"] :is(input, textarea)[readonly] { background: var(--ui-surface-soft); }
+body[data-ui="compact"] .excel-grid[data-grid="excel"] { --grid-line: var(--ui-border); --grid-heading: var(--ui-primary-soft); --grid-hover: #f0f5fc; }
+body[data-ui="compact"] .excel-grid[data-grid="excel"] > thead > tr > th { color: var(--ui-ink); background: var(--ui-primary-soft); }
+body[data-ui="compact"] .excel-grid[data-grid="excel"] > :is(thead, tbody, tfoot) > tr > :is(th, td) { padding: 4px 8px; height: 32px; font-size: 13px; }
+body[data-ui="compact"] .excel-grid[data-grid="excel"] td button { min-height: 26px; padding: 3px 7px; font-size: 12px; }
+body[data-ui="compact"] .excel-grid[data-grid="excel"] > tbody > tr > td:has(> input) { padding: 0; }
+
+@media (pointer: coarse) {
+  :root { --ui-control-height: 40px; }
+  body[data-ui="compact"] .excel-grid[data-grid="excel"] td button { min-height: 36px; }
+}
+@media (max-width: 600px) {
+  :root { --ui-title: 20px; }
+  /* Keep form text readable without triggering mobile input zoom. */
+  body[data-ui="compact"] :is(input, select, textarea),
+  body[data-ui="compact"] .management-layout .main-content :is(input, select, textarea) { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-ui="compact"] *, body[data-ui="compact"] *::before, body[data-ui="compact"] *::after { scroll-behavior: auto; transition: none; animation: none; }
+}
+
+[data-list-scroll] { scroll-margin-top: 64px; }

@@ -73,6 +73,7 @@ function readStore() {
   store.admissionPlans ??= [];
   store.trainingManagementHistory ??= [];
   store.students ??= [];
+  store.students=store.students.map(require("./training-deadlines.cjs").withTrainingDeadlines);
   store.teachingAssignments ??= readJson(path.join(projectRoot(), "api", ".training-assignments.local.json"), []);
   store.teacherGrades ??= readJson(path.join(projectRoot(), "api", ".teacher-grades.local.json"), []);
   store.gradebooks ??= [];
@@ -80,6 +81,7 @@ function readStore() {
   store.studentHistory ??= [];
   store.studentDocuments ??= [];
   store.documentHistory ??= [];
+  store.documentForms = require("./document-forms.cjs").documentForms(store);
   for (const key of ["academicTerms", "courses", "assignmentHistory", "teacherHistory", "scheduleHistory", "academicPolicies", "academicPlans", "academicHistory", "thesisWorkflows", "thesisHistory", "noticeAttachments"]) store[key] ??= [];
   store.catalogs = catalogFromStudents(store.students, store.catalogs || []);
   versions.set(store, fingerprint(raw));
@@ -87,6 +89,7 @@ function readStore() {
 }
 
 function saveStore(store) {
+  store.students=(store.students||[]).map(require("./training-deadlines.cjs").withTrainingDeadlines);
   const file = dataFile();
   const lock = file + ".lock";
   try { fs.mkdirSync(lock); }
@@ -99,7 +102,7 @@ function saveStore(store) {
     }
     store.catalogs = catalogFromStudents(store.students || [], store.catalogs || []);
     fs.writeFileSync(temporary, JSON.stringify(store, null, 2), "utf8");
-    fs.renameSync(temporary, file);
+    require("./account-files.cjs").syncStudentAccountStatus(store, () => fs.renameSync(temporary, file));
     versions.set(store, fingerprint(fs.readFileSync(file, "utf8")));
   } finally {
     if (fs.existsSync(temporary)) fs.unlinkSync(temporary);

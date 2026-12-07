@@ -12,6 +12,36 @@ export async function GET(request: NextRequest) {
       headers: { "Cache-Control": "no-store" },
     });
   }
+  if (user.role === "admin" && user.username) {
+    try {
+      const base = (process.env.NEST_API_URL || "http://127.0.0.1:3001").replace(
+        /\/$/,
+        "",
+      );
+      const upstream = await fetch(base + "/api/account-management/me", {
+        headers: { cookie: request.headers.get("cookie") || "" },
+        cache: "no-store",
+        signal: AbortSignal.timeout(10000),
+      });
+      const result = await upstream.json().catch(() => null);
+      if (!upstream.ok)
+        return NextResponse.json(
+          result || { message: "Phiên Admin không còn hợp lệ." },
+          {
+            status: upstream.status,
+            headers: { "Cache-Control": "no-store" },
+          },
+        );
+      return NextResponse.json(result, {
+        headers: { "Cache-Control": "no-store" },
+      });
+    } catch {
+      return NextResponse.json(
+        { message: "Không kiểm tra được phiên Admin. Vui lòng thử lại." },
+        { status: 502, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+  }
   return NextResponse.json({ success: true, user }, {
     headers: { "Cache-Control": "no-store" },
   });

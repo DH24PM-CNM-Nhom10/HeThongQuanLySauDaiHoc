@@ -28,7 +28,7 @@ describe('Teacher password onboarding and change', () => {
     process.env.TEACHER_AUTH_SECRET = 'fixture-teacher-secret-at-least-32-characters';
     process.env.NODE_ENV = 'test';
     const salt = crypto.randomBytes(16);
-    const passwordHash = `scrypt$${salt.toString('hex')}$${crypto.scryptSync('GV001', salt, 64).toString('hex')}`;
+    const passwordHash = `scrypt$${salt.toString('hex')}$${crypto.scryptSync('giangvienthungnghiem', salt, 64).toString('hex')}`;
     fs.writeFileSync(path.join(root, 'api', '.teacher-accounts.local.json'), JSON.stringify([{
       teacherId: 'GV001',
       shcc: 'GV001',
@@ -55,16 +55,16 @@ describe('Teacher password onboarding and change', () => {
 
   it('forces the initial teacher code password to be changed and revokes the old session', () => {
     const service = new TeacherAuthService();
-    const result = service.login('LEHOANGANH@TEACHER.AGU.EDU.VN', 'GV001', 'fixture');
-    expect(result.identity.mustChangePassword).toBe(false);
+    const result = service.login('LEHOANGANH@TEACHER.AGU.EDU.VN', 'giangvienthungnghiem', 'fixture');
+    expect(result.identity.mustChangePassword).toBe(true);
 
     const oldRequest = {
       headers: { cookie: `${service.cookieName()}=${result.session}` },
     } as Request;
     expect(service.fromRequest(oldRequest, true).teacherId).toBe('GV001');
-    expect(service.fromRequest(oldRequest).teacherId).toBe('GV001');
+    expect(() => service.fromRequest(oldRequest)).toThrow(UnauthorizedException);
 
-    const changed = service.changePassword(oldRequest, 'GV001', 'NewSecurePass123');
+    const changed = service.changePassword(oldRequest, 'giangvienthungnghiem', 'NewSecurePass123');
     const newRequest = {
       headers: { cookie: `${service.cookieName()}=${changed.session}` },
     } as Request;
@@ -81,10 +81,11 @@ describe('Teacher password onboarding and change', () => {
     }));
 
     const service = new TeacherAuthService();
-    const result = service.login('lehoanganh@teacher.agu.edu.vn', 'GV002', 'fixture');
+    const result = service.login('lehoanganh@teacher.agu.edu.vn', 'lehoanganh', 'fixture');
     const request = { headers: { cookie: `${service.cookieName()}=${result.session}` } } as Request;
 
-    expect(result.identity.mustChangePassword).toBe(false);
+    expect(result.identity.mustChangePassword).toBe(true);
+    expect(() => service.fromRequest(request)).toThrow(UnauthorizedException);
     expect(service.fromRequest(request, true).teacherId).toBe('GV002');
     expect(JSON.parse(fs.readFileSync(path.join(root, 'api', '.teacher-accounts.local.json'), 'utf8')))
       .toHaveLength(1);
@@ -103,10 +104,10 @@ describe('Teacher password onboarding and change', () => {
   });
   it('rejects new logins and existing sessions when the teacher profile has been deleted', () => {
     const service = new TeacherAuthService();
-    const result = service.login('lehoanganh@teacher.agu.edu.vn', 'GV001', 'fixture');
+    const result = service.login('lehoanganh@teacher.agu.edu.vn', 'giangvienthungnghiem', 'fixture');
     const req = { headers: { cookie: service.cookieName() + '=' + result.session } } as Request;
     fs.writeFileSync(path.join(root, 'UI', 'db.json'), JSON.stringify({ teachers: [], students: [] }));
     expect(() => service.fromRequest(req)).toThrow(UnauthorizedException);
-    expect(() => service.login('lehoanganh@teacher.agu.edu.vn', 'GV001', 'fixture')).toThrow(UnauthorizedException);
+    expect(() => service.login('lehoanganh@teacher.agu.edu.vn', 'giangvienthungnghiem', 'fixture')).toThrow(UnauthorizedException);
   });
 });

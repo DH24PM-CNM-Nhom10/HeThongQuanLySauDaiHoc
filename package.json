@@ -13,6 +13,10 @@
     "build": "npm run build:api && npm run build:ui",
     "test:ui": "npm --prefix UI test",
     "test:api": "npm --prefix api test -- --runInBand",
-    "test": "npm run test:ui && npm run test:api"
+    "test": "node scripts/test-all.cjs",
+    "test:all": "node scripts/test-all.cjs",
+    "test:functional": "node scripts/test-all.cjs --functional",
+    "test:release": "node scripts/test-all.cjs --ui-build",
+    "test:unit": "node scripts/test-all.cjs --unit"
   }
 }

@@ -27,7 +27,7 @@ export const ENTITY_SCHEMAS: Record<
       { key: "khoaHoc", label: "Khóa đào tạo" },
       { key: "hinhThucDaoTao", label: "Hình thức đào tạo" },
       { key: "thoiGianDaoTao", label: "Thời gian đào tạo dự kiến (tháng)" },
-      { key: "ngayDuKienTotNghiep", label: "Ngày dự kiến hoàn thành" },
+      { key: "ngayDuKienTotNghiep", label: "Thời hạn đào tạo" },
       { key: "ngayHetHan", label: "Thời hạn đào tạo tối đa" },
       { key: "loaiDeTai", label: "Loại đề tài" },
       { key: "soQDGiaoDeTai", label: "Số quyết định giao đề tài" },

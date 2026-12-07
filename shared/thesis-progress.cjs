@@ -66,12 +66,13 @@ function thesisRow(
   if (["đã bảo vệ", "bảo vệ thành công"].includes(status)) stage = "defended";
   if (
     state === "graduated" ||
-    state === "completed" ||
     ["hoàn thành", "đã hoàn thành"].includes(status)
   )
     stage = "completed";
-  const inactive = ["withdrawn", "left", "paused", "reserved"].includes(state);
-  const deadline = dateISO(fields.ngayHetHan),
+  // Historical records retain their original restrictions until explicitly migrated.
+  const legacyState = String(row.trangThai || row.trang_thai || row.TRANG_THAI || row.status || "").trim().normalize("NFC").toLowerCase();
+  const inactive = ["xóa tên", "xoá tên", "thôi học", "bỏ học", "bảo lưu", "tạm dừng", "tạm ngừng"].includes(legacyState);
+  const deadline = dateISO(row.hanGiaHanLuanVan || fields.ngayHetHan),
     finished = stage === "completed";
   const overdue =
     !finished &&

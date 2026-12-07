@@ -1,4 +1,6 @@
 "use client";
+import { useListPageScroll } from "../../lib/use-list-page-scroll";
+import { trainingDeadlines } from "../../../shared/training-deadlines.cjs";
 import ManagementHeader from "../shared/ManagementHeader";
 
 import {
@@ -9,7 +11,10 @@ import {
   type FormEvent,
 } from "react";
 import type { CatalogEntry } from "../../../shared/system-store.cjs";
-import { studentStatus } from "../../../shared/student-status.cjs";
+import {
+  studentStatus,
+  STUDENT_STATUSES,
+} from "../../../shared/student-status.cjs";
 import { DB } from "../../lib/db";
 import { ENTITY_SCHEMAS } from "../../lib/schemas";
 import { parseVNStyleDate } from "../../lib/studentUtils";
@@ -17,9 +22,11 @@ import styles from "./StudentManagementTable.module.css";
 import {
   studentCohort,
   filterStudents,
-  expectedGraduation,
 } from "../../../shared/student-profile.cjs";
-import StudentDocuments from "./StudentDocuments";
+import {
+  studentPageScope,
+  studentPageValues,
+} from "../../lib/student-page-scope";
 
 type StudentItem = Record<string, string>;
 
@@ -70,37 +77,8 @@ const detailOnlyFields = new Set([
   "ngayBaoVe",
   "ngayTotNghiep",
 ]);
-const statusOptions = [
-  { key: "studying", label: "Đang học" },
-  { key: "graduated", label: "Đã tốt nghiệp" },
-  { key: "overdue", label: "Quá hạn" },
-  { key: "withdrawn", label: "Xóa tên" },
-  { key: "reserved", label: "Bảo lưu" },
-  { key: "paused", label: "Tạm dừng" },
-  { key: "left", label: "Thôi học" },
-  { key: "completed", label: "Hoàn thành" },
-];
+const statusOptions = STUDENT_STATUSES;
 
-const thesisFields = fields.filter(({ key }) =>
-  [
-    ...extraThesisKeys,
-    "tenLuanVan",
-    "gvHuongDan1",
-    "gvHuongDan2",
-    "ngayQD",
-    "trangThaiLv",
-    "ngayBaoVe",
-    "ngayTotNghiep",
-  ].includes(key),
-);
-const graduationFields = fields.filter(({ key }) => graduationKeys.has(key));
-const languageFields = fields.filter(({ key }) => languageKeys.has(key));
-const profileFields = fields.filter(
-  (field) =>
-    !thesisFields.includes(field) &&
-    !graduationKeys.has(field.key) &&
-    !languageKeys.has(field.key),
-);
 const calendarFields = new Set([
   "ngayQD",
   "ngayBaoVe",
@@ -136,13 +114,12 @@ function calendarValue(raw: string) {
     : "";
 }
 
-function statusChoices(current: string) {
+function statusChoices() {
   return (
     <>
-      <option value="">Chưa cập nhật</option>
-      {current && !statusOptions.some(({ label }) => label === current) && (
-        <option value={current}>{current}</option>
-      )}
+      <option value="" disabled>
+        Chọn trạng thái
+      </option>
       {statusOptions.map(({ key, label }) => (
         <option key={key} value={label}>
           {label}
@@ -238,6 +215,7 @@ export default function StudentManagementTable({
               : [...languageKeys]),
           ].includes(key),
         );
+  const pageScope = studentPageScope(mode, fields);
   const pageTitle =
     mode === "graduation"
       ? "Quản lý tốt nghiệp"
@@ -251,6 +229,7 @@ export default function StudentManagementTable({
   );
 
   const [currentPage, setCurrentPage] = useState<number>(1);
+  const listScrollRef = useListPageScroll(currentPage, !loading);
   const pageSize = 20;
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -262,93 +241,69 @@ export default function StudentManagementTable({
   const [outcomeFilter, setOutcomeFilter] = useState("");
 
   const [editing, setEditing] = useState<StudentItem | null>(null);
+  const [admissionDate, setAdmissionDate] = useState("");
+  useEffect(() => {
+    setAdmissionDate(calendarValue(editing?.ngayNhapHoc || ""));
+  }, [editing]);
   const [catalogs, setCatalogs] = useState<CatalogEntry[]>([]);
   const [selectedClass, setSelectedClass] = useState("");
   const [selectedMajorCode, setSelectedMajorCode] = useState("");
-  const [advisors, setAdvisors] = useState<string[]>([]);
-  const [advisorMessage, setAdvisorMessage] = useState("");
   const [saving, setSaving] = useState(false);
   const [serverReady, setServerReady] = useState(false);
   const [message, setMessage] = useState("");
 
-  const loadStudents = useCallback(async (refreshCache = false) => {
-    setLoading(true);
-    try {
-      const records: Record<string, unknown>[] = [];
-      let totalPages = 1;
-      for (let page = 1; page <= totalPages; page++) {
-        const res = await fetch(`/api/students?limit=2000&page=${page}`, {
-          cache: "no-store",
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const result = await res.json();
-        const data = Array.isArray(result)
-          ? result
-          : (result?.data ?? result?.records);
-        if (!Array.isArray(data))
-          throw new Error("Dữ liệu học viên không hợp lệ");
-        records.push(...data);
-        totalPages = result?.pagination?.totalPages ?? 1;
-      }
-      const catalogResponse = await fetch("/api/catalogs", {
-        cache: "no-store",
-      });
-      if (!catalogResponse.ok)
-        throw new Error("Không tải được danh mục đào tạo.");
-      setCatalogs((await catalogResponse.json()).data);
-      setStudents(records.map(mapStudent));
-      setServerReady(true);
-      if (refreshCache) {
-        try {
-          DB.set("students", records);
-        } catch {
-          DB.remove("students");
+  const loadStudents = useCallback(
+    async (refreshCache = false) => {
+      setLoading(true);
+      try {
+        const records: Record<string, unknown>[] = [];
+        let totalPages = 1;
+        for (let page = 1; page <= totalPages; page++) {
+          const res = await fetch(`/api/students?limit=2000&page=${page}`, {
+            cache: "no-store",
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const result = await res.json();
+          const data = Array.isArray(result)
+            ? result
+            : (result?.data ?? result?.records);
+          if (!Array.isArray(data))
+            throw new Error("Dữ liệu học viên không hợp lệ");
+          records.push(...data);
+          totalPages = result?.pagination?.totalPages ?? 1;
         }
+        if (mode === "students") {
+          const catalogResponse = await fetch("/api/catalogs", {
+            cache: "no-store",
+          });
+          if (!catalogResponse.ok)
+            throw new Error("Không tải được danh mục đào tạo.");
+          setCatalogs((await catalogResponse.json()).data);
+        }
+        setStudents(records.map(mapStudent));
+        setServerReady(true);
+        if (refreshCache) {
+          try {
+            DB.set("students", records);
+          } catch {
+            DB.remove("students");
+          }
+        }
+      } catch (error) {
+        console.error(error);
+        setServerReady(false);
+        setMessage("Không tải được danh sách từ máy chủ.");
+        if (!refreshCache) setStudents(DB.get("students").map(mapStudent));
+      } finally {
+        setLoading(false);
       }
-    } catch (error) {
-      console.error(error);
-      setServerReady(false);
-      setMessage("Không tải được danh sách từ máy chủ.");
-      if (!refreshCache) setStudents(DB.get("students").map(mapStudent));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    },
+    [mode],
+  );
 
   useEffect(() => {
     void loadStudents();
   }, [loadStudents]);
-
-  const editOpen = editing !== null;
-  useEffect(() => {
-    if (!editOpen) return;
-    const controller = new AbortController();
-    async function loadAdvisors() {
-      setAdvisors([]);
-      setAdvisorMessage("Đang tải danh sách giảng viên…");
-      try {
-        const response = await fetch("/api/students/advisors", {
-          signal: controller.signal,
-          cache: "no-store",
-        });
-        const result = await response.json();
-        if (!response.ok || !Array.isArray(result.data))
-          throw new Error(result.error);
-        if (controller.signal.aborted) return;
-        setAdvisors(result.data);
-        setAdvisorMessage(
-          result.data.length ? "" : "Chưa có giảng viên trong danh mục.",
-        );
-      } catch {
-        if (!controller.signal.aborted)
-          setAdvisorMessage(
-            "Không tải được danh sách giảng viên. Mở lại biểu mẫu để thử lại.",
-          );
-      }
-    }
-    void loadAdvisors();
-    return () => controller.abort();
-  }, [editOpen]);
 
   const classOptions = useMemo(
     () =>
@@ -406,7 +361,11 @@ export default function StudentManagementTable({
           ? "Đã xóa học viên."
           : result.account
             ? `Đã thêm học viên và tạo tài khoản ${result.account.username}. Mật khẩu mặc định là mã học viên.`
-            : "Đã lưu hồ sơ học viên.",
+            : mode === "language"
+              ? "Đã cập nhật kết quả ngoại ngữ."
+              : mode === "graduation"
+                ? "Đã cập nhật thông tin tốt nghiệp."
+                : "Đã lưu hồ sơ học viên.",
       );
       await loadStudents(true);
     } catch (error) {
@@ -421,28 +380,36 @@ export default function StudentManagementTable({
   function saveStudent(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!editing) return;
-    const values = Object.fromEntries(
-      Array.from(new FormData(event.currentTarget), ([key, value]) => [
-        key,
-        String(value).trim(),
-      ]),
+    const values = studentPageValues(
+      mode,
+      fields,
+      Object.fromEntries(
+        Array.from(new FormData(event.currentTarget), ([key, value]) => [
+          key,
+          String(value).trim(),
+        ]),
+      ),
     );
-    const majorName = majorCatalog.get(values.maNganh);
-    if (!classOptions.includes(values.lop) || !majorName) {
-      setMessage("Hãy chọn lớp và mã ngành có trong danh mục.");
-      return;
+    if (mode === "students") {
+      const majorName = majorCatalog.get(values.maNganh);
+      if (!classOptions.includes(values.lop) || !majorName) {
+        setMessage("Hãy chọn lớp và mã ngành có trong danh mục.");
+        return;
+      }
+      values.tenNganh = majorName;
+      const deadlines = trainingDeadlines(values.ngayNhapHoc);
+      if (deadlines) Object.assign(values, deadlines, { thoiGianDaoTao: "24" });
+      else if (editing.maHocVien) {
+        for (const key of [
+          "ngayDuKienTotNghiep",
+          "ngayHetHan",
+          "thoiGianDaoTao",
+        ])
+          delete values[key];
+      }
     }
-    values.tenNganh = majorName;
-    if (
-      !values.ngayDuKienTotNghiep &&
-      values.ngayNhapHoc &&
-      values.thoiGianDaoTao
-    )
-      values.ngayDuKienTotNghiep = expectedGraduation(
-        values.ngayNhapHoc,
-        values.thoiGianDaoTao,
-      );
     if (!editing.maHocVien) {
+      if (mode !== "students") return;
       void mutateStudent("POST", values);
       return;
     }
@@ -466,6 +433,43 @@ export default function StudentManagementTable({
     { key, label }: (typeof fields)[number],
     student: StudentItem,
   ) {
+    if (key === "ngayNhapHoc")
+      return (
+        <label key={key}>
+          {label}
+          <input
+            type="date"
+            name={key}
+            value={admissionDate}
+            onChange={(event) => setAdmissionDate(event.target.value)}
+            required={
+              !student.maHocVien || !!trainingDeadlines(student.ngayNhapHoc)
+            }
+          />
+        </label>
+      );
+    if (key === "ngayDuKienTotNghiep" || key === "ngayHetHan")
+      return (
+        <label key={key}>
+          {label}
+          <input
+            type="date"
+            name={key}
+            value={trainingDeadlines(admissionDate)?.[key] || ""}
+            readOnly
+          />
+          <small>
+            Tự tính: ngày nhập học + {key === "ngayHetHan" ? 1460 : 730} ngày
+          </small>
+        </label>
+      );
+    if (key === "thoiGianDaoTao")
+      return (
+        <label key={key}>
+          {label}
+          <input name={key} value="24" readOnly />
+        </label>
+      );
     if (key === "loaiDeTai" || key === "mienBaoVe")
       return (
         <label key={key}>
@@ -521,7 +525,7 @@ export default function StudentManagementTable({
       return (
         <label key={key}>
           {label}
-          <select name={key} defaultValue={student[key] ?? ""}>
+          <select name={key} required defaultValue={student[key] ?? ""}>
             <option value="">Chọn {label.toLocaleLowerCase("vi")}</option>
             {choices.map((choice) => (
               <option key={choice} value={choice}>
@@ -604,40 +608,23 @@ export default function StudentManagementTable({
         </label>
       );
     }
-    if (key === "gioiTinh" || key === "gvHuongDan1" || key === "gvHuongDan2") {
-      const isGender = key === "gioiTinh";
-      const choices = isGender ? ["Nam", "Nữ"] : advisors;
-      const current = student[key] ?? "";
+    if (key === "gioiTinh")
       return (
         <label key={key}>
           {label}
-          <select name={key} defaultValue={current} required={isGender}>
-            <option value="">
-              {isGender ? "Chọn giới tính" : "Chọn giảng viên"}
-            </option>
-            {!isGender && current && (
-              <option value={current}>
-                {current}
-                {choices.includes(current) ? "" : " (đã lưu)"}
-              </option>
-            )}
-            {choices
-              .filter((choice) => isGender || choice !== current)
-              .map((choice) => (
-                <option key={choice} value={choice}>
-                  {choice}
-                </option>
-              ))}
+          <select name={key} defaultValue={student[key] || ""} required>
+            <option value="">Chọn giới tính</option>
+            <option>Nam</option>
+            <option>Nữ</option>
           </select>
         </label>
       );
-    }
     return (
       <label key={key}>
         {label}
         {key === "trangThai" ? (
-          <select name={key} defaultValue={student[key] ?? ""}>
-            {statusChoices(student[key] ?? "")}
+          <select name={key} required defaultValue={student[key] ?? ""}>
+            {statusChoices()}
           </select>
         ) : (
           <input
@@ -722,6 +709,7 @@ export default function StudentManagementTable({
     try {
       const query = new URLSearchParams({
         entity: "students",
+        view: mode,
         search: searchTerm,
         major: majorFilter,
         cohort: cohortFilter,
@@ -738,7 +726,7 @@ export default function StudentManagementTable({
       const url = URL.createObjectURL(await response.blob());
       const link = document.createElement("a");
       link.href = url;
-      link.download = "danh_sach_hoc_vien.xlsx";
+      link.download = pageScope.filename;
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (error) {
@@ -756,16 +744,7 @@ export default function StudentManagementTable({
 
   return (
     <section data-management-page className={styles.management}>
-      <ManagementHeader
-        title={pageTitle}
-        description={
-          mode === "graduation"
-            ? "Theo dõi số, ngày quyết định và kết quả tốt nghiệp theo hồ sơ chính thức."
-            : mode === "language"
-              ? "Theo dõi kết quả công nhận chuẩn ngoại ngữ và căn cứ của từng học viên."
-              : "Tra cứu và quản lý hồ sơ học viên theo ngành, khóa, lớp và trạng thái."
-        }
-      >
+      <ManagementHeader title={pageTitle}>
         <div className={styles.actions}>
           <button
             type="button"
@@ -909,7 +888,7 @@ export default function StudentManagementTable({
       </div>
 
       <div
-        className={styles.sheet}
+        ref={listScrollRef} data-list-scroll className={styles.sheet}
         tabIndex={0}
         role="region"
         aria-label="Bảng danh sách học viên"
@@ -954,7 +933,7 @@ export default function StudentManagementTable({
                         openEditor(student);
                       }}
                     >
-                      Sửa
+                      {pageScope.editLabel}
                     </button>
                     {mode === "students" && (
                       <button
@@ -1023,7 +1002,7 @@ export default function StudentManagementTable({
           >
             <header className={styles.toolbar}>
               <h2 id="student-edit-title">
-                {editing.maHocVien ? "Sửa học viên" : "Thêm học viên"}
+                {editing.maHocVien ? pageScope.editLabel : "Thêm học viên"}
               </h2>
               <button
                 type="button"
@@ -1042,47 +1021,16 @@ export default function StudentManagementTable({
                 học viên.
               </p>
             )}
-            <div className={styles.editFields}>
-              {profileFields.map((field) => renderEditField(field, editing))}
-            </div>
-            <details className={styles.editSection}>
-              <summary>Luận văn / Đề tài</summary>
-              {advisorMessage && (
-                <p className={styles.feedback} role="status">
-                  {advisorMessage}
-                </p>
-              )}
-              <div className={styles.editFields}>
-                {thesisFields
-                  .filter(({ key }) => !graduationKeys.has(key))
-                  .map((field) => renderEditField(field, editing))}
-              </div>
-            </details>
-            <details
-              className={styles.editSection}
-              open={mode === "graduation" || undefined}
-            >
-              <summary>Quyết định và kết quả tốt nghiệp</summary>
-              <div className={styles.editFields}>
-                {graduationFields.map((field) =>
-                  renderEditField(field, editing),
-                )}
-              </div>
-            </details>
-            <details
-              className={styles.editSection}
-              open={mode === "language" || undefined}
-            >
-              <summary>Công nhận chuẩn đầu ra ngoại ngữ</summary>
+            {mode !== "students" && (
               <p className={styles.fieldNote}>
-                Phòng đào tạo ghi nhận theo kết quả chính thức. Duyệt chứng chỉ
-                không tự động công nhận chuẩn đầu ra hoặc chuyển trạng thái tốt
-                nghiệp.
+                {editing.maHocVien} · {editing.hoTen} · {editing.lop}
               </p>
-              <div className={styles.editFields}>
-                {languageFields.map((field) => renderEditField(field, editing))}
-              </div>
-            </details>
+            )}
+            <div className={styles.editFields}>
+              {pageScope.editFields.map((field) =>
+                renderEditField(field, editing),
+              )}
+            </div>
             {message && <p role="alert">{message}</p>}
             <footer data-ui="pagination" className={styles.pagination}>
               <button
@@ -1091,7 +1039,13 @@ export default function StudentManagementTable({
                 className={styles.addButton}
                 disabled={saving}
               >
-                {saving ? "Đang lưu..." : "Lưu học viên"}
+                {saving
+                  ? "Đang lưu..."
+                  : mode === "language"
+                    ? "Lưu kết quả ngoại ngữ"
+                    : mode === "graduation"
+                      ? "Lưu thông tin tốt nghiệp"
+                      : "Lưu hồ sơ"}
               </button>
             </footer>
           </form>
@@ -1107,7 +1061,7 @@ export default function StudentManagementTable({
             aria-labelledby="student-details-title"
           >
             <header className={styles.toolbar}>
-              <h2 id="student-details-title">Thông tin học viên</h2>
+              <h2 id="student-details-title">{pageScope.detailLabel}</h2>
               <div className={styles.actions}>
                 <button
                   type="button"
@@ -1121,7 +1075,7 @@ export default function StudentManagementTable({
                     setSelectedStudent(null);
                   }}
                 >
-                  Sửa hồ sơ
+                  {pageScope.editLabel}
                 </button>
                 <button type="button" onClick={() => setSelectedStudent(null)}>
                   Đóng
@@ -1129,14 +1083,13 @@ export default function StudentManagementTable({
               </div>
             </header>
             <dl>
-              {fields.map(({ key, label }) => (
+              {pageScope.detailFields.map(({ key, label }) => (
                 <div key={key}>
                   <dt>{label}</dt>
                   <dd>{renderValue(selectedStudent, key)}</dd>
                 </div>
               ))}
             </dl>
-            <StudentDocuments studentCode={selectedStudent.maHocVien} />
           </section>
         </div>
       )}

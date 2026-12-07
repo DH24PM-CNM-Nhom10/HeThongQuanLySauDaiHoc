@@ -473,8 +473,8 @@ export default function TrainingOfficeAssignmentContent() {
     () =>
       selectedCourse
         ? classesInAcademicYear.filter((cls) =>
-            courseAppliesToClass(selectedCourse, cls, schoolYear, semester),
-          )
+          courseAppliesToClass(selectedCourse, cls, schoolYear, semester),
+        )
         : [],
     [classesInAcademicYear, selectedCourse, schoolYear, semester],
   );
@@ -512,7 +512,7 @@ export default function TrainingOfficeAssignmentContent() {
           (r) =>
             !summaryFaculty ||
             MAJOR_TO_FACULTY[classByCode.get(r.classCode)?.majorCode ?? ""] ===
-              summaryFaculty,
+            summaryFaculty,
         )
         .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? "")),
     [allAssignments, summaryFaculty, classByCode],
@@ -822,17 +822,10 @@ export default function TrainingOfficeAssignmentContent() {
     >
       <ManagementHeader
         title="Phân công giảng dạy"
-        description="Chọn giảng viên, học phần và lớp để xác nhận phân công giảng dạy."
       />
       {loadError && (
         <div className={styles.error} role="alert">
           {loadError}
-        </div>
-      )}
-      {(catalog.dataWarnings ?? []).length > 0 && (
-        <div className={styles.dataWarning} role="status">
-          <strong>Lưu ý dữ liệu lớp học:</strong>{" "}
-          {catalog.dataWarnings?.join(" ")}
         </div>
       )}
       <div className={styles.twoColumns}>

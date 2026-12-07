@@ -1,6 +1,7 @@
 // UI/components/StudentProfile.tsx
 "use client";
 
+import { trainingDeadlines } from "../../../shared/training-deadlines.cjs";
 import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { DB, type StoredRecord } from "../../lib/db";
@@ -99,41 +100,13 @@ function calculateProgress(student: StoredRecord | null) {
   const isGraduated = trangThai.includes("tốt nghiệp");
   const isOverdue = trangThai.includes("quá hạn");
 
-  const ngayGiaHanVal =
-    student.ngayGiaHan || student.ngay_gia_han || student.NGAY_GIA_HAN;
-  const ngayHetHanVal =
-    ngayGiaHanVal ||
-    student.ngayHetHan ||
-    student.ngay_het_han_dt ||
-    student.NGAY_HET_HAN_DT ||
-    student.thoiHanDaoTao;
   const ngayNhapHocVal =
     student.ngayNhapHoc || student.ngay_nhap_hoc || student.NGAY_NHAP_HOC;
-
-  let startDate = parseExcelOrVNDate(ngayNhapHocVal);
-  let endDate = parseExcelOrVNDate(ngayHetHanVal);
-
-  const maHV = String(
-    student.maHocVien ||
-      student.ma_hoc_vien ||
-      student.masv ||
-      student.mahv ||
-      "",
-  ).toUpperCase();
-  const trinhDo = String(
-    student.trinhDo || student.trinh_do || student.TRINH_DO_DT || "",
-  ).toLowerCase();
-  const isNCS = maHV.startsWith("NCS") || trinhDo.includes("tiến sĩ");
-  const defaultMonths = isNCS ? 48 : 24;
-
-  if (!startDate && !endDate) startDate = new Date("2025-11-06");
-  if (!endDate && startDate) {
-    endDate = new Date(startDate);
-    endDate.setMonth(endDate.getMonth() + defaultMonths);
-  } else if (!startDate && endDate) {
-    startDate = new Date(endDate);
-    startDate.setMonth(startDate.getMonth() - defaultMonths);
-  }
+  const deadlines = trainingDeadlines(ngayNhapHocVal);
+  const startDate = parseExcelOrVNDate(ngayNhapHocVal);
+  const endDate = deadlines
+    ? parseExcelOrVNDate(deadlines.ngayDuKienTotNghiep)
+    : null;
 
   const today = new Date();
 

@@ -3,24 +3,14 @@ import ManagementHeader from "../shared/ManagementHeader";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { studentStatus } from "../../../shared/student-status.cjs";
+import { studentStatus, STUDENT_STATUSES } from "../../../shared/student-status.cjs";
 
 import styles from "./TrainingOverview.module.css";
 
 type Student = Record<string, unknown>;
 type Counts = Record<string, number>;
 
-const statusColumns = [
-  { key: "studying", label: "Đang học" },
-  { key: "graduated", label: "Đã tốt nghiệp" },
-  { key: "overdue", label: "Quá hạn" },
-  { key: "withdrawn", label: "Xóa tên" },
-  { key: "reserved", label: "Bảo lưu" },
-  { key: "paused", label: "Tạm dừng" },
-  { key: "left", label: "Thôi học" },
-  { key: "completed", label: "Hoàn thành" },
-  { key: "other", label: "Chưa xác định / Khác" },
-] as const;
+const statusColumns = STUDENT_STATUSES;
 
 const numberFormat = new Intl.NumberFormat("vi-VN");
 const percentFormat = new Intl.NumberFormat("vi-VN", {
@@ -39,7 +29,8 @@ function summarize(students: Student[]) {
   const totals = emptyCounts();
   for (const student of students) {
     totals.total++;
-    totals[studentStatus(student)]++;
+    const state = studentStatus(student);
+    if (state !== "other") totals[state]++;
   }
 
   return totals;
@@ -106,7 +97,6 @@ function TrainingOverview() {
     <div data-management-page className={styles.dashboard}>
       <ManagementHeader
         title="Báo cáo tổng hợp"
-        description="Theo dõi quy mô và tình hình học tập của học viên thạc sĩ."
       >
         <Link
           data-variant="primary"
@@ -151,8 +141,8 @@ function TrainingOverview() {
             ))}
           </dl>
 
-          <details className={styles.analysis}>
-            <summary>Xem phân tích tỷ lệ học viên</summary>
+          <section className={styles.analysis}>
+            <h3 className="expanded-section-title">Phân tích tỷ lệ học viên</h3>
             <section className={styles.panel} aria-labelledby="status-analysis">
               <h2 id="status-analysis">Tỷ lệ trạng thái học viên</h2>
               <p className={styles.subtitle}>
@@ -191,7 +181,7 @@ function TrainingOverview() {
                 </ul>
               </div>
             </section>
-          </details>
+          </section>
         </>
       )}
     </div>

@@ -1,4 +1,5 @@
 "use client";
+import { useListPageScroll } from "../../lib/use-list-page-scroll";
 import ManagementHeader from "../shared/ManagementHeader";
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
@@ -9,12 +10,15 @@ import { ENTITY_SCHEMAS } from "../../lib/schemas";
 import styles from "../students/StudentManagementTable.module.css";
 import layout from "./TeacherManagement.module.css";
 
-const fields = ENTITY_SCHEMAS.teachers.fields;
+// Keep operational teaching data; personnel reporting fields remain in historical records.
+const fields = ENTITY_SCHEMAS.teachers.fields.filter(({ key }) => ![
+  "donViCapTren", "maNgach", "tenNgach", "quocGiaDaoTao", "maPhanLoaiTT74", "linhVuc", "nhomNganh", "nganh",
+].includes(key));
 type Teacher = Record<string, string>;
 function normalize(record: Record<string, unknown>): Teacher {
   return normalizeTeacher(
     record,
-    fields.map((f) => f.key),
+    ENTITY_SCHEMAS.teachers.fields.map((f) => f.key),
   );
 }
 function TeacherDetails({
@@ -67,34 +71,15 @@ function TeacherEditor({
   useEffect(() => {
     ref.current?.showModal();
   }, []);
-  const [classifications, setClassifications] = useState<any[]>([]),
-    [majors, setMajors] = useState<any[]>([]),
-    [classification, setClassification] = useState(
-      teacher?.maPhanLoaiTT74 || "",
-    );
+  const [majors, setMajors] = useState<any[]>([]);
   useEffect(() => {
     const controller = new AbortController();
-    Promise.all([
-      fetch("/api/training-management?type=classification", {
-        signal: controller.signal,
-      }),
-      fetch("/api/catalogs", { signal: controller.signal }),
-    ])
-      .then(async (responses) => {
-        if (responses.some((r) => !r.ok))
-          throw new Error("Không tải được danh mục chuyên môn.");
-        const [a, b] = await Promise.all(responses.map((r) => r.json()));
-        setClassifications(a.data);
-        setMajors(b.data.filter((r: any) => r.kind === "major"));
-      })
-      .catch((e) => {
-        if (!controller.signal.aborted) setMessage(e.message);
-      });
+    fetch("/api/catalogs", { signal: controller.signal }).then(async response => {
+      if (!response.ok) throw new Error("Không tải được danh mục ngành.");
+      const body = await response.json(); setMajors(body.data.filter((row: any) => row.kind === "major"));
+    }).catch(error => { if (!controller.signal.aborted) setMessage(error.message); });
     return () => controller.abort();
   }, []);
-  const leaf = classifications.find((r) => r.code === classification),
-    group = classifications.find((r) => r.code === leaf?.parentCode),
-    field = classifications.find((r) => r.code === group?.parentCode);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setBusy(true);
@@ -108,7 +93,7 @@ function TeacherEditor({
       const response = await fetch("/api/teachers/manage", {
         method: teacher ? "PUT" : "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...values, previous: teacher }),
+        body: JSON.stringify({ ...teacher, ...values, previous: teacher }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message);
@@ -148,40 +133,7 @@ function TeacherEditor({
           {fields.map(({ key, label }) => (
             <label key={key}>
               {label}
-              {key === "maPhanLoaiTT74" ? (
-                <select
-                  name={key}
-                  value={classification}
-                  onChange={(e) => setClassification(e.target.value)}
-                >
-                  <option value="">Chưa phân loại</option>
-                  {classifications
-                    .filter((r) => r.kind === "major")
-                    .map((r) => (
-                      <option key={r.code} value={r.code}>
-                        {r.code} — {r.name}
-                      </option>
-                    ))}
-                </select>
-              ) : ["linhVuc", "nhomNganh", "nganh"].includes(key) ? (
-                <input
-                  name={key}
-                  readOnly
-                  value={
-                    classification
-                      ? (
-                          {
-                            linhVuc: field?.name,
-                            nhomNganh: group?.name,
-                            nganh: leaf?.name,
-                          } as Record<string, string>
-                        )[key] || ""
-                      : teacher?.maPhanLoaiTT74
-                        ? ""
-                        : teacher?.[key] || ""
-                  }
-                />
-              ) : key === "nganhThamGiaGiangDay" ? (
+              {key === "nganhThamGiaGiangDay" ? (
                 <select
                   multiple
                   name={key}
@@ -213,13 +165,13 @@ function TeacherEditor({
                   defaultValue={
                     key === "ngaySinh"
                       ? dateISO(teacher?.[key]) ||
-                        (/^\d{5}$/.test(teacher?.[key] || "")
-                          ? new Date(
-                              (Number(teacher?.[key]) - 25569) * 86400000,
-                            )
-                              .toISOString()
-                              .slice(0, 10)
-                          : "")
+                      (/^\d{5}$/.test(teacher?.[key] || "")
+                        ? new Date(
+                          (Number(teacher?.[key]) - 25569) * 86400000,
+                        )
+                          .toISOString()
+                          .slice(0, 10)
+                        : "")
                       : teacher?.[key] || ""
                   }
                   required={
@@ -267,6 +219,7 @@ export default function TeacherManagement() {
     [degree, setDegree] = useState(""),
     [rank, setRank] = useState(""),
     [page, setPage] = useState(1);
+  const listScrollRef = useListPageScroll(page, !loading);
   const [editing, setEditing] = useState<Teacher | null>(null),
     [editorOpen, setEditorOpen] = useState(false),
     [deleting, setDeleting] = useState(false);
@@ -364,7 +317,6 @@ export default function TeacherManagement() {
     >
       <ManagementHeader
         title="Quản lý giảng viên"
-        description="Quản lý hồ sơ, đơn vị công tác và chuyên môn của giảng viên."
       >
         <div className={styles.actions}>
           <button
@@ -481,7 +433,7 @@ export default function TeacherManagement() {
         </p>
       )}
       <div
-        className={styles.sheet}
+        ref={listScrollRef} data-list-scroll className={styles.sheet}
         tabIndex={0}
         role="region"
         aria-label="Danh sách giảng viên"

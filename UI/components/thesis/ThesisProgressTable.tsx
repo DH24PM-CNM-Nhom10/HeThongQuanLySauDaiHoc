@@ -1,4 +1,5 @@
 "use client";
+import { useListPageScroll } from "../../lib/use-list-page-scroll";
 import ManagementHeader from "../shared/ManagementHeader";
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
@@ -256,6 +257,7 @@ function ProgressEditor({
                 <>
                   <input
                     type="date"
+                    readOnly={key === "ngayHetHan"}
                     value={dateISO(values[key])}
                     onChange={(event) =>
                       setValues({ ...values, [key]: event.target.value })
@@ -385,6 +387,7 @@ export default function ThesisProgressTable() {
     [stage, setStage] = useState(""),
     [scope, setScope] = useState("all"),
     [page, setPage] = useState(1);
+  const listScrollRef = useListPageScroll(page, !loading);
   const [cohort, setCohort] = useState(""),
     [exporting, setExporting] = useState(false),
     [mode, setMode] = useState<"details" | "edit" | "workflow">("edit");
@@ -641,7 +644,7 @@ export default function ThesisProgressTable() {
           </p>
         </div>
         <div
-          className={styles.scroll}
+          ref={listScrollRef} data-list-scroll className={styles.scroll}
           tabIndex={0}
           role="region"
           aria-label="Bảng tiến độ luận văn"

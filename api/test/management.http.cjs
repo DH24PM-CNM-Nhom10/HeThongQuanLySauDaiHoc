@@ -11,7 +11,12 @@ const fixtureFile=path.join(fixture,'UI/db.json'),seed=JSON.parse(fs.readFileSyn
 let app;
 (async()=>{
  require('reflect-metadata');const {NestFactory}=require('@nestjs/core');const {AppModule}=require(appModule);const {ResponseInterceptor}=require(interceptorModule);app=await NestFactory.create(AppModule,{logger:false});app.useGlobalInterceptors(new ResponseInterceptor());await app.listen(0,'127.0.0.1');const base=await app.getUrl();
- const login=await fetch(base+'/api/student-records/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:'S1',password:'S1'})});assert.equal(login.status,201);const cookie=login.headers.get('set-cookie').split(';')[0];
+ async function loginAndChange(endpoint,username,password){
+   const login=await fetch(base+'/api/'+endpoint+'/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username,password})});assert.equal(login.status,201);const data=await login.json();let cookie=login.headers.get('set-cookie').split(';')[0];
+   if((data.user||data.identity)?.mustChangePassword){const change=await fetch(base+'/api/'+endpoint+'/change-password',{method:'POST',headers:{cookie,'content-type':'application/json'},body:JSON.stringify({currentPassword:password,newPassword:'ChangedFixture123!'})});assert.equal(change.status,201);cookie=change.headers.get('set-cookie').split(';')[0];}
+   return cookie;
+ }
+ const cookie=await loginAndChange('student-records','S1','student1');
  let r=await fetch(base+'/api/student-records/academic-progress',{headers:{cookie}}),data=await r.json();assert.equal(r.status,200);assert.equal(data.configured,false);assert.equal(data.gpa,undefined);
  r=await fetch(base+'/api/student-records/thesis-workflow',{headers:{cookie}});data=await r.json();assert.equal(data.workflow.maHocVien,'S1');assert.equal(data.workflow.revision,0);
  r=await fetch(base+'/api/student-records/thesis-workflow',{method:'POST',headers:{cookie,'content-type':'application/json'},body:JSON.stringify({action:'topic_request',revision:0,title:'Research title',reason:'Request'})});data=await r.json();assert.equal(r.status,201);assert.equal(data.workflow.requests.length,1);
@@ -23,7 +28,7 @@ let app;
  const officeLogin=await fetch(base+'/api/training-office/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:'phongdaotao@agu.edu.vn',password:'phongdaotao'})});assert.equal(officeLogin.status,201);const officeCookie=officeLogin.headers.get('set-cookie').split(';')[0];
  r=await fetch(base+'/api/training-office/assignments',{headers:{cookie:officeCookie}});data=await r.json();assert.equal(r.status,200);assert.equal(data.data.length,1);
  r=await fetch(base+'/api/training-office/catalog',{headers:{cookie:officeCookie}});assert.equal(r.status,200);
- const teacherLogin=await fetch(base+'/api/teacher-auth/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:require('../../shared/teacher-account-username.cjs').nextTeacherUsername('Teacher 1',new Set()),password:'T1'})});assert.equal(teacherLogin.status,201);const teacherCookie=teacherLogin.headers.get('set-cookie').split(';')[0];
+ const teacherCookie=await loginAndChange('teacher-auth',require('../../shared/teacher-account-username.cjs').nextTeacherUsername('Teacher 1',new Set()),'teacher1');
  const assignmentId='aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa';
  r=await fetch(base+'/api/teacher-auth/gradebook/'+assignmentId,{headers:{cookie:teacherCookie}});data=await r.json();assert.equal(r.status,200);assert.equal(data.gradingPolicy.processWeight,.3);assert.equal(data.students.length,1);
  r=await fetch(base+'/api/teacher-auth/gradebook/'+assignmentId,{method:'PUT',headers:{cookie:teacherCookie,'content-type':'application/json'},body:JSON.stringify({revision:data.revision,scores:[{maHocVien:'S1',processScore:8,examScore:9}]})});assert.equal(r.status,200);

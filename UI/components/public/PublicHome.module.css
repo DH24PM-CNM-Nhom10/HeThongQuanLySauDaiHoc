@@ -2,13 +2,13 @@
    nhưng phối màu/xử lý khoảng cách riêng, độc lập hoàn toàn layout Admin. */
 .site {
   --ink: var(--portal-ink);
-  --border: #dce5ec;
+  --border: var(--ui-border);
   --accent: var(--portal-accent);
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background: #f5f7f9;
-  color: #263f53;
+  background: var(--ui-bg);
+  color: var(--ui-ink);
   font: 14px/1.55 "Segoe UI", Arial, system-ui, sans-serif;
 }
 
@@ -26,41 +26,41 @@
 }
 
 .container {
-  width: min(1230px, calc(100% - 36px));
+  width: min(1440px, calc(100% - 32px));
   margin: 0 auto;
 }
 
 /* Nhận diện trường và biểu mẫu đăng nhập cùng nằm trên một hàng. */
 .header {
-  background: #fff;
-  border-bottom: 1px solid #e2eaf0;
+  background: var(--ui-surface);
+  border-bottom: 1px solid var(--ui-border);
 }
 
 .headerInner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 114px;
-  gap: 24px;
+  min-height: 84px;
+  gap: 16px;
   padding: 15px 0;
 }
 
 .identity {
   display: flex;
   align-items: center;
-  gap: 17px;
+  gap: 12px;
   color: var(--ink);
   min-width: 0;
   flex-shrink: 0;
 }
 
 .logoFrame {
-  width: 76px;
-  height: 76px;
-  flex: 0 0 76px;
-  border: 1px solid #e5eaf0;
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+  border: 1px solid var(--ui-border);
   border-radius: 50%;
-  background: #fff;
+  background: var(--ui-surface);
   padding: 3px;
   display: grid;
   place-items: center;
@@ -94,21 +94,21 @@
 }
 
 .identityText strong {
-  color: #123e5e;
-  font-size: 23px;
+  color: var(--ui-ink);
+  font-size: 20px;
   letter-spacing: .2px;
   line-height: 1.22;
 }
 
 .identityText>span {
-  color: #71899b;
+  color: var(--ui-subtle);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.4px;
 }
 
 .identityText small {
-  color: #2d787e;
+  color: var(--ui-primary);
   font-size: 12px;
   font-weight: 800;
   letter-spacing: .4px;
@@ -119,8 +119,8 @@
   display: none;
   border: 1px solid #c9dae4;
   border-radius: 7px;
-  color: #123e5e;
-  background: #f4f8fa;
+  color: var(--ui-ink);
+  background: var(--ui-surface-soft);
   padding: 9px;
   align-items: center;
   justify-content: center;
@@ -213,8 +213,8 @@
   padding: 7px 10px;
   border: 1px solid #bccfdc;
   border-radius: 5px;
-  background: #fff;
-  color: #173a55;
+  background: var(--ui-surface);
+  color: var(--ui-ink);
   font-size: 13px;
   outline: none;
 }
@@ -225,11 +225,11 @@
 }
 
 .loginForm button {
-  height: 36px;
-  padding: 0 16px;
-  color: #fff;
-  background: #165d81;
-  border: 1px solid #155472;
+  height: var(--ui-control-height);
+  padding: 0 12px;
+  color: var(--ui-surface);
+  background: var(--ui-primary);
+  border: 1px solid var(--ui-primary);
   border-radius: 5px;
   font-size: 12px;
   font-weight: 800;
@@ -237,7 +237,7 @@
 }
 
 .loginForm button:hover:not(:disabled) {
-  background: #0b4667;
+  background: var(--ui-primary-hover);
 }
 
 .loginForm button:disabled {
@@ -274,11 +274,11 @@
 }
 
 .welcomeBar strong {
-  color: #12506e;
+  color: var(--ui-primary);
 }
 
 .adminLink {
-  color: #135c85;
+  color: var(--ui-primary);
   font-weight: 750;
 }
 
@@ -302,12 +302,12 @@
 
 .main {
   flex: 1;
-  padding: 24px 0 48px;
+  padding: 16px 0 32px;
 }
 
 .noticePanel,
 .infoPanel {
-  background: #fff;
+  background: var(--ui-surface);
   border: 1px solid var(--border);
   border-radius: 7px;
   overflow: hidden;
@@ -324,12 +324,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 26px;
+  padding: 12px 18px;
   border-bottom: 1px solid #e6edf1;
 }
 
 .noticeHeading h1 {
-  color: #123f60;
+  color: var(--ui-ink);
   font-size: 17px;
   font-weight: 800;
   margin: 0;
@@ -351,16 +351,16 @@
   display: flex;
   justify-content: flex-end;
   border-top: 1px solid #e6ecf1;
-  padding: 13px 26px;
+  padding: 13px 18px;
   color: #6f8392;
   font-size: 12px;
 }
 
 .searchBox {
-  margin: 22px 26px 14px;
+  margin: 16px 18px 14px;
   display: flex;
   align-items: center;
-  border: 1px solid #cedce5;
+  border: 1px solid var(--ui-input-border);
   background: #fbfcfe;
   min-height: 43px;
   padding: 0 12px;
@@ -369,7 +369,7 @@
 
 .searchBox:focus-within {
   border-color: #5292b3;
-  background: #fff;
+  background: var(--ui-surface);
 }
 
 .searchBox input {
@@ -397,7 +397,7 @@
 }
 
 .demoNote {
-  margin: 0 26px 12px;
+  margin: 0 18px 12px;
   background: #fff9eb;
   color: #80632a;
   border-radius: 5px;
@@ -413,8 +413,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  padding: 19px 26px;
+  gap: 14px;
+  padding: 14px 18px;
   border-top: 1px solid #e7edf1;
 }
 
@@ -424,7 +424,7 @@
 
 .featuredNotice {
   border-left: 3px solid #d7aa55;
-  padding-left: 23px;
+  padding-left: 16px;
   background: #fdfdfb;
 }
 
@@ -502,7 +502,7 @@ a.noticeTitle:hover {
 
 .downloadButton {
   color: #236e65;
-  background: #eaf6ef;
+  background: var(--ui-success-soft);
 }
 
 .downloadButton:hover {
@@ -521,7 +521,7 @@ a.noticeTitle:hover {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  padding: 20px;
+  padding: 14px;
   color: #7890a0;
 }
 
@@ -530,7 +530,7 @@ a.noticeTitle:hover {
 }
 
 .infoPanel {
-  padding: 23px 26px;
+  padding: 16px 18px;
 }
 
 .emptyInfo,
@@ -539,7 +539,7 @@ a.noticeTitle:hover {
   border: 1px solid #e0e8ee;
   background: #f9fbfc;
   border-radius: 6px;
-  padding: 23px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -559,7 +559,7 @@ a.noticeTitle:hover {
 }
 
 .infoLinkCard a {
-  color: #1b698a;
+  color: var(--ui-primary);
   font-weight: 750;
 }
 
@@ -567,23 +567,23 @@ a.noticeTitle:hover {
   text-decoration: underline;
 }
 
-.infoContent { display: grid; gap: 16px; color: #34546b; line-height: 1.65; }
-.infoHero { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border-radius: 12px; background: #123f60; }
-.infoHeroText { padding: clamp(22px, 3.2vw, 42px); color: #e7f2fa; align-self: center; }
-.infoContent h1 { color: #fff; font-size: clamp(26px, 3.4vw, 44px); font-weight: 800; line-height: 1.13; margin: 0 0 14px; text-wrap: balance; }
+.infoContent { display: grid; gap: 12px; color: #34546b; line-height: 1.65; }
+.infoHero { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border-radius: var(--ui-radius); background: var(--ui-ink); }
+.infoHeroText { padding: clamp(16px, 3.2vw, 28px); color: #e7f2fa; align-self: center; }
+.infoContent h1 { color: var(--ui-surface); font-size: clamp(26px, 3.4vw, 44px); font-weight: 800; line-height: 1.13; margin: 0 0 14px; text-wrap: balance; }
 .infoContent h2 { display: flex; align-items: center; gap: 10px; color: #225371; font-size: 17px; font-weight: 750; margin: 0; }
-.infoContent h2 svg { flex: 0 0 auto; width: 22px; color: #147187; }
+.infoContent h2 svg { flex: 0 0 auto; width: 22px; color: var(--ui-primary); }
 .infoContent p, .infoContent address { margin: 0; font-size: 14px; font-style: normal; }
-.infoContent a { color: #1b698a; font-weight: 750; text-decoration: underline; overflow-wrap: anywhere; }
+.infoContent a { color: var(--ui-primary); font-weight: 750; text-decoration: underline; overflow-wrap: anywhere; }
 .infoContent a:focus-visible { outline: 3px solid #55aeca; outline-offset: 3px; }
-.infoContent a.infoAction { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 18px; padding: 8px 14px; border-radius: 6px; background: #fff; color: #123f60; text-decoration: none; }
+.infoContent a.infoAction { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 12px; padding: 8px 14px; border-radius: 6px; background: var(--ui-surface); color: var(--ui-ink); text-decoration: none; }
 .infoContent a.infoAction:hover { background: #dceff7; }
 .infoPhoto { position: relative; min-height: 250px; margin: 0; background: #1b516d; }
 .infoPhoto img { object-fit: cover; }
 .infoPhoto figcaption { position: absolute; right: 10px; bottom: 10px; padding: 3px 8px; border-radius: 4px; background: #102c40eb; font-size: 11px; }
-.infoPhoto figcaption a { color: #fff; }
-.infoGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
-.infoGrid .infoLinkCard { max-width: none; background: #fff; box-shadow: 0 2px 12px #153e5a0a; }
+.infoPhoto figcaption a { color: var(--ui-surface); }
+.infoGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+.infoGrid .infoLinkCard { max-width: none; background: var(--ui-surface); box-shadow: 0 2px 12px #153e5a0a; }
 .infoGrid .infoLinkCard:hover { border-color: #a4c5d4; }
 @media (max-width: 760px) {
   .infoHero { grid-template-columns: 1fr; }
@@ -604,7 +604,7 @@ a.noticeTitle:hover {
   to { opacity: 1; }
 }
 .footer {
-  background: #173d5a;
+  background: var(--ui-ink);
   color: #c9dfe9;
 }
 
@@ -612,8 +612,8 @@ a.noticeTitle:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  min-height: 89px;
+  gap: 14px;
+  min-height: 64px;
 }
 
 .footerInner>div {
@@ -622,7 +622,7 @@ a.noticeTitle:hover {
 }
 
 .footerInner strong {
-  color: #fff;
+  color: var(--ui-surface);
   font-size: 12px;
 }
 
@@ -793,11 +793,11 @@ a.noticeTitle:hover {
   }
 
   .main {
-    padding: 17px 0 31px;
+    padding: 12px 0 31px;
   }
 
   .noticeHeading {
-    padding: 12px 16px;
+    padding: 12px 12px;
     flex-wrap: wrap;
   }
 
@@ -806,7 +806,7 @@ a.noticeTitle:hover {
   }
 
   .noticeItem {
-    padding: 17px 16px;
+    padding: 12px 12px;
     flex-wrap: wrap;
     gap: 10px;
   }
@@ -821,23 +821,23 @@ a.noticeTitle:hover {
   }
 
   .searchBox {
-    margin: 16px;
+    margin: 12px;
   }
 
   .demoNote {
-    margin: 0 16px 12px;
+    margin: 0 12px 12px;
   }
 
   .noticeFooter {
-    padding: 13px 16px;
+    padding: 13px 12px;
   }
 
   .infoPanel {
-    padding: 16px;
+    padding: 12px;
   }
 
   .footerInner {
-    padding: 18px 0;
+    padding: 12px 0;
     flex-direction: column;
     align-items: flex-start;
     gap: 5px;
@@ -884,8 +884,8 @@ a.noticeTitle:hover {
     max-width: none;
     margin-left: 0;
     margin-right: 0;
-    padding-left: max(18px, calc((100vw - 1230px) / 2));
-    padding-right: 24px;
+    padding-left: max(12px, calc((100vw - 1230px) / 2));
+    padding-right: 16px;
   }
 
   .headerAccount {
@@ -921,16 +921,16 @@ a.noticeTitle:hover {
 
 .officeNoticeDetail {
   background: white;
-  padding: 24px;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  margin-bottom: 20px;
+  padding: 16px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  margin-bottom: 14px;
 }
 
 .officeNoticeContent {
   white-space: pre-wrap;
   line-height: 1.8;
-  margin: 16px 0;
+  margin: 12px 0;
 }
 
 .officeNoticePagination {
@@ -938,11 +938,11 @@ a.noticeTitle:hover {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  margin-top: 20px;
+  margin-top: 14px;
 }
 
 .officeNoticePagination button {
-  padding: 8px 16px;
+  padding: 8px 12px;
   border: 1px solid #d1d5db;
   border-radius: 6px;
   cursor: pointer;
@@ -953,5 +953,14 @@ a.noticeTitle:hover {
   cursor: not-allowed;
 }
 
-.sessionPlaceholder { min-height: 74px; min-width: min(320px,100%); display: flex; align-items: center; gap: 12px; color: #5a6d80; font-size: 13px; }
-.sessionPlaceholder button { padding: 8px 12px; border: 1px solid #c3d1dd; border-radius: 5px; background: #fff; color: #1757b8; cursor: pointer; }
+.sessionPlaceholder { min-height: 74px; min-width: min(320px,100%); display: flex; align-items: center; gap: 12px; color: var(--ui-muted); font-size: 13px; }
+.sessionPlaceholder button { padding: 8px 12px; border: 1px solid var(--ui-input-border); border-radius: 5px; background: var(--ui-surface); color: var(--ui-primary); cursor: pointer; }
+
+.noticeCategories { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 18px 12px; }
+.noticeCategories button { border: 1px solid var(--ui-border); border-radius: 5px; padding: 8px 12px; background: var(--ui-surface); color: #31506a; cursor: pointer; font: inherit; }
+.noticeCategories button[aria-pressed="true"] { background: var(--ui-primary); border-color: var(--ui-primary); color: var(--ui-surface); }
+.noticeDetail { margin-top: 14px; }
+.noticeDetail h1 { font-size: clamp(22px, 3vw, 30px); line-height: 1.4; overflow-wrap: anywhere; }
+.noticeDetail .officeNoticeContent { overflow-wrap: anywhere; }
+
+.noticeDetailPanel { padding: clamp(12px, 3vw, 20px); }

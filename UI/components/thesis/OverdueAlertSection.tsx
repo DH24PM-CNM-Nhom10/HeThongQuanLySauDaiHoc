@@ -1,4 +1,5 @@
 "use client";
+import { useListPageScroll } from "../../lib/use-list-page-scroll";
 
 import { useState, useEffect, useMemo } from "react";
 import { DB } from "../../lib/db";
@@ -87,6 +88,7 @@ export default function OverdueAlertSection() {
   const [loading, setLoading] = useState(true);
 
   const [currentPage, setCurrentPage] = useState<number>(1);
+  const listScrollRef = useListPageScroll(currentPage, !loading);
   const pageSize = 10;
 
   useEffect(() => {
@@ -197,7 +199,7 @@ export default function OverdueAlertSection() {
           </div>
         </div>
 
-        <div style={{ overflowX: "auto" }} tabIndex={0} role="region" aria-label="Bảng dữ liệu">
+        <div ref={listScrollRef} data-list-scroll style={{ overflowX: "auto" }} tabIndex={0} role="region" aria-label="Bảng dữ liệu">
           <table className="excel-grid" data-grid="excel" style={{ width: "100%", tableLayout: "fixed", borderCollapse: "collapse", fontSize: "14px", textAlign: "left", minWidth: "1050px" }}>
             <colgroup>
               <col style={{ width: "15%" }} />

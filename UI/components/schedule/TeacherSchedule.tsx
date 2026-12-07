@@ -115,12 +115,12 @@ export default function TeacherSchedule({ audience = "teacher" }: { audience?: "
         <button type="button" onClick={() => shiftWeek(7)}>Tuần sau</button>
       </div>
       {visibleLessons === 0 && <p className={styles.notice} role="status">{isStudent ? "Chưa có lịch học theo tiết trong tuần này." : "Chưa có lịch giảng dạy theo tiết trong tuần này."}</p>}
-      {unplaced.length > 0 && <details className={styles.pending}>
-        <summary>Học phần đang chờ cập nhật thứ / tiết ({unplaced.length})</summary>
+      {unplaced.length > 0 && <section className={styles.pending}>
+        <h3 className="expanded-section-title">Học phần đang chờ cập nhật thứ / tiết ({unplaced.length})</h3>
         <ul>{unplaced.map(row => <li key={row.id}><strong>{row.courseName}</strong> · {row.classCode}
           {row.time ? " · " + row.time : " · Chưa xếp lịch"}
           {row.room ? " · Phòng " + row.room : ""}</li>)}</ul>
-      </details>}
+      </section>}
     </>}
   </section>;
 }

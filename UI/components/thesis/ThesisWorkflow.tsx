@@ -165,10 +165,10 @@ export default function ThesisWorkflow({
               {data.workflow.council.decision}
             </p>
           )}
-          <details className={styles.editSection}>
-            <summary>
+          <section className={styles.editSection}>
+            <h3 className="expanded-section-title">
               {manager ? "Ghi nhận đề nghị của học viên" : "Gửi đề nghị mới"}
-            </summary>
+            </h3>
             <form
               onSubmit={(e) => submit(e, kind + "_request")}
               className={styles.editFields}
@@ -201,7 +201,7 @@ export default function ThesisWorkflow({
               </label>
               <button disabled={busy}>Gửi đề nghị</button>
             </form>
-          </details>
+          </section>
           <div
             className={styles.sheet}
             tabIndex={0}

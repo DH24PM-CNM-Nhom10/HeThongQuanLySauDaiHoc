@@ -1,2 +1,2 @@
-import TrainingManagement from '../../../components/training-office/TrainingManagement';
-export default function Page(){return <TrainingManagement mode="classification"/>;}
+import {redirect} from "next/navigation";
+export default function Page(){redirect("/phong-dao-tao");}

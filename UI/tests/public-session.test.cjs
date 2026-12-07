@@ -5,8 +5,11 @@ const source=fs.readFileSync(path.join(__dirname,'../components/public/PublicHom
 function render(session,page) {
  const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText;
  const module={exports:{}};
- const mocks={react:{useEffect(){},useState:v=>[v,()=>{}],useMemo:fn=>fn()},'next/navigation':{useRouter:()=>({})},'../auth/SessionContext':{useSession:()=>session}};
- vm.runInThisContext(`(function(require,module,exports){${code}\n})`)(name=>mocks[name]||(name.startsWith('.')?{default:()=>null}:require(name)),module,module.exports);
+ const categoryModule={exports:{}};
+ const categoryCode=ts.transpileModule(fs.readFileSync(path.join(__dirname,'../lib/notice-categories.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+ vm.runInNewContext(categoryCode,{exports:categoryModule.exports});
+ const mocks={'../../lib/use-list-page-scroll':{useListPageScroll:()=>({current:null})},react:{useEffect(){},useState:v=>[v,()=>{}],useMemo:fn=>fn()},'next/navigation':{useRouter:()=>({})},'../auth/SessionContext':{useSession:()=>session}};
+ vm.runInThisContext(`(function(require,module,exports){${code}\n})`)(name=>name==='../../lib/notice-categories'?categoryModule.exports:mocks[name]||(name.startsWith('.')?{default:()=>null}:require(name)),module,module.exports);
  return module.exports.default({page});
 }
 function containsLogin(node) {

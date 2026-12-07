@@ -14,3 +14,6 @@ export function provisionProfileAccount(
   actor: string,
   saveProfile: () => void,
 ): { username: string };
+
+export function studentAccountBlocked(profile: Record<string, any>): boolean;
+export function syncStudentAccountStatus<T>(store: Record<string, any>, saveProfile?: () => T): T;

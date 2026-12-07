@@ -1,4 +1,9 @@
 "use client";
+import {
+  noticeCategories,
+  noticeCategory,
+  type NoticeCategory,
+} from "../../lib/notice-categories";
 import ManagementHeader from "../shared/ManagementHeader";
 
 import {
@@ -13,6 +18,7 @@ import styles from "../../app/admin/thong-bao/ThongBaoAdmin.module.css";
 
 type Notice = {
   ma_thong_bao: number;
+  loai: NoticeCategory;
   tieu_de: string;
   noi_dung: string;
   ten_file: string;
@@ -23,9 +29,10 @@ type Notice = {
 
 type Draft = Pick<
   Notice,
-  "tieu_de" | "noi_dung" | "ten_file" | "duong_dan_file" | "trang_thai"
+  "tieu_de" | "noi_dung" | "ten_file" | "duong_dan_file" | "trang_thai" | "loai"
 >;
 const EMPTY: Draft = {
+  loai: "khac",
   tieu_de: "",
   noi_dung: "",
   ten_file: "",
@@ -51,13 +58,13 @@ export default function QuanLyThongBao() {
   const [success, setSuccess] = useState("");
   const [filter, setFilter] = useState("");
   const [status, setStatus] = useState<"all" | "nhap" | "da_dang">("all");
+  const [category, setCategory] = useState<"all" | NoticeCategory>("all");
   const [editingId, setEditingId] = useState<number | null>(null);
   const [draft, setDraft] = useState<Draft>({ ...EMPTY });
   const [uploading, setUploading] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
 
   const reload = useCallback(async () => {
-    setBusy(true);
     try {
       const response = await fetch("/api/thong-bao?admin=1", {
         cache: "no-store",
@@ -80,7 +87,8 @@ export default function QuanLyThongBao() {
   }, []);
 
   useEffect(() => {
-    void reload();
+    const timer = window.setTimeout(() => void reload(), 0);
+    return () => window.clearTimeout(timer);
   }, [reload]);
   const shown = useMemo(
     () =>
@@ -88,13 +96,14 @@ export default function QuanLyThongBao() {
         const query = filter.toLocaleLowerCase("vi").trim();
         return (
           (status === "all" || item.trang_thai === status) &&
+          (category === "all" || noticeCategory(item.loai) === category) &&
           (!query ||
             `${item.tieu_de} ${item.noi_dung}`
               .toLocaleLowerCase("vi")
               .includes(query))
         );
       }),
-    [items, status, filter],
+    [items, status, filter, category],
   );
   const published = items.filter((x) => x.trang_thai === "da_dang").length;
   const drafts = items.length - published;
@@ -109,6 +118,7 @@ export default function QuanLyThongBao() {
   const startEdit = (item: Notice) => {
     setEditingId(item.ma_thong_bao);
     setDraft({
+      loai: noticeCategory(item.loai),
       tieu_de: item.tieu_de,
       noi_dung: item.noi_dung || "",
       ten_file: item.ten_file || "",
@@ -231,7 +241,11 @@ export default function QuanLyThongBao() {
         </div>
       </ManagementHeader>
 
-      <section data-ui="metrics" className={styles.metrics} aria-label="Thống kê thông báo">
+      <section
+        data-ui="metrics"
+        className={styles.metrics}
+        aria-label="Thống kê thông báo"
+      >
         <div className={styles.metric}>
           <span>Tổng thông báo</span>
           <strong>{items.length}</strong>
@@ -277,6 +291,24 @@ export default function QuanLyThongBao() {
             </button>
           </div>
           <form onSubmit={save} className={styles.form}>
+            <label>
+              Loại thông báo
+              <select
+                value={draft.loai}
+                onChange={(event) =>
+                  setDraft({
+                    ...draft,
+                    loai: event.target.value as NoticeCategory,
+                  })
+                }
+              >
+                {Object.entries(noticeCategories).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
             <label>
               Tiêu đề thông báo <span className={styles.required}>*</span>
               <input
@@ -385,12 +417,29 @@ export default function QuanLyThongBao() {
           <button
             className={styles.textButton}
             type="button"
-            onClick={() => void reload()}
+            onClick={() => {
+              setBusy(true);
+              void reload();
+            }}
           >
             Làm mới
           </button>
         </div>
         <div data-ui="filters" className={styles.toolbar}>
+          <select
+            aria-label="Lọc loại thông báo"
+            value={category}
+            onChange={(event) =>
+              setCategory(event.target.value as typeof category)
+            }
+          >
+            <option value="all">Tất cả loại tin</option>
+            {Object.entries(noticeCategories).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
           <input
             aria-label="Tìm thông báo"
             type="search"
@@ -418,6 +467,7 @@ export default function QuanLyThongBao() {
             <thead>
               <tr>
                 <th>THÔNG BÁO</th>
+                <th>LOẠI TIN</th>
                 <th>NGÀY ĐĂNG</th>
                 <th>TRẠNG THÁI</th>
                 <th>THAO TÁC</th>
@@ -428,7 +478,7 @@ export default function QuanLyThongBao() {
                 shown.map((item) => (
                   <tr key={item.ma_thong_bao}>
                     <td>
-                      <strong>{item.tieu_de}</strong>
+                      <strong>{item.trang_thai === "da_dang" ? <Link href={"/thong-bao/" + item.ma_thong_bao}>{item.tieu_de}</Link> : item.tieu_de}</strong>
                       <small>
                         {item.ten_file ||
                           (item.noi_dung
@@ -436,6 +486,7 @@ export default function QuanLyThongBao() {
                             : "Không có tệp đính kèm")}
                       </small>
                     </td>
+                    <td>{noticeCategories[noticeCategory(item.loai)]}</td>
                     <td className={styles.date}>
                       {formatDate(item.ngay_dang)}
                     </td>

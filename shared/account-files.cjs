@@ -3,6 +3,7 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const { projectRoot } = require("./system-store.cjs");
 const files = {
+  admin: ".admin-accounts.local.json",
   student: ".student-accounts.local.json",
   teacher: ".teacher-accounts.local.json",
   training_office: ".training-office-account.local.json",
@@ -41,7 +42,9 @@ function readAccounts(role) {
   snapshots.set(rows, source);
   return rows;
 }
+let lockDepth = 0;
 function locked(operation) {
+  if (lockDepth) return operation();
   const folder = path.join(projectRoot(), "api");
   fs.mkdirSync(folder, { recursive: true });
   const lock = path.join(folder, ".accounts-write.lock");
@@ -53,8 +56,10 @@ function locked(operation) {
     throw e;
   }
   try {
+    lockDepth++;
     return operation();
   } finally {
+    lockDepth--;
     fs.rmdirSync(lock);
   }
 }
@@ -98,6 +103,38 @@ function teacherInitialPassword(name) {
     .toLowerCase()
     .replace(/[^a-z0-9]/g, "");
 }
+function studentAccountBlocked(profile) {
+  const legacy = String(profile.trangThai || profile.trang_thai || "").trim().normalize("NFC").toLowerCase();
+  return require("./student-status.cjs").studentStatus(profile) === "graduated" ||
+    ["thôi học", "bỏ học", "xóa tên", "xoá tên"].includes(legacy);
+}
+// Keep account and profile writes together; never automatically reopen an account.
+function syncStudentAccountStatus(store, saveProfile = () => {}) {
+  if (!fs.existsSync(file("student"))) return saveProfile();
+  return locked(() => {
+    const rows = readAccounts("student");
+    const before = JSON.parse(JSON.stringify(rows));
+    const blocked = new Set((store.students || []).filter(studentAccountBlocked).map(p => String(p.maHocVien || p.ma_hoc_vien || p.MA_HOC_VIEN || "").trim().toLowerCase()));
+    let changed = false;
+    for (const row of rows) {
+      if (row.active && blocked.has(String(row.maHocVien).trim().toLowerCase())) {
+        row.active = false;
+        row.sessionVersion = (row.sessionVersion || 0) + 1;
+        row.revision = (row.revision || 0) + 1;
+        row.updatedAt = new Date().toISOString();
+        row.updatedBy = "student-status";
+        row.managementHistory = [...(row.managementHistory || []), {action:"auto-lock-student-status", actor:"system", at:row.updatedAt}];
+        changed = true;
+      }
+    }
+    if (changed) commit("student", rows);
+    try { return saveProfile(); }
+    catch (error) {
+      if (changed) { rows.splice(0, rows.length, ...before); commit("student", rows); }
+      throw error;
+    }
+  });
+}
 // Account writes remain locked until the profile is saved or the account is rolled back.
 function provisionProfileAccount(role, profile, store, actor, saveProfile) {
   if (!["student", "teacher"].includes(role))
@@ -110,8 +147,12 @@ function provisionProfileAccount(role, profile, store, actor, saveProfile) {
     code = String(
       (role === "student" ? profile.maHocVien : profile.shcc) ?? "",
     ).trim();
-  const password =
-    role === "student" ? code : teacherInitialPassword(profile.hoten);
+  const name = String(
+    role === "student"
+      ? profile.hoTen || profile.ho_ten || profile.HO_TEN
+      : profile.hoten || profile.hoTen,
+  ).trim();
+  const password = teacherInitialPassword(name);
   if (
     !/^[a-z0-9][a-z0-9._+@-]{2,199}$/.test(email) ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
@@ -130,7 +171,7 @@ function provisionProfileAccount(role, profile, store, actor, saveProfile) {
     throw new Error("Email trùng tài khoản quản trị.");
   return locked(() => {
     const rows = readAccounts(role);
-    for (const group of ["student", "teacher", "training_office"]) {
+    for (const group of ["admin", "student", "teacher", "training_office"]) {
       if (
         readAccounts(group).some(
           (a) =>
@@ -170,10 +211,10 @@ function provisionProfileAccount(role, profile, store, actor, saveProfile) {
     const row = {
       username: email,
       passwordHash: hashPassword(password),
-      active: true,
+      active: role !== "student" || !studentAccountBlocked(profile),
       sessionVersion: 0,
       revision: 0,
-      mustChangePassword: false,
+      mustChangePassword: true,
       createdAt: now,
       createdBy: actor,
       updatedAt: now,
@@ -196,6 +237,8 @@ function provisionProfileAccount(role, profile, store, actor, saveProfile) {
   });
 }
 module.exports = {
+  studentAccountBlocked,
+  syncStudentAccountStatus,
   readAccounts,
   writeAccounts,
   mutateAccounts,

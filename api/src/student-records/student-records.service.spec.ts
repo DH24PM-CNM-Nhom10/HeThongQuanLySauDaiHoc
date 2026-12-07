@@ -33,20 +33,21 @@ describe('Đăng nhập và đổi mật khẩu học viên', () => {
     else process.env.STUDENT_DEMO_AUTH_SECRET = oldSecret;
     fs.rmSync(root, { recursive: true, force: true });
   });
-  it('uses the student code as username and the one-time initial password', () => {
+  it('uses the normalized full name as initial password and requires a change', () => {
     const service = new StudentRecordsService();
-    const result = service.login('s001', 'S001', 'fixture');
+    const result = service.login('learner@example.edu.vn', 'hocvien', 'fixture');
     expect(result.user.maHocVien).toBe('S001');
-    expect(result.user.mustChangePassword).toBe(false);
+    expect(result.user.mustChangePassword).toBe(true);
     const req = { headers: { cookie: service.cookieName() + '=' + result.session } } as Request;
     expect(service.fromRequest(req, true).maHocVien).toBe('S001');
-    expect(service.fromRequest(req).maHocVien).toBe('S001');
+    expect(() => service.fromRequest(req)).toThrow(UnauthorizedException);
   });
-  it('allows an optional password change and invalidates the old session', () => {
+  it('requires the initial password change and invalidates the old session', () => {
     const service = new StudentRecordsService();
-    const first = service.login('S001', 'S001', 'fixture');
+    const first = service.login('S001', 'hocvien', 'fixture');
     const oldRequest = { headers: { cookie: service.cookieName() + '=' + first.session } } as Request;
-    const changed = service.changePassword(oldRequest, 'S001', 'NewSecurePass123');
+    expect(() => service.fromRequest(oldRequest)).toThrow(UnauthorizedException);
+    const changed = service.changePassword(oldRequest, 'hocvien', 'NewSecurePass123');
     const newRequest = { headers: { cookie: service.cookieName() + '=' + changed.session } } as Request;
 
     expect(changed.user.mustChangePassword).toBe(false);
@@ -56,19 +57,19 @@ describe('Đăng nhập và đổi mật khẩu học viên', () => {
   });
   it('allows existing accounts with the former first-login flag to access their profile', () => {
     const service = new StudentRecordsService();
-    const first = service.login('S001', 'S001', 'fixture');
+    const first = service.login('S001', 'hocvien', 'fixture');
     const file = path.join(root, 'api', '.student-accounts.local.json');
     const accounts = JSON.parse(fs.readFileSync(file, 'utf8'));
     accounts[0].mustChangePassword = true;
     fs.writeFileSync(file, JSON.stringify(accounts));
     const req = { headers: { cookie: service.cookieName() + '=' + first.session } } as Request;
-    expect(service.fromRequest(req).mustChangePassword).toBe(false);
-    expect(service.login('S001', 'S001', 'fixture').user.mustChangePassword).toBe(false);
+    expect(service.fromRequest(req, true).mustChangePassword).toBe(true);
+    expect(service.login('S001', 'hocvien', 'fixture').user.mustChangePassword).toBe(true);
     expect(() => service.changePassword(req, 'wrong', 'NewSecurePass123')).toThrow(UnauthorizedException);
   });
   it.each(['learner@example.edu.vn', 'S001@agu.edu.vn', 's001@student.agu.edu.vn'])(
     'accepts the student email alias %s', username => {
-      expect(new StudentRecordsService().login(username, 'S001', 'fixture').user.maHocVien).toBe('S001');
+      expect(new StudentRecordsService().login(username, 'hocvien', 'fixture').user.maHocVien).toBe('S001');
     },
   );
   it('refuses a wrong initial password', () => {
@@ -80,6 +81,18 @@ describe('Đăng nhập và đổi mật khẩu học viên', () => {
     fs.writeFileSync(path.join(root, 'UI/db.json'), JSON.stringify({
       students: [{ MA_HOC_VIEN: 'S002', HO_TEN: 'Thiếu giấy tờ' }],
     }));
-    expect(new StudentRecordsService().login('S002', 'S002', 'fixture').user.mustChangePassword).toBe(false);
+    expect(new StudentRecordsService().login('S002', 'thieugiayto', 'fixture').user.mustChangePassword).toBe(true);
   });
+  it.each(['Đã tốt nghiệp', 'Thôi học', 'Xóa tên', 'Xoá tên'])('blocks login and existing sessions for %s', status => {
+    const service = new StudentRecordsService();
+    const first = service.login('S001', 'hocvien', 'fixture');
+    const req = {headers:{cookie:service.cookieName()+'='+first.session}} as Request;
+    const file = path.join(root,'UI/db.json');
+    const store = JSON.parse(fs.readFileSync(file,'utf8'));
+    store.students[0].trangThai = status;
+    fs.writeFileSync(file,JSON.stringify(store));
+    expect(() => service.login('S001','hocvien','other')).toThrow(UnauthorizedException);
+    expect(() => service.fromRequest(req)).toThrow(UnauthorizedException);
+  });
+
 });

@@ -1,0 +1,94 @@
+.search {
+  width: min(100%, 440px);
+  margin-block: 12px;
+}
+.types {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.types .typeCard {
+  display: grid;
+  gap: 8px;
+  min-height: 120px;
+  padding: 16px;
+  text-align: left;
+  border: 1px solid var(--ui-border);
+  background: var(--ui-surface);
+}
+.types .typeCard:hover {
+  border-color: var(--ui-primary);
+  background: var(--ui-primary-soft);
+}
+.typeCard strong {
+  color: var(--ui-ink);
+  font-size: 15px;
+}
+.typeCard span {
+  color: var(--ui-primary);
+}
+.typeCard small {
+  color: var(--ui-muted);
+}
+.filters {
+  margin-block: 16px;
+  display: grid;
+  gap: 12px;
+}
+.stages {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.stages button[aria-pressed="true"] {
+  background: var(--ui-primary);
+  border-color: var(--ui-primary);
+  color: white;
+}
+.filters > input {
+  width: min(100%, 520px);
+}
+.filters summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--ui-primary);
+  padding-block: 5px;
+}
+.advanced {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.advanced label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+}
+.advanced :is(select, input) {
+  width: 100%;
+}
+.scroll {
+  margin-top: 12px;
+  max-height: 65dvh;
+  overflow: auto;
+}
+.scroll table {
+  white-space: nowrap;
+}
+.empty {
+  padding: 28px;
+  text-align: center;
+  color: var(--ui-muted);
+}
+@media (max-width: 850px) {
+  .advanced {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .advanced {
+    grid-template-columns: 1fr;
+  }
+}

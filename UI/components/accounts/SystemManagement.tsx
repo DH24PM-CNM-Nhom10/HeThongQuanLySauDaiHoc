@@ -1,4 +1,5 @@
 "use client";
+import { useListPageScroll } from "../../lib/use-list-page-scroll";
 import ManagementHeader from "../shared/ManagementHeader";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -26,6 +27,7 @@ export default function SystemManagement({
     [refresh, setRefresh] = useState(0),
     [loading, setLoading] = useState(true),
     [error, setError] = useState("");
+  const listScrollRef = useListPageScroll(page, !loading);
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
@@ -66,11 +68,7 @@ export default function SystemManagement({
     <section data-management-page className={styles.root}>
       <ManagementHeader
         title={history ? "Nhật ký hệ thống" : "Tổng quan hệ thống"}
-        description={
-          history
-            ? "Tra cứu lịch sử thao tác và người thực hiện trong hệ thống."
-            : "Theo dõi tình trạng tài khoản và truy cập các chức năng quản trị."
-        }
+
       >
         <button onClick={() => setRefresh((v) => v + 1)}>Tải lại</button>
       </ManagementHeader>
@@ -96,7 +94,7 @@ export default function SystemManagement({
             <span>{total} thao tác</span>
           </div>
           <div
-            className={styles.scroll}
+            ref={listScrollRef} data-list-scroll className={styles.scroll}
             role="region"
             tabIndex={0}
             aria-label="Nhật ký hệ thống"
@@ -179,8 +177,8 @@ export default function SystemManagement({
               </div>
             ))}
           </dl>
-          <details className={styles.overviewDetails}>
-            <summary>Xem chi tiết theo nhóm tài khoản</summary>
+          <section className={styles.overviewDetails}>
+            <h3 className="expanded-section-title">Chi tiết theo nhóm tài khoản</h3>
             <div
               className={styles.scroll}
               role="region"
@@ -203,9 +201,11 @@ export default function SystemManagement({
                       <td>
                         {g.role === "training_office"
                           ? "Phòng đào tạo"
-                          : g.role === "teacher"
-                            ? "Giảng viên"
-                            : "Học viên"}
+                          : g.role === "admin"
+                            ? "Admin"
+                            : g.role === "teacher"
+                              ? "Giảng viên"
+                              : "Học viên"}
                       </td>
                       <td>{g.total}</td>
                       <td>{g.active}</td>
@@ -220,9 +220,9 @@ export default function SystemManagement({
                 </tbody>
               </table>
             </div>
-          </details>
+          </section>
           <p data-ui="quick-links">
-            <Link href="/admin/tai-khoan">Quản lý tài khoản Phòng đào tạo</Link>
+            <Link href="/admin/tai-khoan">Quản lý người dùng và tài khoản</Link>
             <Link href="/admin/nhat-ky">Xem nhật ký hệ thống</Link>
           </p>
         </>

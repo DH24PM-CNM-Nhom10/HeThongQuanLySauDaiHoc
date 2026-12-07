@@ -2,14 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { studentStatus } from "../../../shared/student-status.cjs";
-import Link from "next/link";
 import { type StoredRecord } from "../../lib/db";
 import styles from "./StudentPortalContent.module.css";
-import ThesisWorkflow from '../thesis/ThesisWorkflow';
-import StudentDocuments from "./StudentDocuments";
-import StudentContactForm from "./StudentContactForm";
 import { studentCohort } from "../../../shared/student-profile.cjs";
-import ChangePasswordForm from "../auth/ChangePasswordForm";
 import TeacherSchedule from "../schedule/TeacherSchedule";
 
 export type StudentSection = "profile" | "schedule" | "grades" | "progress";
@@ -174,7 +169,6 @@ export default function StudentPortalContent({ section }: { section: StudentSect
     {!ready ? <div className={styles.loading}>Đang tải dữ liệu học viên...</div> : !user || user.role !== "student" ?
       <Empty title="Chức năng dành cho học viên" description="Vui lòng đăng nhập bằng tài khoản học viên để xem thông tin học tập."/> :
       <>
-        {section !== "grades" && <div className={styles.studentBar}><span><strong>{textVal(student,"hoTen","ho_ten") || user.hoTen || "Học viên"}</strong><small>Mã học viên: {code || "Chưa xác định"}</small></span></div>}
         {section === "profile" && (student ? <div className={styles.gridFields}>
           <Field label="Họ và tên" value={textVal(student,"hoTen","ho_ten")}/>
           <Field label="Mã học viên" value={code}/>
@@ -191,19 +185,12 @@ export default function StudentPortalContent({ section }: { section: StudentSect
           <Field label="Khóa đào tạo" value={studentCohort(student)}/>
           <Field label="Hình thức đào tạo" value={textVal(student,'hinhThucDaoTao')}/>
           <Field label="Thời gian đào tạo dự kiến" value={student.thoiGianDaoTao ? String(student.thoiGianDaoTao) + ' tháng' : ''}/>
-          <Field label="Ngày dự kiến hoàn thành" value={formatDate(textVal(student,'ngayDuKienTotNghiep'))}/>
-          <Field label="Thời hạn đào tạo tối đa" value={formatDate(textVal(student,'ngayHetHan','ngay_het_han_dt'))}/>
+          <Field label="Thời hạn đào tạo (730 ngày)" value={formatDate(textVal(student,'ngayDuKienTotNghiep'))}/>
+          <Field label="Thời hạn đào tạo tối đa (1.460 ngày)" value={formatDate(textVal(student,'ngayHetHan','ngay_het_han_dt'))}/>
           {thesisName && <div className={styles.fullRow}><Field label="Đề tài luận văn" value={thesisName}/></div>}
         </div> : <Empty title="Chưa tìm thấy hồ sơ" description="Không tìm thấy bản ghi học viên khớp mã đăng nhập. Vui lòng liên hệ Phòng Đào tạo để kiểm tra dữ liệu."/>)}
-        {section === "profile" && <details className={styles.passwordSettings}>
-          <summary>Đổi mật khẩu</summary>
-          <ChangePasswordForm role="student" />
-        </details>}
-        {section === 'profile' && student && <StudentContactForm student={student} onSaved={setStudent} />}
-        {section === 'profile' && <StudentDocuments studentCode={code} />}
         {section === "schedule" && <TeacherSchedule audience="student" />}
         {section === "grades" && <div className={styles.assignedGradeSection}>
-          <h1 className={styles.gradeTitle}>Bảng điểm học viên</h1>
           <div className={styles.assignedGradeToolbar}>
             <label htmlFor="assignedTerm">Học kỳ xem điểm</label>
             <select id="assignedTerm" disabled={assignedLoading || !semesterGroups.length} value={assignedTerm} onChange={e => setAssignedTerm(e.target.value)}>
@@ -255,9 +242,6 @@ export default function StudentPortalContent({ section }: { section: StudentSect
             <li><div><strong>Luận văn / Đề án</strong><p>{thesisName ? `${thesisName}${thesisStatus ? ` — ${thesisStatus}` : ""}` : "Chưa cập nhật đề tài hoặc kết quả nghiên cứu."}</p></div></li>
             <li><div><strong>Tốt nghiệp</strong><p>{graduated ? "Hồ sơ đã có thông tin tốt nghiệp." : "Chưa có thông tin công nhận tốt nghiệp."}</p></div></li>
           </ol>
-          <p className={styles.infoBanner}>Quy chế GPA và kế hoạch chương trình đào tạo được quản lý trong hệ thống chương trình đào tạo riêng.</p><ThesisWorkflow />
-          <div className={styles.links}><Link href="/grades">Xem bảng điểm</Link><Link href="/schedule">Xem thời khóa biểu</Link></div>
-          <StudentDocuments key={code} studentCode={code} />
         </>}
       </>
     }

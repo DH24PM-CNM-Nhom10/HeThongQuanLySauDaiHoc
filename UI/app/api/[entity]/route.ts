@@ -1,3 +1,7 @@
+import {
+  withTrainingDeadlines,
+  trainingDeadlines,
+} from "../../../../shared/training-deadlines.cjs";
 import { provisionProfileAccount } from "../../../../shared/account-files.cjs";
 import {
   isMasterStudent,
@@ -156,12 +160,19 @@ export async function POST(
           "Nhập email để tự động tạo tài khoản học viên.",
           400,
         );
+      if (body.trangThai === undefined) body.trangThai = "Đang học";
       const invalid = validateStudentRecord(
         body,
         currentStore.catalogs,
         currentStore.teachers,
       );
       if (invalid) return studentError(invalid, 400);
+      if (!trainingDeadlines(body.ngayNhapHoc))
+        return studentError(
+          "Chọn ngày nhập học hợp lệ để tính thời hạn đào tạo.",
+          400,
+        );
+      Object.assign(body, withTrainingDeadlines(body));
       const result = appendNewStudents(currentStore.students ?? [], [body]);
       if (result.duplicates)
         return studentError("Mã học viên đã tồn tại.", 409);
@@ -287,6 +298,13 @@ export async function PUT(
           "Giảng viên hướng dẫn đang là chủ tịch hoặc phản biện của học viên.",
           400,
         );
+      if (
+        Object.hasOwn(updatedRecord, "ngayNhapHoc") &&
+        record.ngayNhapHoc !== matches[0].ngayNhapHoc
+      ) {
+        for (const key of ["ngayDuKienTotNghiep", "ngayHetHan"])
+          if (!Object.hasOwn(updatedRecord, key)) delete record[key];
+      }
       const invalid = validateStudentRecord(
         record,
         currentStore.catalogs,
@@ -294,6 +312,7 @@ export async function PUT(
         matches[0],
       );
       if (invalid) return studentError(invalid, 400);
+      Object.assign(record, withTrainingDeadlines(record));
       currentStore.studentHistory.push({
         action: "update",
         code,

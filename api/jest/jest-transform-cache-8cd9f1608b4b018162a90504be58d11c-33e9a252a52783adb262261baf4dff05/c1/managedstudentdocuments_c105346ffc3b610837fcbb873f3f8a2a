@@ -1,0 +1,16 @@
+0a09f30959e241d95246c05c91b3d680
+const {isMasterStudent}=require("./masters-scope.cjs");
+const {studentCode}=require("./system-store.cjs");
+const {filterDocuments}=require("./student-documents.cjs");
+function managedDocuments(store, filters = {}) {
+  const codes = new Set(
+    (store.students || []).filter(isMasterStudent).map(studentCode),
+  );
+  return filterDocuments(
+    (store.studentDocuments || []).filter((row) =>
+      codes.has(String(row.maHocVien)),
+    ),
+    filters,
+  );
+}
+module.exports={managedDocuments};

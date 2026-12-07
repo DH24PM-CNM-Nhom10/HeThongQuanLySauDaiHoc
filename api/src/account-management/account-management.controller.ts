@@ -39,6 +39,37 @@ export class AccountManagementController {
   update(@Req() req: Request, @Body() body: unknown) {
     return this.accounts.update(req, body);
   }
+  @Post('bulk')
+  @Header('Cache-Control', 'private, no-store')
+  bulkCreate(@Req() req: Request, @Body() body: unknown) {
+    return this.accounts.bulkCreate(req, body);
+  }
+  @Get('me')
+  @Header('Cache-Control', 'private, no-store')
+  me(@Req() req: Request) {
+    return { success: true, user: this.accounts.adminMe(req) };
+  }
+  @Post('change-password')
+  @Header('Cache-Control', 'private, no-store')
+  changeAdminPassword(
+    @Req() req: Request,
+    @Body() body: { currentPassword?: unknown; newPassword?: unknown },
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const result = this.accounts.changeAdminPassword(
+      req,
+      body?.currentPassword,
+      body?.newPassword,
+    );
+    res.cookie('agu_session', result.session, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      path: '/',
+      maxAge: 8 * 60 * 60 * 1000,
+    });
+    return { success: true, user: result.user };
+  }
   @Post('login')
   @Header('Cache-Control', 'private, no-store')
   login(
@@ -52,6 +83,20 @@ export class AccountManagementController {
         : '';
     let user: any, session: string, cookie: string, maxAge: number;
     if (
+      readAccounts('admin').some(
+        (a) => String(a.username).toLowerCase() === name,
+      )
+    ) {
+      const result = this.accounts.loginAdmin(
+        body?.username,
+        body?.password,
+        req.ip || 'unknown',
+      );
+      user = result.user;
+      session = result.session;
+      cookie = 'agu_session';
+      maxAge = 8 * 60 * 60 * 1000;
+    } else if (
       readAccounts('training_office').some(
         (a) => String(a.username).toLowerCase() === name,
       )

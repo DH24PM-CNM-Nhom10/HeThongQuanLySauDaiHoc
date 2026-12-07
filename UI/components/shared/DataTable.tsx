@@ -1,5 +1,6 @@
 // components/DataTable.tsx
 "use client";
+import { useListPageScroll } from "../../lib/use-list-page-scroll";
 
 import { useState, useEffect, useCallback } from "react";
 import { DB } from "../../lib/db";
@@ -45,6 +46,7 @@ export default function DataTable({ entityKey, title }: DataTableProps) {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const listScrollRef = useListPageScroll(currentPage, !loading);
   const [userRole, setUserRole] = useState<string>("admin");
   const pageSize = 10;
 
@@ -352,7 +354,7 @@ export default function DataTable({ entityKey, title }: DataTableProps) {
               border: "1px solid #e2e8f0",
               boxShadow: "0 1px 3px rgba(0,0,0,0.05)",
             }}
-           tabIndex={0} role="region" aria-label="Bảng dữ liệu">
+           ref={listScrollRef} data-list-scroll tabIndex={0} role="region" aria-label="Bảng dữ liệu">
             <table data-grid="excel" className="excel-grid" aria-label={title || schema.label}>
               <thead>
                 <tr>

@@ -3,14 +3,35 @@ import type { Request } from 'express';
 import { requireAdminIdentity } from '../common/admin-session.guard';
 import { readAccounts } from '../../../shared/account-files.cjs';
 import { readStore } from '../common/data-store';
+import { projectRoot } from '../../../shared/system-store.cjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { parse } from 'dotenv';
 @Controller('api/system-management')
 export class SystemManagementController {
   @Get('overview')
   @Header('Cache-Control', 'private, no-store')
   overview(@Req() req: Request) {
     requireAdminIdentity(req);
-    const groups = ['training_office', 'teacher', 'student'].map((role) => {
+    const groups = ['admin', 'training_office', 'teacher', 'student'].map((role) => {
       const rows = readAccounts(role);
+      if (role === 'admin') {
+        const configPath = path.join(projectRoot(), 'UI', '.env.local');
+        const config = fs.existsSync(configPath)
+          ? parse(fs.readFileSync(configPath))
+          : {};
+        const configured = String(
+          process.env.AGU_ADMIN_USERNAME ||
+            config.AGU_ADMIN_USERNAME ||
+            process.env.AGU_DEMO_ADMIN_USERNAME ||
+            config.AGU_DEMO_ADMIN_USERNAME ||
+            'admin',
+        )
+          .trim()
+          .toLowerCase();
+        if (!rows.some((account) => String(account.username).toLowerCase() === configured))
+          rows.push({ username: configured, active: true });
+      }
       return {
         role,
         total: rows.length,
@@ -44,7 +65,7 @@ export class SystemManagementController {
         revision: row.revision ?? null,
       })),
     );
-    for (const role of ['training_office', 'teacher', 'student'])
+    for (const role of ['admin', 'training_office', 'teacher', 'student'])
       for (const account of readAccounts(role))
         for (const entry of account.managementHistory || [])
           rows.push({

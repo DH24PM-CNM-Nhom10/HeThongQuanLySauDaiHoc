@@ -1,4 +1,2 @@
-import AccountManagement from "../../../components/accounts/AccountManagement";
-export default function Page() {
-  return <AccountManagement manager="training_office" />;
-}
+import {redirect} from "next/navigation";
+export default function Page(){redirect("/phong-dao-tao/tai-khoan/hoc-vien");}

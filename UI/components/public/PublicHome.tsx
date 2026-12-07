@@ -1,4 +1,5 @@
 "use client";
+import { useListPageScroll } from "../../lib/use-list-page-scroll";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -14,12 +15,13 @@ import {
 import Image from "next/image";
 import styles from "./PublicHome.module.css";
 import TrainingProgrammes from "./TrainingProgrammes";
+import ChangePasswordForm from "../auth/ChangePasswordForm";
 import PublicAccountMenu from "./PublicAccountMenu";
-import OfficeNoticeInline from "../training-office/OfficeNoticeInline";
 import StudentPortalContent, {
   type StudentSection,
 } from "../students/StudentPortalContent";
 import TeacherPortalContent from "../teachers/TeacherPortalContent";
+import DocumentForms from "../students/DocumentForms";
 import TeacherSchedule from "../schedule/TeacherSchedule";
 import TeacherGradebook from "../teachers/TeacherGradebook";
 import TrainingOfficeAssignmentReadonly from "../training-office/TrainingOfficeAssignmentReadonly";
@@ -28,6 +30,11 @@ import { logoutSessions } from "../../lib/session-client";
 import { loginAccount } from "../../lib/login-client";
 import { loginDestination } from "../../lib/management-navigation";
 import { useRouter } from "next/navigation";
+import {
+  noticeCategories,
+  noticeCategory,
+  type NoticeCategory,
+} from "../../lib/notice-categories";
 
 // Có thể thay bằng /images/logo-agu.jpg khi lưu logo vào public/images.
 const AGU_LOGO_URL =
@@ -35,7 +42,10 @@ const AGU_LOGO_URL =
 const SO_THONG_BAO_TRANG_CHU = 5;
 
 type PublicPage =
+  | "change-password"
+  | "documents"
   | "home"
+  | "notice-detail"
   | "notices"
   | "programs"
   | "contact"
@@ -93,12 +103,14 @@ const secondaryLinks = [
 
 const studentLinks = [
   { href: "/profile", label: "Hồ sơ học viên", page: "profile" },
+  { href: "/ho-so", label: "Nộp hồ sơ", page: "documents" },
   { href: "/schedule", label: "Thời khóa biểu", page: "schedule" },
   { href: "/grades", label: "Bảng điểm", page: "grades" },
   { href: "/tien-do-hoc-tap", label: "Tiến độ học tập", page: "progress" },
 ] as const;
 
 type ThongBao = {
+  loai: NoticeCategory;
   ma_thong_bao: number;
   tieu_de: string;
   noi_dung?: string;
@@ -106,16 +118,6 @@ type ThongBao = {
   duong_dan_file: string;
   ngay_dang: string;
   trang_thai: number;
-};
-type SessionUser = {
-  role: "admin" | "student" | "teacher" | "training_office";
-  maHocVien?: string;
-  teacherId?: string;
-  username?: string;
-  shcc?: string;
-  hoTen?: string;
-  email?: string;
-  mustChangePassword?: boolean;
 };
 
 function dinhDangNgay(ngay: string): string {
@@ -156,6 +158,7 @@ function chuanHoaThongBao(raw: unknown): ThongBao | null {
       ? 1
       : 0;
   return {
+    loai: noticeCategory(row.loai),
     ma_thong_bao: id,
     tieu_de: row.tieu_de,
     noi_dung: typeof row.noi_dung === "string" ? row.noi_dung : "",
@@ -167,7 +170,15 @@ function chuanHoaThongBao(raw: unknown): ThongBao | null {
   };
 }
 
-export default function PublicHome({ page = "home" }: { page?: PublicPage }) {
+export default function PublicHome({
+  page = "home",
+  documentFormId = "",
+  noticeId = "",
+}: {
+  page?: PublicPage;
+  documentFormId?: string;
+  noticeId?: string;
+}) {
   const router = useRouter();
   const { user, loading: sessionLoading, error: sessionError } = useSession();
   const teacherVerified = user?.role === "teacher";
@@ -180,32 +191,35 @@ export default function PublicHome({ page = "home" }: { page?: PublicPage }) {
   const [loginError, setLoginError] = useState("");
   const [loggingIn, setLoggingIn] = useState(false);
   const [danhSach, setDanhSach] = useState<ThongBao[]>([]);
-  const [dangTai, setDangTai] = useState(false);
+  const [dangTai, setDangTai] = useState(true);
   const [loiThongBao, setLoiThongBao] = useState("");
   const [timKiem, setTimKiem] = useState("");
   const [noticePage, setNoticePage] = useState(1);
-  const [selectedNotice, setSelectedNotice] = useState<ThongBao | null>(null);
-  const [officeReload, setOfficeReload] = useState(0);
+  const listScrollRef = useListPageScroll(noticePage, !dangTai);
+  const [noticeType, setNoticeType] = useState<"all" | NoticeCategory>("all");
 
   const isTeacherProfile = page === "teacher-profile";
   const isTeacherSchedule = page === "teacher-schedule";
   const isTeacherGrades = page === "teacher-grades";
   const isOfficeAssignment = page === "office-assign";
   // Trang chủ của giảng viên vẫn hiển thị thông báo như cổng thông tin chung.
+  const isNoticeDetail = page === "notice-detail";
   const isNoticePage = page === "home" || page === "notices";
+  const detailNotice = danhSach[0];
   const isStudentPage = (
-    ["profile", "schedule", "grades", "progress"] as string[]
+    ["profile", "schedule", "grades", "progress", "documents"] as string[]
   ).includes(page);
 
   useEffect(() => {
-    if (!isNoticePage) return;
+    if (!isNoticePage && !isNoticeDetail) return;
     const controller = new AbortController();
     async function taiThongBao() {
       setDangTai(true);
       setLoiThongBao("");
       try {
-        const url =
-          page === "home" ? "/api/thong-bao?limit=5" : "/api/thong-bao";
+        const url = isNoticeDetail
+          ? "/api/thong-bao/" + encodeURIComponent(noticeId)
+          : "/api/thong-bao";
         const response = await fetch(url, {
           method: "GET",
           signal: controller.signal,
@@ -220,6 +234,7 @@ export default function PublicHome({ page = "home" }: { page?: PublicPage }) {
             (result as { data?: unknown; items?: unknown }).data ??
             (result as { items?: unknown }).items;
         }
+        if (isNoticeDetail && rows && !Array.isArray(rows)) rows = [rows];
         if (!Array.isArray(rows))
           throw new Error("API trả về dữ liệu không phải danh sách thông báo.");
         const items = rows
@@ -239,12 +254,13 @@ export default function PublicHome({ page = "home" }: { page?: PublicPage }) {
     }
     void taiThongBao();
     return () => controller.abort();
-  }, [isNoticePage, page, officeReload]);
+  }, [isNoticePage, isNoticeDetail, noticeId]);
 
   const ketQua = useMemo(() => {
     const keyword = timKiem.trim().toLocaleLowerCase("vi");
     return [...danhSach]
       .filter((item) => item.trang_thai === 1)
+      .filter((item) => noticeType === "all" || item.loai === noticeType)
       .filter(
         (item) =>
           page !== "notices" ||
@@ -257,7 +273,7 @@ export default function PublicHome({ page = "home" }: { page?: PublicPage }) {
             (new Date(a.ngay_dang).getTime() || 0) ||
           b.ma_thong_bao - a.ma_thong_bao,
       );
-  }, [danhSach, page, timKiem]);
+  }, [danhSach, page, timKiem, noticeType]);
   const totalNoticePages = Math.max(1, Math.ceil(ketQua.length / 10));
   const currentNoticePage = Math.min(noticePage, totalNoticePages);
   const hienThi =
@@ -282,7 +298,8 @@ export default function PublicHome({ page = "home" }: { page?: PublicPage }) {
       setPassword("");
       setUsername("");
       setMenuMo(false);
-      if (session.role === "admin" || session.role === "training_office")
+      if (session.mustChangePassword) router.replace("/doi-mat-khau");
+      else if (session.role === "admin" || session.role === "training_office")
         router.replace(loginDestination(session.role));
       else if (window.location.pathname === "/") router.refresh();
       else router.replace("/");
@@ -357,24 +374,7 @@ export default function PublicHome({ page = "home" }: { page?: PublicPage }) {
                 </button>
               </div>
             ) : user ? (
-              user.role === "admin" ||
-              user.role === "teacher" ||
-              user.role === "training_office" ? (
-                <PublicAccountMenu user={user} onLogout={handleLogout} />
-              ) : (
-                <div className={styles.welcomeBar}>
-                  <span>
-                    Xin chào, <strong>{user.hoTen || "Người dùng"}</strong>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className={styles.signOut}
-                  >
-                    Đăng xuất
-                  </button>
-                </div>
-              )
+              <PublicAccountMenu user={user} onLogout={handleLogout} />
             ) : (
               <div className={styles.loginBox}>
                 <form
@@ -477,7 +477,8 @@ export default function PublicHome({ page = "home" }: { page?: PublicPage }) {
                 ? trainingOfficeLinks
                 : publicLinks
             ).map(({ href, label, page: linkPage }) => {
-              const active = page === linkPage;
+              const active =
+                page === linkPage || (isNoticeDetail && linkPage === "notices");
               return (
                 <Link
                   key={href}
@@ -558,6 +559,45 @@ export default function PublicHome({ page = "home" }: { page?: PublicPage }) {
                   : "Vui lòng đăng nhập bằng tài khoản giảng viên để xem thông tin."}
               </section>
             )
+          ) : isNoticeDetail ? (
+            <section
+              className={`${styles.noticePanel} ${styles.noticeDetailPanel}`}
+              aria-label="Chi tiết thông báo"
+            >
+              <Link href="/thong-bao">← Danh sách thông báo</Link>
+              {dangTai ? (
+                <p role="status">Đang tải thông báo...</p>
+              ) : loiThongBao ? (
+                <p role="alert">
+                  Không tìm thấy thông báo hoặc thông báo chưa được công bố.
+                </p>
+              ) : (
+                detailNotice && (
+                  <article className={styles.noticeDetail}>
+                    <p className={styles.noticeMeta}>
+                      {noticeCategories[detailNotice.loai]} ·{" "}
+                      {dinhDangNgay(detailNotice.ngay_dang)}
+                    </p>
+                    <h1>{detailNotice.tieu_de}</h1>
+                    <div className={styles.officeNoticeContent}>
+                      {detailNotice.noi_dung || "Không có nội dung chi tiết."}
+                    </div>
+                    {linkTaiLieuHopLe(detailNotice.duong_dan_file) && (
+                      <a
+                        href={linkTaiLieuHopLe(detailNotice.duong_dan_file)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Xem tệp đính kèm
+                        {detailNotice.ten_file
+                          ? ": " + detailNotice.ten_file
+                          : ""}
+                      </a>
+                    )}
+                  </article>
+                )
+              )}
+            </section>
           ) : isNoticePage ? (
             <section
               className={styles.noticePanel}
@@ -574,6 +614,34 @@ export default function PublicHome({ page = "home" }: { page?: PublicPage }) {
                   </Link>
                 )}
               </div>
+              <nav
+                className={styles.noticeCategories}
+                aria-label="Loại thông báo"
+              >
+                <button
+                  type="button"
+                  aria-pressed={noticeType === "all"}
+                  onClick={() => {
+                    setNoticeType("all");
+                    setNoticePage(1);
+                  }}
+                >
+                  Tất cả
+                </button>
+                {Object.entries(noticeCategories).map(([value, label]) => (
+                  <button
+                    type="button"
+                    key={value}
+                    aria-pressed={noticeType === value}
+                    onClick={() => {
+                      setNoticeType(value as NoticeCategory);
+                      setNoticePage(1);
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </nav>
               {page === "notices" && (
                 <div className={styles.searchBox}>
                   <label className={styles.srOnly} htmlFor="search-notice">
@@ -598,41 +666,7 @@ export default function PublicHome({ page = "home" }: { page?: PublicPage }) {
                   )}
                 </div>
               )}
-              {page === "notices" &&
-                officeVerified &&
-                user?.role === "training_office" && (
-                  <OfficeNoticeInline
-                    onChanged={() => setOfficeReload((x) => x + 1)}
-                  />
-                )}
-
-              {selectedNotice && (
-                <div className={styles.officeNoticeDetail}>
-                  <button type="button" onClick={() => setSelectedNotice(null)}>
-                    ← Quay lại danh sách
-                  </button>
-
-                  <h2>{selectedNotice.tieu_de}</h2>
-
-                  <p>{dinhDangNgay(selectedNotice.ngay_dang)}</p>
-
-                  <div className={styles.officeNoticeContent}>
-                    {selectedNotice.noi_dung || "Không có nội dung chi tiết."}
-                  </div>
-
-                  {linkTaiLieuHopLe(selectedNotice.duong_dan_file) && (
-                    <a
-                      href={linkTaiLieuHopLe(selectedNotice.duong_dan_file)!}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Xem tệp đính kèm
-                    </a>
-                  )}
-                </div>
-              )}
-
-              <div className={styles.noticeList}>
+              <div ref={listScrollRef} data-list-scroll className={styles.noticeList}>
                 {dangTai ? (
                   <div className={styles.emptyState}>
                     <strong>Đang tải thông báo...</strong>
@@ -660,15 +694,15 @@ export default function PublicHome({ page = "home" }: { page?: PublicPage }) {
                             {index === 0 && !timKiem && (
                               <span className={styles.newFlag}>MỚI NHẤT</span>
                             )}
-                            <button
-                              type="button"
+                            <Link
                               className={styles.officeNoticeTitle}
-                              onClick={() => setSelectedNotice(item)}
+                              href={"/thong-bao/" + item.ma_thong_bao}
                             >
                               {item.tieu_de}
-                            </button>
+                            </Link>
                           </div>
                           <div className={styles.noticeMeta}>
+                            <span>{noticeCategories[item.loai]}</span>
                             <span>{dinhDangNgay(item.ngay_dang)}</span>
                             {item.ten_file && (
                               <span className={styles.fileName}>
@@ -689,7 +723,13 @@ export default function PublicHome({ page = "home" }: { page?: PublicPage }) {
                                 Xem
                               </a>
                               <a
-                                href={url}
+                                href={
+                                  /^\/api\/thong-bao\/files\/[a-f0-9-]{36}$/.test(
+                                    url,
+                                  )
+                                    ? url + "?download=1"
+                                    : url
+                                }
                                 download={item.ten_file || undefined}
                                 className={styles.downloadButton}
                               >
@@ -744,12 +784,39 @@ export default function PublicHome({ page = "home" }: { page?: PublicPage }) {
                 </div>
               )}
             </section>
+          ) : page === "change-password" ? (
+            user ? (
+              <>
+                {!user.mustChangePassword && (
+                  <Link
+                    href={
+                      user.role === "student"
+                        ? "/profile"
+                        : user.role === "teacher"
+                          ? "/giang-vien/thong-tin"
+                          : user.role === "training_office"
+                            ? "/phong-dao-tao"
+                            : "/admin"
+                    }
+                  >
+                    Quay lại khu vực của tôi
+                  </Link>
+                )}
+                <ChangePasswordForm role={user.role} />
+              </>
+            ) : (
+              <p>Đăng nhập để đổi mật khẩu.</p>
+            )
           ) : isStudentPage ? (
             user?.role === "student" ? (
-              <StudentPortalContent
-                key={`${user.maHocVien}:${page}`}
-                section={page as StudentSection}
-              />
+              page === "documents" ? (
+                <DocumentForms key={documentFormId} formId={documentFormId} />
+              ) : (
+                <StudentPortalContent
+                  key={`${user.maHocVien}:${page}`}
+                  section={page as StudentSection}
+                />
+              )
             ) : (
               <section className={styles.infoPanel}>
                 <div className={styles.emptyInfo}>

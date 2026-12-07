@@ -1,4 +1,5 @@
 "use client";
+import { useListPageScroll } from "../../../lib/use-list-page-scroll";
 
 import { useMemo, useState } from "react";
 import { ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Eye, FileText, Filter, Globe2, GraduationCap, Laptop, Pencil, RotateCcw, Search, Trash2, X } from "lucide-react";
@@ -21,6 +22,7 @@ export default function CertificateHistory({ records, formOpen, onCreate, onSamp
   const [filters, setFilters] = useState<CertificateFilters>(INITIAL_FILTERS);
   const [expanded, setExpanded] = useState(false);
   const [page, setPage] = useState(1);
+  const listScrollRef = useListPageScroll(page, true);
   const [pageSize, setPageSize] = useState(5);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const result = useMemo(() => queryCertificates(records, filters, page, pageSize), [records, filters, page, pageSize]);
@@ -66,7 +68,7 @@ export default function CertificateHistory({ records, formOpen, onCreate, onSamp
 
     <div className={styles.resultsBar}><span role="status" aria-live="polite">{invalidRange ? "Vui lòng kiểm tra khoảng ngày" : `${result.total} hồ sơ${hasFilters ? " phù hợp" : ""}`}</span>{records.length > 5 && <label htmlFor="cert-history-size">Hiển thị<select id="cert-history-size" value={pageSize} onChange={event => { setPageSize(Number(event.target.value)); setPage(1); setDeleteId(null); }}><option value={5}>5</option><option value={10}>10</option><option value={20}>20</option></select>hồ sơ / trang</label>}</div>
 
-    {!result.items.length ? <div className={styles.empty}><span className={styles.emptyIcon}><FileText size={29} /></span><strong>{records.length ? "Không có hồ sơ phù hợp" : "Chưa có hồ sơ văn bằng / chứng chỉ"}</strong><p>{records.length ? "Thử thay đổi loại hồ sơ, trạng thái hoặc khoảng ngày cập nhật." : "Bắt đầu bằng cách chọn loại chứng chỉ và bổ sung minh chứng của bạn."}</p>{hasFilters ? <button type="button" className={styles.textButton} onClick={reset}>Xóa bộ lọc<RotateCcw size={14} /></button> : !records.length && <button type="button" className={styles.textButton} onClick={onCreate} disabled={formOpen}>Tạo hồ sơ đầu tiên<ChevronRight size={16} /></button>}</div> : <div className={styles.records}>{result.items.map(record => {
+    {!result.items.length ? <div className={styles.empty}><span className={styles.emptyIcon}><FileText size={29} /></span><strong>{records.length ? "Không có hồ sơ phù hợp" : "Chưa có hồ sơ văn bằng / chứng chỉ"}</strong><p>{records.length ? "Thử thay đổi loại hồ sơ, trạng thái hoặc khoảng ngày cập nhật." : "Bắt đầu bằng cách chọn loại chứng chỉ và bổ sung minh chứng của bạn."}</p>{hasFilters ? <button type="button" className={styles.textButton} onClick={reset}>Xóa bộ lọc<RotateCcw size={14} /></button> : !records.length && <button type="button" className={styles.textButton} onClick={onCreate} disabled={formOpen}>Tạo hồ sơ đầu tiên<ChevronRight size={16} /></button>}</div> : <div ref={listScrollRef} data-list-scroll className={styles.records}>{result.items.map(record => {
       const Icon = ICONS[record.kind];
       return <article className={styles.record} key={record.id}>
         <span className={styles.recordIcon}><Icon size={23} /></span>

@@ -15,7 +15,28 @@ export class TrainingOfficeController {
     return { success: true, user: identity };
   }
   @Get('me')
-  me(@Req() req: Request) { return { success: true, user: this.office.fromRequest(req) }; }
+  me(@Req() req: Request) { return { success: true, user: this.office.fromRequest(req, true) }; }
+  @Post('change-password')
+  changePassword(
+    @Req() req: Request,
+    @Body() body: { currentPassword?: unknown; newPassword?: unknown },
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const result = this.office.changePassword(
+      req,
+      body?.currentPassword,
+      body?.newPassword,
+    );
+    res.cookie(this.office.cookieName(), result.session, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      path: '/',
+      maxAge: this.office.cookieMaxAgeMs(),
+    });
+    res.setHeader('Cache-Control', 'private, no-store');
+    return { success: true, user: result.identity };
+  }
   @Post('logout')
   logout(@Res({ passthrough: true }) res: Response) {
     res.clearCookie(this.office.cookieName(), { sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/' });

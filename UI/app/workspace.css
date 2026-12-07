@@ -1,18 +1,18 @@
 /* One visual contract for authenticated management pages only. */
 .management-layout {
-  --management-primary: #1757b8;
-  --management-success: #08734e;
-  --management-danger: #b4232c;
+  --management-primary: var(--ui-primary);
+  --management-success: var(--ui-success);
+  --management-danger: var(--ui-danger);
   --management-warning: #facc15;
-  --management-ink: #20364e;
-  --management-muted: #5a6d80;
-  --management-line: #d7e1ea;
-  --management-surface: #fff;
-  --management-radius: 8px;
+  --management-ink: var(--ui-ink);
+  --management-muted: var(--ui-muted);
+  --management-line: var(--ui-border);
+  --management-surface: var(--ui-surface);
+  --management-radius: var(--ui-radius);
   font-size: 14px;
 }
 .management-layout .main-content {
-  padding: 24px;
+  padding: 12px 16px;
 }
 .management-layout .main-content [data-management-page] {
   min-width: 0;
@@ -29,9 +29,9 @@
   align-items: flex-start;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 16px;
-  padding: 0 0 20px;
-  margin: 0 0 20px;
+  gap: 8px;
+  padding: 0 0 10px;
+  margin: 0 0 10px;
   border-bottom: 1px solid var(--management-line);
   background: transparent;
 }
@@ -41,7 +41,7 @@
 }
 .management-layout .main-content .management-page-header h1 {
   font: inherit;
-  font-size: 26px;
+  font-size: var(--ui-title);
   font-weight: 700;
   line-height: 1.35;
   letter-spacing: -0.4px;
@@ -52,7 +52,7 @@
   font-size: 14px;
   line-height: 1.6;
   color: var(--management-muted);
-  margin: 8px 0 0;
+  margin: 4px 0 0;
 }
 .management-page-actions {
   display: flex;
@@ -64,16 +64,16 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
   align-items: end;
-  gap: 12px;
-  margin: 0 0 20px;
-  padding: 16px;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 10px;
   border: 1px solid var(--management-line);
   border-radius: var(--management-radius);
   background: var(--management-surface);
 }
 .management-layout .main-content [data-ui="filters"] label {
   display: grid;
-  gap: 6px;
+  gap: 3px;
   min-width: 0;
   max-width: none;
   font-size: 12px;
@@ -85,7 +85,7 @@
   font-size: 13px;
   color: var(--management-muted);
   margin: 0;
-  padding: 9px 0;
+  padding: 6px 0;
 }
 .management-layout
   .main-content
@@ -96,12 +96,12 @@
   ) {
   min-width: 0;
   max-width: 100%;
-  height: 40px;
-  min-height: 40px;
-  padding: 8px 11px;
-  border: 1px solid #bfcedb;
+  height: var(--ui-control-height);
+  min-height: var(--ui-control-height);
+  padding: 5px 9px;
+  border: 1px solid var(--ui-input-border);
   border-radius: 5px;
-  background: #fff;
+  background: var(--ui-surface);
   color: var(--management-ink);
   font-family: inherit;
   font-size: 14px;
@@ -119,17 +119,17 @@
 }
 .management-layout .main-content :is(input, select, textarea):disabled {
   background: #f1f5f9;
-  color: #718296;
+  color: var(--ui-subtle);
 }
 .management-layout .main-content :is(input, textarea)[readonly] {
   background: #f1f5f9;
 }
 .management-layout .main-content button,
 .management-layout .main-content .management-page-actions a {
-  min-height: 38px;
-  padding: 8px 13px;
+  min-height: var(--ui-control-height);
+  padding: 5px 10px;
   margin: 0;
-  border: 1px solid #c3d1dd;
+  border: 1px solid var(--ui-input-border);
   border-radius: 5px;
   font-family: inherit;
   font-size: 13px;
@@ -151,17 +151,17 @@
 .management-layout .main-content :is(button, a, label)[data-variant="primary"] {
   background: var(--management-primary);
   border-color: var(--management-primary);
-  color: #fff;
+  color: var(--ui-surface);
 }
 .management-layout .main-content :is(button, a, label)[data-variant="success"] {
   background: var(--management-success);
   border-color: var(--management-success);
-  color: #fff;
+  color: var(--ui-surface);
 }
 .management-layout .main-content :is(button, a)[data-variant="danger"] {
   background: var(--management-danger);
   border-color: var(--management-danger);
-  color: #fff;
+  color: var(--ui-surface);
 }
 .management-layout .main-content :is(button, a)[data-variant="warning"] {
   background: var(--management-warning);
@@ -174,8 +174,8 @@
   color: #154f82;
 }
 .management-layout .main-content [data-ui="panel"] {
-  margin-bottom: 20px;
-  padding: 20px;
+  margin-bottom: 12px;
+  padding: 12px;
   border: 1px solid var(--management-line);
   border-radius: var(--management-radius);
   background: var(--management-surface);
@@ -193,7 +193,7 @@
   flex-wrap: wrap;
   gap: 12px;
   margin: 0;
-  padding: 16px 0;
+  padding: 8px 0;
   border-top: 1px solid var(--management-line);
   font-size: 13px;
   color: var(--management-muted);
@@ -210,7 +210,7 @@
   border: 1px solid var(--management-line);
   border-radius: 10px;
   color: var(--management-ink);
-  background: #fff;
+  background: var(--ui-surface);
   box-shadow: 0 24px 80px #18334f30;
 }
 .management-layout .main-content dialog::backdrop {
@@ -234,34 +234,34 @@
   border: 1px solid #bfd2ed;
   border-radius: 5px;
   color: var(--management-primary);
-  background: #edf4ff;
+  background: var(--ui-primary-soft);
   font-weight: 600;
   text-decoration: none;
 }
 .management-layout .main-content [data-ui="metrics"] {
-  gap: 16px;
-  margin-bottom: 20px;
+  gap: 10px;
+  margin-bottom: 12px;
 }
 .management-layout .main-content [data-ui="metrics"] > div {
-  padding: 20px;
+  padding: 12px;
   border-radius: var(--management-radius);
   box-shadow: none;
 }
 .management-layout .main-content :is(dialog, [role="dialog"]) h2 {
   margin: 0 0 8px;
-  font-size: 21px;
+  font-size: var(--ui-title);
 }
 .management-layout .main-content .excel-grid[data-grid="excel"] {
   font-size: 13px;
   box-shadow: none;
 }
 .management-layout .main-content .excel-grid[data-grid="excel"] :is(th, td) {
-  padding: 7px 10px;
-  height: 38px;
+  padding: 4px 8px;
+  height: 32px;
   font-size: 13px;
 }
 .management-layout .main-content .excel-grid[data-grid="excel"] thead th {
-  background: #e9f2ed;
+  background: var(--ui-primary-soft);
   color: #244b35;
   font-weight: 650;
 }
@@ -269,23 +269,23 @@
   .main-content
   .excel-grid[data-grid="excel"]
   :is(button, a[data-variant]) {
-  min-height: 30px;
-  padding: 5px 9px;
+  min-height: 26px;
+  padding: 3px 7px;
   font-size: 12px;
 }
 .management-layout .main-content .excel-grid[data-grid="excel"] td > input {
-  height: 37px;
-  min-height: 37px;
+  height: 31px;
+  min-height: 31px;
   border-radius: 0;
 }
 @media (max-width: 900px) {
   .management-layout .main-content {
-    padding: 20px 14px;
+    padding: 10px 12px;
   }
 }
 @media (max-width: 600px) {
   .management-layout .main-content .management-page-header h1 {
-    font-size: 23px;
+    font-size: 20px;
   }
   .management-page-intro {
     flex-basis: 100%;
@@ -309,4 +309,17 @@
   textarea[name][maxlength] {
   height: auto;
   min-height: 100px;
+}
+
+/* Reserve the workspace height for list content. */
+.management-layout { --header-h: 52px; --footer-h: 28px; }
+.management-layout .header-bar { height: var(--header-h); padding-inline: 16px; }
+.management-layout .header-left { gap: 10px; }
+.management-layout .page-title { font-size: 15px; }
+.management-layout .header-bar .btn-icon { width: 32px; height: 32px; }
+.management-layout .footer-bar { font-size: 11px; }
+@media (pointer: coarse) {
+  .management-layout .main-content button,
+  .management-layout .main-content .management-page-actions a,
+  .management-layout .main-content .excel-grid[data-grid="excel"] :is(button, a[data-variant]) { min-height: 36px; }
 }

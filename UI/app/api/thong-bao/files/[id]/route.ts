@@ -27,6 +27,14 @@ export async function GET(
     }
     if (![".pdf", ".docx", ".xlsx", ".jpg", ".jpeg", ".png"].includes(row.ext))
       return new NextResponse(null, { status: 404 });
+    const download = req.nextUrl.searchParams.get("download") === "1";
+    if (
+      !download &&
+      req.nextUrl.searchParams.get("raw") !== "1" &&
+      [".docx", ".xlsx"].includes(row.ext)
+    ) {
+      return NextResponse.redirect(new URL("/thong-bao/tep/" + id, req.url));
+    }
     const bytes = fs.readFileSync(
       path.join(noticeFileDirectory(), id + row.ext),
     );
@@ -34,7 +42,9 @@ export async function GET(
       headers: {
         "Content-Type": row.mime,
         "Content-Disposition":
-          "attachment; filename*=UTF-8''" + encodeURIComponent(row.name),
+          (download ? "attachment" : "inline") +
+          "; filename*=UTF-8''" +
+          encodeURIComponent(row.name),
         "X-Content-Type-Options": "nosniff",
         "Cache-Control": "private, no-store",
       },

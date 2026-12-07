@@ -1,0 +1,27 @@
+7b2314934cd7427f49c599d9845752d2
+"use strict";
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.StoreService = void 0;
+const common_1 = require("@nestjs/common");
+const data_store_1 = require("../common/data-store");
+let StoreService = class StoreService {
+    getStore() { return (0, data_store_1.readStore)(); }
+    saveStoreToFile(store) { (0, data_store_1.saveStore)(store); }
+    getEntityData(key) { return this.getStore()[key] || []; }
+    saveEntityData(key, data) {
+        const store = this.getStore();
+        store[key] = data;
+        this.saveStoreToFile(store);
+    }
+};
+exports.StoreService = StoreService;
+exports.StoreService = StoreService = __decorate([
+    (0, common_1.Injectable)()
+], StoreService);
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJmaWxlIjoiRDpcXENOTVxcSGVUaG9uZ1F1YW5MeVNhdURhaUhvY1xcYXBpXFxzcmNcXHN0b3JlXFxzdG9yZS5zZXJ2aWNlLnRzIiwibWFwcGluZ3MiOiI7Ozs7Ozs7OztBQUFBLDJDQUE0QztBQUM1QyxxREFBNEQ7QUFFckQsSUFBTSxZQUFZLEdBQWxCLE1BQU0sWUFBWTtJQUN2QixRQUFRLEtBQTRCLE9BQU8sSUFBQSxzQkFBUyxHQUFFLENBQUMsQ0FBQyxDQUFDO0lBQ3pELGVBQWUsQ0FBQyxLQUE0QixJQUFVLElBQUEsc0JBQVMsRUFBQyxLQUFLLENBQUMsQ0FBQyxDQUFDLENBQUM7SUFDekUsYUFBYSxDQUFDLEdBQVcsSUFBVyxPQUFPLElBQUksQ0FBQyxRQUFRLEVBQUUsQ0FBQyxHQUFHLENBQUMsSUFBSSxFQUFFLENBQUMsQ0FBQyxDQUFDO0lBQ3hFLGNBQWMsQ0FBQyxHQUFXLEVBQUUsSUFBVztRQUNyQyxNQUFNLEtBQUssR0FBRyxJQUFJLENBQUMsUUFBUSxFQUFFLENBQUM7UUFDOUIsS0FBSyxDQUFDLEdBQUcsQ0FBQyxHQUFHLElBQUksQ0FBQztRQUNsQixJQUFJLENBQUMsZUFBZSxDQUFDLEtBQUssQ0FBQyxDQUFDO0lBQzlCLENBQUM7Q0FDRixDQUFBO0FBVFksb0NBQVk7dUJBQVosWUFBWTtJQUR4QixJQUFBLG1CQUFVLEdBQUU7R0FDQSxZQUFZLENBU3hCIiwibmFtZXMiOltdLCJzb3VyY2VzIjpbIkQ6XFxDTk1cXEhlVGhvbmdRdWFuTHlTYXVEYWlIb2NcXGFwaVxcc3JjXFxzdG9yZVxcc3RvcmUuc2VydmljZS50cyJdLCJzb3VyY2VzQ29udGVudCI6WyJpbXBvcnQgeyBJbmplY3RhYmxlIH0gZnJvbSAnQG5lc3Rqcy9jb21tb24nO1xuaW1wb3J0IHsgcmVhZFN0b3JlLCBzYXZlU3RvcmUgfSBmcm9tICcuLi9jb21tb24vZGF0YS1zdG9yZSc7XG5ASW5qZWN0YWJsZSgpXG5leHBvcnQgY2xhc3MgU3RvcmVTZXJ2aWNlIHtcbiAgZ2V0U3RvcmUoKTogUmVjb3JkPHN0cmluZywgYW55W10+IHsgcmV0dXJuIHJlYWRTdG9yZSgpOyB9XG4gIHNhdmVTdG9yZVRvRmlsZShzdG9yZTogUmVjb3JkPHN0cmluZywgYW55W10+KTogdm9pZCB7IHNhdmVTdG9yZShzdG9yZSk7IH1cbiAgZ2V0RW50aXR5RGF0YShrZXk6IHN0cmluZyk6IGFueVtdIHsgcmV0dXJuIHRoaXMuZ2V0U3RvcmUoKVtrZXldIHx8IFtdOyB9XG4gIHNhdmVFbnRpdHlEYXRhKGtleTogc3RyaW5nLCBkYXRhOiBhbnlbXSk6IHZvaWQge1xuICAgIGNvbnN0IHN0b3JlID0gdGhpcy5nZXRTdG9yZSgpO1xuICAgIHN0b3JlW2tleV0gPSBkYXRhO1xuICAgIHRoaXMuc2F2ZVN0b3JlVG9GaWxlKHN0b3JlKTtcbiAgfVxufVxyXG4iXSwidmVyc2lvbiI6M30=

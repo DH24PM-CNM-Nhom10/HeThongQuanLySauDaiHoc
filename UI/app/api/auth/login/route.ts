@@ -127,7 +127,7 @@ export async function POST(request: NextRequest) {
         upstream.status >= 400 ? upstream.status : 502,
       );
     const role = result?.user?.role;
-    if (!["training_office", "teacher", "student"].includes(role))
+    if (!["admin", "training_office", "teacher", "student"].includes(role))
       return reply("Phản hồi đăng nhập không hợp lệ.", 502);
     const cookieName = cookies[role as keyof typeof cookies],
       session = upstream.headers

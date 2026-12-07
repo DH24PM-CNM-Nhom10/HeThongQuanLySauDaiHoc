@@ -1,8 +1,6 @@
-
 // Dùng ở server (Route Handlers) - không import vào Client Components.
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
-import path from "node:path";
+import { adminSessionSecret } from "../../shared/admin-session-secret.cjs";
 
 export const AGU_SESSION_COOKIE = "agu_session";
 export const AGU_SESSION_MAX_AGE = 60 * 60 * 8; // 8 giờ
@@ -10,16 +8,19 @@ export const AGU_SESSION_MAX_AGE = 60 * 60 * 8; // 8 giờ
 // Bổ sung đầy đủ 4 vai trò của hệ thống.
 export type AguUser = {
   role: "admin" | "student" | "teacher" | "training_office";
+  username?: string;
+  email?: string;
+  mustChangePassword?: boolean;
   maHocVien?: string;
   maGiangVien?: string;
   hoTen?: string;
-  email?: string;
 };
 
 type SessionPayload = {
   user: AguUser;
   exp: number;
   nonce: string;
+  v?: number;
 };
 
 const ALLOWED_ROLES: AguUser["role"][] = [
@@ -30,32 +31,11 @@ const ALLOWED_ROLES: AguUser["role"][] = [
 ];
 
 function getSecret() {
-  const secret = process.env.AGU_SESSION_SECRET ?? "";
-  if (secret) {
-    if (secret.length < 32 || secret.startsWith("THAY_BANG_")) {
-      throw new Error("AGU_SESSION_SECRET phải dài ít nhất 32 ký tự");
-    }
-    return secret;
-  }
-  if (process.env.NODE_ENV === "production") {
-    throw new Error("Thiếu AGU_SESSION_SECRET trên máy chủ production");
-  }
-
-  const secretPath = path.join(process.cwd(), ".agu-session-secret");
-  try {
-    writeFileSync(secretPath, randomBytes(32).toString("base64url"), { flag: "wx", mode: 0o600 });
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
-  }
-  const localSecret = readFileSync(secretPath, "utf8").trim();
-  if (localSecret.length < 32) throw new Error("Khóa phiên local không hợp lệ");
-  return localSecret;
+  return adminSessionSecret({ allowCreate: true, environment: process.env });
 }
 
 function sign(payload: string): string {
-  return createHmac("sha256", getSecret())
-    .update(payload)
-    .digest("base64url");
+  return createHmac("sha256", getSecret()).update(payload).digest("base64url");
 }
 
 export function createAguSession(user: AguUser): string {
@@ -69,9 +49,7 @@ export function createAguSession(user: AguUser): string {
     nonce: randomBytes(16).toString("hex"),
   };
 
-  const encoded = Buffer.from(
-    JSON.stringify(content)
-  ).toString("base64url");
+  const encoded = Buffer.from(JSON.stringify(content)).toString("base64url");
 
   return `${encoded}.${sign(encoded)}`;
 }
@@ -95,7 +73,7 @@ export function readAguSession(token?: string): AguUser | null {
     }
 
     const payload: SessionPayload = JSON.parse(
-      Buffer.from(encoded, "base64url").toString("utf8")
+      Buffer.from(encoded, "base64url").toString("utf8"),
     );
 
     if (
@@ -106,10 +84,7 @@ export function readAguSession(token?: string): AguUser | null {
       return null;
     }
 
-    if (
-      !payload.user ||
-      !ALLOWED_ROLES.includes(payload.user.role)
-    ) {
+    if (!payload.user || !ALLOWED_ROLES.includes(payload.user.role)) {
       return null;
     }
 
@@ -120,9 +95,7 @@ export function readAguSession(token?: string): AguUser | null {
 }
 
 export function safeEqual(a: string, b: string): boolean {
-  const left = createHmac("sha256", "agu-credentials-check")
-    .update(a)
-    .digest();
+  const left = createHmac("sha256", "agu-credentials-check").update(a).digest();
 
   const right = createHmac("sha256", "agu-credentials-check")
     .update(b)

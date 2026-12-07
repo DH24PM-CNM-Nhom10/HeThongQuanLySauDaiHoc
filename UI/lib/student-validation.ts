@@ -1,3 +1,5 @@
+import { validateStudentStatus } from "../../shared/student-status.cjs";
+import { trainingDeadlines } from "../../shared/training-deadlines.cjs";
 import { validateThesisMetadata } from "../../shared/training-management.cjs";
 import type { CatalogEntry } from "../../shared/system-store.cjs";
 import { validateContact } from "../../shared/student-profile.cjs";
@@ -8,6 +10,19 @@ export function validateStudentRecord(
   teachers: Record<string, any>[],
   previous: Record<string, any> = {},
 ) {
+  const statusError = validateStudentStatus(record.trangThai);
+  if (statusError) return statusError;
+  const admissionChanged =
+    String(record.ngayNhapHoc || "") !== String(previous.ngayNhapHoc || "");
+  const deadlines = trainingDeadlines(record.ngayNhapHoc);
+  if (admissionChanged && !deadlines)
+    return "Ngày nhập học phải là ngày đầy đủ và hợp lệ để tính thời hạn đào tạo.";
+  if (deadlines) {
+    for (const key of ["ngayDuKienTotNghiep", "ngayHetHan"] as const) {
+      if (record[key] && record[key] !== deadlines[key])
+        return "Thời hạn đào tạo được tính tự động từ ngày nhập học, không chỉnh sửa thủ công.";
+    }
+  }
   const thesisError = validateThesisMetadata(record, previous);
   if (thesisError) return thesisError;
   const addedFields = [

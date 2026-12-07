@@ -6,7 +6,12 @@ async function proxy(
   ctx: { params: Promise<{ parts?: string[] }> },
 ) {
   const { parts = [] } = await ctx.params;
-  if (parts.length > 1 || parts.some((p) => p !== "login"))
+  if (
+    parts.length > 1 ||
+    parts.some(
+      (p) => !["login", "bulk", "me", "change-password"].includes(p),
+    )
+  )
     return NextResponse.json(
       { message: "Đường dẫn không hợp lệ." },
       { status: 404 },
@@ -28,7 +33,7 @@ async function proxy(
       cookie = req.headers.get("cookie");
     if (cookie) headers.set("cookie", cookie);
     const response = await fetch(
-      `${base}/api/account-management${parts.length ? "/login" : ""}${req.nextUrl.search}`,
+      `${base}/api/account-management${parts.length ? "/" + parts[0] : ""}${req.nextUrl.search}`,
       {
         method: req.method,
         headers,

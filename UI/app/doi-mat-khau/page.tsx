@@ -1,5 +1,4 @@
-import { redirect } from "next/navigation";
-
-export default function LegacyChangePasswordPage() {
-  redirect("/profile");
+import PublicHome from "../../components/public/PublicHome";
+export default function ChangePasswordPage() {
+  return <PublicHome page="change-password" />;
 }

@@ -13,6 +13,7 @@ let store;
 let writes = 0;
 let reads = 0;
 function load(file) {
+  if (file.endsWith('.cjs')) return require(file);
   file = path.resolve(file);
   if (file === path.join(root, 'lib/store.ts')) return {
     getStore: () => { reads++; return store; }, saveStoreToFile: () => { writes++; },
@@ -24,7 +25,7 @@ function load(file) {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
   }).outputText;
   vm.runInThisContext(`(function(require,module,exports){${code}\n})`, { filename: file })(
-    name => name.startsWith('.') ? load(path.resolve(path.dirname(file), name + '.ts')) : require(name), module, module.exports,
+    name => name.startsWith('.') ? load(path.resolve(path.dirname(file), name + (name.endsWith('.cjs') ? '' : '.ts'))) : require(name), module, module.exports,
   );
   return module.exports;
 }
