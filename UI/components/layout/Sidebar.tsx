@@ -46,7 +46,9 @@ export default function Sidebar({ role = "admin" }: { role?: string }) {
         ]
       : role === "training_office"
         ? officeGroups
-        : isStudent
+        : role === "exam_office"
+          ? managementNavigation.exam_office.groups
+          : isStudent
           ? [{ label: "", items: menuStudent }]
           : adminGroups;
   const [isOpen, setIsOpen] = useState(false);
@@ -110,8 +112,10 @@ export default function Sidebar({ role = "admin" }: { role?: string }) {
                 ? "AGU SĐH"
                 : role === "training_office"
                   ? managementNavigation.training_office.title
-                  : role === "admin"
-                    ? managementNavigation.admin.title
+                  : role === "exam_office"
+                    ? managementNavigation.exam_office.title
+                    : role === "admin"
+                      ? managementNavigation.admin.title
                     : "Giảng viên"}
             </span>
           </div>
@@ -133,6 +137,8 @@ export default function Sidebar({ role = "admin" }: { role?: string }) {
               ? "Menu quản trị hệ thống"
               : role === "training_office"
                 ? "Menu Phòng đào tạo"
+                : role === "exam_office"
+                  ? "Menu Khảo thí"
                 : "Điều hướng chính"
           }
         >

@@ -13,7 +13,7 @@ export class SystemManagementController {
   @Header('Cache-Control', 'private, no-store')
   overview(@Req() req: Request) {
     requireAdminIdentity(req);
-    const groups = ['admin', 'training_office', 'teacher', 'student'].map((role) => {
+    const groups = ['admin', 'training_office', 'exam_office', 'teacher', 'student'].map((role) => {
       const rows = readAccounts(role);
       if (role === 'admin') {
         const configPath = path.join(projectRoot(), 'UI', '.env.local');
@@ -65,7 +65,7 @@ export class SystemManagementController {
         revision: row.revision ?? null,
       })),
     );
-    for (const role of ['admin', 'training_office', 'teacher', 'student'])
+    for (const role of ['admin', 'training_office', 'exam_office', 'teacher', 'student'])
       for (const account of readAccounts(role))
         for (const entry of account.managementHistory || [])
           rows.push({

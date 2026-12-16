@@ -6,6 +6,8 @@ import { GradeStatisticsController } from './teacher-auth/grade-statistics.contr
 import { StudentDocumentsController } from './student-records/student-documents.controller';
 import { StudentDocumentsService } from './student-records/student-documents.service';
 import { Module } from '@nestjs/common';
+import { ExamOfficeController } from './exam-office/exam-office.controller';
+import { ExamOfficeService } from './exam-office/exam-office.service';
 import { OfficeNoticesController } from './office-notices/office-notices.controller';
 import { OfficeNoticesService } from './office-notices/office-notices.service';
 import { StoreService } from './store/store.service';
@@ -21,7 +23,7 @@ import { TrainingOfficeService } from './training-office/training-office.service
 
 @Module({
   imports: [],
-  controllers: [SystemManagementController, AccountManagementController, GradeStatisticsController, StudentDocumentsController, OfficeNoticesController, TeacherAuthController, TrainingOfficeController, StudentRecordsController, EntitiesController],
-  providers: [TrainingOfficeGuard, AccountManagementService, StudentDocumentsService, OfficeNoticesService, StoreService, EntitiesService, TeacherAuthService, TeacherGradesService, TrainingOfficeService, StudentRecordsService],
+  controllers: [SystemManagementController, AccountManagementController, GradeStatisticsController, StudentDocumentsController, OfficeNoticesController, TeacherAuthController, TrainingOfficeController, ExamOfficeController, StudentRecordsController, EntitiesController],
+  providers: [TrainingOfficeGuard, AccountManagementService, StudentDocumentsService, OfficeNoticesService, StoreService, EntitiesService, TeacherAuthService, TeacherGradesService, TrainingOfficeService, ExamOfficeService, StudentRecordsService],
 })
 export class AppModule {}

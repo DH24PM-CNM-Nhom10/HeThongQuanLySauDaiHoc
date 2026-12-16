@@ -73,6 +73,12 @@ export class TeacherAuthController {
     return this.grades.saveGradebook(req, id, body);
   }
 
+  @Post('gradebook/:assignmentId/lock')
+  lockGradebook(@Req() req: Request, @Param('assignmentId') id: string, @Body() body: { revision?: number }) { return this.grades.lockGradebook(req, id, body?.revision); }
+
+  @Post('gradebook/:assignmentId/adjustments')
+  requestAdjustment(@Req() req: Request, @Param('assignmentId') id: string, @Body() body: unknown) { return this.grades.requestAdjustment(req, id, body); }
+
   @Post('logout')
   logout(@Res({ passthrough: true }) res: Response) {
     res.clearCookie(this.auth.cookieName(), { path: '/', sameSite: 'lax', secure: process.env.NODE_ENV === 'production' });

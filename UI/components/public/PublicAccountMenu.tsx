@@ -6,7 +6,7 @@ import styles from "./PublicAccountMenu.module.css";
 import { LogOut } from "lucide-react";
 
 type AccountUser = {
-  role: "admin" | "student" | "teacher" | "training_office";
+  role: "admin" | "student" | "teacher" | "training_office" | "exam_office";
   hoTen?: string;
   username?: string;
   email?: string;
@@ -23,6 +23,7 @@ type Props = {
 const managementRoute: Record<string, string> = {
   admin: "/admin",
   training_office: "/phong-dao-tao",
+  exam_office: "/khao-thi",
 };
 
 export default function PublicAccountMenu({ user, onLogout }: Props) {
@@ -60,7 +61,9 @@ export default function PublicAccountMenu({ user, onLogout }: Props) {
         ? `Mã HV: ${user.maHocVien || "Chưa cập nhật"}`
         : user.role === "training_office"
           ? "Phòng đào tạo"
-          : "Quản trị viên");
+          : user.role === "exam_office"
+            ? "Khảo thí và ĐBCL"
+            : "Quản trị viên");
   const caption =
     user.role === "teacher"
       ? `Mã GV: ${user.shcc || user.teacherId || "Chưa cập nhật"}`
@@ -68,14 +71,20 @@ export default function PublicAccountMenu({ user, onLogout }: Props) {
         ? `Mã HV: ${user.maHocVien || "Chưa cập nhật"}`
         : user.role === "training_office"
           ? "Phòng đào tạo"
-          : "Quản trị viên";
+          : user.role === "exam_office"
+            ? "Khảo thí và ĐBCL"
+            : "Quản trị viên";
   const managementHref = managementRoute[user.role];
 
   return (
     <div className={styles.headerActions}>
       {managementHref && (
         <Link href={managementHref} className={styles.managementButton}>
-          {user.role === "admin" ? "Quản trị hệ thống" : "Quản lý đào tạo"}
+          {user.role === "admin"
+            ? "Quản trị hệ thống"
+            : user.role === "exam_office"
+              ? "Quản lý điểm"
+              : "Quản lý đào tạo"}
         </Link>
       )}
       <div className={styles.account} ref={panelRef}>

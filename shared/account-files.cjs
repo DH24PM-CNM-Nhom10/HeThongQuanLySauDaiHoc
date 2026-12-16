@@ -7,6 +7,7 @@ const files = {
   student: ".student-accounts.local.json",
   teacher: ".teacher-accounts.local.json",
   training_office: ".training-office-account.local.json",
+  exam_office: ".exam-office-account.local.json",
 };
 const snapshots = new WeakMap();
 const officeDefault = {
@@ -17,6 +18,15 @@ const officeDefault = {
     "scrypt$00112233445566778899aabbccddeeff$8e4eb4f77584df2bc9135e795dba0225cdf71917c43be53d739f71de52f60bf583e44cc831d66e5b89e041ffa7ed5d118ca1827ad05a865da5621560023d83e6",
   active: true,
 };
+const examDefault = {
+  role: "exam_office",
+  username: "khaothi@agu.edu.vn",
+  displayName: "Phòng Khảo thí và Đảm bảo chất lượng",
+  passwordHash:
+    "scrypt$ffeeddccbbaa99887766554433221100$4655b06a12934c74310ba2562c947a52dea017788d97556526c4111f8202080a7647fde13a34aa96466c0fa1cede2d34b76cab73e37a845eb3c56600e8409ef2",
+  active: true,
+};
+const defaults = { training_office: officeDefault, exam_office: examDefault };
 function file(role) {
   if (!files[role]) throw new Error("Loại tài khoản không hợp lệ.");
   return path.join(projectRoot(), "api", files[role]);
@@ -29,8 +39,8 @@ function readAccounts(role) {
   const source = raw(role);
   let rows =
     source === null
-      ? role === "training_office" && process.env.NODE_ENV !== "production"
-        ? [{ ...officeDefault }]
+      ? defaults[role] && process.env.NODE_ENV !== "production"
+        ? [{ ...defaults[role] }]
         : []
       : JSON.parse(source.replace(/^\uFEFF/, ""));
   if (role === "training_office" && rows && !Array.isArray(rows)) rows = [rows];
@@ -171,7 +181,7 @@ function provisionProfileAccount(role, profile, store, actor, saveProfile) {
     throw new Error("Email trùng tài khoản quản trị.");
   return locked(() => {
     const rows = readAccounts(role);
-    for (const group of ["admin", "student", "teacher", "training_office"]) {
+    for (const group of ["admin", "student", "teacher", "training_office", "exam_office"]) {
       if (
         readAccounts(group).some(
           (a) =>

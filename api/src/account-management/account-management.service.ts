@@ -27,7 +27,15 @@ import { requireAdminIdentity } from '../common/admin-session.guard';
 import { adminSessionSecret } from '../../../shared/admin-session-secret.cjs';
 import { TrainingOfficeService } from '../training-office/training-office.service';
 
-type Role = 'admin' | 'student' | 'teacher' | 'training_office';
+type Role =
+  | 'admin'
+  | 'student'
+  | 'teacher'
+  | 'training_office'
+  | 'exam_office';
+// Tài khoản cán bộ không gắn hồ sơ, chỉ Admin được quản lý.
+const isStaff = (role: Role) =>
+  role === 'admin' || role === 'training_office' || role === 'exam_office';
 const norm = (v: unknown) =>
   String(v ?? '')
     .trim()
@@ -44,7 +52,11 @@ export class AccountManagementService {
     req: Request,
     role: unknown,
   ): { role: Role; actor: string } {
-    if (!['admin', 'student', 'teacher', 'training_office'].includes(String(role)))
+    if (
+      !['admin', 'student', 'teacher', 'training_office', 'exam_office'].includes(
+        String(role),
+      )
+    )
       throw new BadRequestException('Loại tài khoản không hợp lệ.');
     let admin = false;
     let adminUsername = 'admin';
@@ -56,7 +68,7 @@ export class AccountManagementService {
       return { role: role as Role, actor: adminUsername };
     }
     const user = this.office.fromRequest(req);
-    if (role === 'training_office' || role === 'admin')
+    if (isStaff(role as Role))
       throw new ForbiddenException(
         'Chỉ Admin được quản lý tài khoản nhóm này.',
       );
@@ -101,10 +113,10 @@ export class AccountManagementService {
           ? profile?.email || row.username || key
           : String(row.username),
       name:
-        role === 'training_office' || role === 'admin'
+        isStaff(role)
           ? String(row.displayName)
           : profile?.name || String(row.hoTen || key),
-      profileExists: role === 'training_office' || role === 'admin' || !!profile,
+      profileExists: isStaff(role) || !!profile,
       classCode: profile?.classCode || '',
       email: profile?.email || String(row.username || ''),
       active: !!row.active && !(profile as any)?.blocked,
@@ -157,7 +169,7 @@ export class AccountManagementService {
       q = norm(query.q);
     const page = Math.max(1, Math.floor(Number(query.page) || 1));
     if (query.candidates === 'true') {
-      if (role === 'training_office' || role === 'admin')
+      if (isStaff(role))
         return { success: true, data: [], total: 0 };
       const used = new Set(accounts.map((a) => this.key(role, a))),
         usernames = new Set(
@@ -222,7 +234,7 @@ export class AccountManagementService {
       throw new BadRequestException(
         'Tên đăng nhập phải là email hợp lệ và không trùng Admin.',
       );
-    for (const group of ['admin', 'teacher', 'training_office'] as Role[])
+    for (const group of ['admin', 'teacher', 'training_office', 'exam_office'] as Role[])
       if (
         readAccounts(group).some(
           (a) =>
@@ -313,7 +325,7 @@ export class AccountManagementService {
       if (rows.some((a) => this.key(role, a) === key))
         throw new ConflictException('Email/hồ sơ này đã có tài khoản.');
       if (
-        ['training_office', 'admin'].includes(role) &&
+        isStaff(role) &&
         (!displayName || displayName.length > 150)
       )
         throw new BadRequestException(
@@ -566,7 +578,7 @@ export class AccountManagementService {
           (item) => item.key === this.key(role, row),
         );
         const name =
-          role === 'training_office' || role === 'admin'
+          isStaff(role)
             ? row.displayName
             : profile?.name || row.hoTen || this.key(role, row);
         row.passwordHash = hashPassword(teacherInitialPassword(name));
@@ -579,7 +591,7 @@ export class AccountManagementService {
             role,
             this.key(role, row),
           );
-        if (role === 'training_office' || role === 'admin') {
+        if (isStaff(role)) {
           const name = String(input.name || input.displayName || '').trim();
           if (!name || name.length > 150)
             throw new BadRequestException('Họ tên người dùng không hợp lệ.');

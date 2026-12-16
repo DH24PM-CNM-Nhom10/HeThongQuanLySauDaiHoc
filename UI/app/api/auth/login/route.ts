@@ -11,6 +11,7 @@ export const runtime = "nodejs";
 const cookies = {
   admin: AGU_SESSION_COOKIE,
   training_office: "agu_training_office_session",
+  exam_office: "agu_exam_office_session",
   teacher: "agu_teacher_session",
   student: "agu_student_grades_session",
 };
@@ -127,7 +128,7 @@ export async function POST(request: NextRequest) {
         upstream.status >= 400 ? upstream.status : 502,
       );
     const role = result?.user?.role;
-    if (!["admin", "training_office", "teacher", "student"].includes(role))
+    if (!["admin", "training_office", "exam_office", "teacher", "student"].includes(role))
       return reply("Phản hồi đăng nhập không hợp lệ.", 502);
     const cookieName = cookies[role as keyof typeof cookies],
       session = upstream.headers

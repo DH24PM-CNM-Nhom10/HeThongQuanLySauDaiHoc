@@ -3,7 +3,10 @@ import { useListPageScroll } from "../../lib/use-list-page-scroll";
 import ManagementHeader from "../shared/ManagementHeader";
 import { useEffect, useState, useRef } from "react";
 import styles from "./AccountManagement.module.css";
-type Role = "admin" | "training_office" | "teacher" | "student";
+type Role = "admin" | "training_office" | "exam_office" | "teacher" | "student";
+// Tài khoản cán bộ không gắn với hồ sơ học viên/giảng viên.
+const isStaff = (role: Role) =>
+  role === "admin" || role === "training_office" || role === "exam_office";
 type Account = {
   key: string;
   role: Role;
@@ -131,8 +134,7 @@ export default function AccountManagement({
   useEffect(() => {
     if (
       form?.mode !== "create" ||
-      role === "training_office" ||
-      role === "admin"
+      isStaff(role)
     )
       return;
     const controller = new AbortController();
@@ -301,6 +303,8 @@ export default function AccountManagement({
           return "admin";
         if (["trainingoffice", "phongdaotao"].includes(role))
           return "training_office";
+        if (["examoffice", "khaothi", "phongkhaothi"].includes(role))
+          return "exam_office";
         if (["teacher", "giangvien"].includes(role)) return "teacher";
         if (["student", "hocvien"].includes(role)) return "student";
         return "";
@@ -412,6 +416,7 @@ export default function AccountManagement({
               }}
             >
               <option value="training_office">Phòng đào tạo</option>
+              <option value="exam_office">Khảo thí và ĐBCL</option>
               <option value="teacher">Giảng viên</option>
               <option value="student">Học viên</option>
               <option value="admin">Admin</option>
@@ -578,7 +583,7 @@ export default function AccountManagement({
               <tr>
                 <td
                   colSpan={
-                    role === "training_office" || role === "admin" ? 5 : 6
+                    isStaff(role) ? 5 : 6
                   }
                 >
                   {loading
@@ -632,8 +637,7 @@ export default function AccountManagement({
               </button>
             </div>
             {form.mode === "create" &&
-              role !== "training_office" &&
-              role !== "admin" && (
+              !isStaff(role) && (
                 <>
                   <label>
                     Tìm hồ sơ chưa có tài khoản
@@ -691,7 +695,7 @@ export default function AccountManagement({
                     autoComplete="off"
                   />
                 </label>
-                {(role === "training_office" || role === "admin") && (
+                {(isStaff(role)) && (
                   <label>
                     Họ và tên
                     <input
@@ -729,8 +733,7 @@ export default function AccountManagement({
                 disabled={
                   working ||
                   (form.mode === "create" &&
-                    role !== "training_office" &&
-                    role !== "admin" &&
+                    !isStaff(role) &&
                     !key)
                 }
               >

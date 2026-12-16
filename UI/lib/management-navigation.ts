@@ -80,6 +80,17 @@ export const managementNavigation = {
       { label: "Điều hướng", items: [{ href: "/", label: "Cổng thông tin" }] },
     ],
   },
+  exam_office: {
+    title: "Khảo thí và ĐBCL",
+    home: "/khao-thi",
+    groups: [
+      {
+        label: "Quản lý điểm",
+        items: [{ href: "/khao-thi", label: "Bảng điểm" }],
+      },
+      { label: "Điều hướng", items: [{ href: "/", label: "Cổng thông tin" }] },
+    ],
+  },
   training_office: {
     title: "Phòng đào tạo",
     home: "/phong-dao-tao",
@@ -136,5 +147,7 @@ export function loginDestination(role: SessionUser["role"]) {
     ? managementNavigation.admin.home
     : role === "training_office"
       ? managementNavigation.training_office.home
-      : "/";
+      : role === "exam_office"
+        ? managementNavigation.exam_office.home
+        : "/";
 }

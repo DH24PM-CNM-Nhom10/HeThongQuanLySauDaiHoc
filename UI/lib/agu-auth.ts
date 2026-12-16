@@ -7,7 +7,7 @@ export const AGU_SESSION_MAX_AGE = 60 * 60 * 8; // 8 giờ
 
 // Bổ sung đầy đủ 4 vai trò của hệ thống.
 export type AguUser = {
-  role: "admin" | "student" | "teacher" | "training_office";
+  role: "admin" | "student" | "teacher" | "training_office" | "exam_office";
   username?: string;
   email?: string;
   mustChangePassword?: boolean;
@@ -28,6 +28,7 @@ const ALLOWED_ROLES: AguUser["role"][] = [
   "student",
   "teacher",
   "training_office",
+  "exam_office",
 ];
 
 function getSecret() {

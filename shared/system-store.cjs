@@ -78,6 +78,7 @@ function readStore() {
   store.teacherGrades ??= readJson(path.join(projectRoot(), "api", ".teacher-grades.local.json"), []);
   store.gradebooks ??= [];
   store.gradeHistory ??= [];
+  store.gradeAdjustments ??= [];
   store.studentHistory ??= [];
   store.studentDocuments ??= [];
   store.documentHistory ??= [];

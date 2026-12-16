@@ -199,7 +199,9 @@ export default function SystemManagement({
                   {groups.map((g) => (
                     <tr key={g.role}>
                       <td>
-                        {g.role === "training_office"
+                        {g.role === "exam_office"
+                          ? "Khảo thí và ĐBCL"
+                          : g.role === "training_office"
                           ? "Phòng đào tạo"
                           : g.role === "admin"
                             ? "Admin"

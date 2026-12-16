@@ -57,6 +57,7 @@ function destination(path: string, role?: SessionUser["role"]): string | null {
         ? null
         : "/phong-dao-tao")
     );
+  if (role === "exam_office") return path === "/khao-thi" ? null : "/khao-thi";
   if (role === "student") return isStudentRoute(path) ? null : "/home";
   return path === "/giang-vien"
     ? "/giang-vien/thong-tin"
@@ -109,6 +110,8 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
             ? "/admin"
             : session?.role === "training_office"
               ? "/phong-dao-tao"
+              : session?.role === "exam_office"
+                ? "/khao-thi"
               : session?.role === "teacher"
                 ? "/giang-vien/thong-tin"
                 : "/profile",
@@ -121,6 +124,8 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
             ? "/admin"
             : session.role === "training_office"
               ? "/phong-dao-tao"
+              : session.role === "exam_office"
+                ? "/khao-thi"
               : "/",
         );
         return;

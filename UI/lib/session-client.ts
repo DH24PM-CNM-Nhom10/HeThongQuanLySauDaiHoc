@@ -1,7 +1,7 @@
 "use client";
 
 export type SessionUser = {
-  role: "admin" | "student" | "teacher" | "training_office";
+  role: "admin" | "student" | "teacher" | "training_office" | "exam_office";
   hoTen?: string; maHocVien?: string; teacherId?: string; username?: string; email?: string; shcc?: string;
   mustChangePassword?: boolean;
 };
@@ -11,6 +11,7 @@ const endpoints = {
   student: "/api/student-records",
   teacher: "/api/teacher-auth",
   training_office: "/api/training-office",
+  exam_office: "/api/exam-office",
 };
 
 export async function verifySession(): Promise<SessionUser | null> {

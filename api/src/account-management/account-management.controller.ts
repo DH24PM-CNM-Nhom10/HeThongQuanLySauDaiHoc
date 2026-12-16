@@ -12,6 +12,7 @@ import {
 import type { Request, Response } from 'express';
 import { AccountManagementService } from './account-management.service';
 import { TrainingOfficeService } from '../training-office/training-office.service';
+import { ExamOfficeService } from '../exam-office/exam-office.service';
 import { TeacherAuthService } from '../teacher-auth/teacher-auth.service';
 import { StudentRecordsService } from '../student-records/student-records.service';
 import { readAccounts } from '../../../shared/account-files.cjs';
@@ -23,6 +24,7 @@ export class AccountManagementController {
     private readonly office: TrainingOfficeService,
     private readonly teacher: TeacherAuthService,
     private readonly student: StudentRecordsService,
+    private readonly exam: ExamOfficeService,
   ) {}
   @Get()
   @Header('Cache-Control', 'private, no-store')
@@ -110,6 +112,20 @@ export class AccountManagementController {
       session = result.session;
       cookie = this.office.cookieName();
       maxAge = this.office.cookieMaxAgeMs();
+    } else if (
+      readAccounts('exam_office').some(
+        (a) => String(a.username).toLowerCase() === name,
+      )
+    ) {
+      const result = this.exam.login(
+        body?.username,
+        body?.password,
+        req.ip || 'unknown',
+      );
+      user = result.identity;
+      session = result.session;
+      cookie = this.exam.cookieName();
+      maxAge = this.exam.cookieMaxAgeMs();
     } else if (
       readAccounts('teacher').some(
         (a) => String(a.username).toLowerCase() === name,

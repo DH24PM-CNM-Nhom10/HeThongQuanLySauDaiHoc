@@ -43,6 +43,21 @@ type GradePolicy = {
   examWeight: number;
   thresholds: { min: number; letter: string }[];
 };
+type Adjustment = {
+  id: string;
+  maHocVien: string;
+  hoTen: string;
+  processScore: number | null;
+  examScore: number | null;
+  reason: string;
+  status: "pending" | "approved" | "rejected";
+  note?: string;
+};
+const adjustmentLabels = {
+  pending: "Chờ duyệt",
+  approved: "Đã duyệt",
+  rejected: "Từ chối",
+};
 type Gradebook = {
   success?: boolean;
   assignment: Assignment;
@@ -52,6 +67,8 @@ type Gradebook = {
   requiresRecalculation?: boolean;
   courseConfigured?: boolean;
   gradingPolicy: GradePolicy | null;
+  lockedAt?: string | null;
+  adjustments?: Adjustment[];
   updatedAt?: string | null;
   message?: string | string[];
 };
@@ -104,6 +121,15 @@ export default function TeacherGradebook({
   const [rosterRefresh, setRosterRefresh] = useState(0);
   const [revision, setRevision] = useState(0);
   const [dirty, setDirty] = useState(false);
+  const [locked, setLocked] = useState(false);
+  const [adjustments, setAdjustments] = useState<Adjustment[]>([]);
+  const [request, setRequest] = useState({
+    maHocVien: "",
+    process: "",
+    exam: "",
+    reason: "",
+  });
+  const viewOnly = readOnly || locked;
   const fileInput = useRef<HTMLInputElement>(null);
   const assignmentRef = useRef(assignmentId);
   assignmentRef.current = assignmentId;
@@ -266,6 +292,9 @@ export default function TeacherGradebook({
     setStudents([]);
     setValues({});
     setPolicy(null);
+    setLocked(false);
+    setAdjustments([]);
+    setRequest({ maHocVien: "", process: "", exam: "", reason: "" });
     void (async () => {
       try {
         const response = await fetch(
@@ -285,6 +314,8 @@ export default function TeacherGradebook({
           );
         if (controller.signal.aborted) return;
         setRevision(body.revision);
+        setLocked(body.status === "locked");
+        setAdjustments(body.adjustments || []);
         setStudents(body.students || []);
         setPolicy(body.gradingPolicy || null);
         setCourseConfigured(!!body.courseConfigured);
@@ -315,7 +346,7 @@ export default function TeacherGradebook({
 
   const save = async () => {
     if (
-      readOnly ||
+      viewOnly ||
       !selected ||
       saving ||
       importing ||
@@ -392,6 +423,75 @@ export default function TeacherGradebook({
     }
   };
 
+  async function postGradebook(path: string, payload: object, done: string) {
+    if (!selected || saving) return false;
+    setSaving(true);
+    setMessage("");
+    try {
+      const response = await fetch(
+        `/api/teacher-auth/gradebook/${encodeURIComponent(selected.id)}/${path}`,
+        {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(payload),
+        },
+      );
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.message || "Không thực hiện được");
+      setRosterRefresh((n) => n + 1);
+      setMessage(done);
+      return true;
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : "Không thực hiện được",
+      );
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const lock = async () => {
+    if (viewOnly || dirty || importSource) return;
+    if (
+      !window.confirm(
+        "Sau khi khóa, học viên sẽ thấy điểm và bạn không sửa trực tiếp được nữa. Nộp và khóa bảng điểm?",
+      )
+    )
+      return;
+    await postGradebook("lock", { revision }, "Đã khóa bảng điểm.");
+  };
+
+  const chooseRequestStudent = (code: string) => {
+    const row = students.find((item) => item.maHocVien === code);
+    setRequest({
+      maHocVien: code,
+      process: String(row?.processScore ?? ""),
+      exam: String(row?.examScore ?? ""),
+      reason: "",
+    });
+  };
+
+  const sendRequest = async () => {
+    if (!validMark(request.process) || !validMark(request.exam)) {
+      setMessage("Điểm từ 0–10, tối đa hai chữ số thập phân.");
+      return;
+    }
+    const sent = await postGradebook(
+      "adjustments",
+      {
+        maHocVien: request.maHocVien,
+        processScore: numericMark(request.process),
+        examScore: numericMark(request.exam),
+        reason: request.reason,
+      },
+      "Đã gửi đề nghị sửa điểm đến phòng Khảo thí.",
+    );
+    if (sent)
+      setRequest({ maHocVien: "", process: "", exam: "", reason: "" });
+  };
+
   const importPreview = useMemo(() => {
     const sheet = importSource?.sheets.find((row) => row.name === importSheet);
     if (!sheet || !selected || importSource?.assignmentId !== assignmentId)
@@ -418,7 +518,7 @@ export default function TeacherGradebook({
   }, [importSource, importSheet, assignmentId, selected, students]);
 
   async function readExcel(file: File) {
-    if (readOnly || importing || saving || rosterLoading || !students.length)
+    if (viewOnly || importing || saving || rosterLoading || !students.length)
       return;
     const target = assignmentId;
     setImporting(true);
@@ -461,7 +561,7 @@ export default function TeacherGradebook({
       !importPreview?.result ||
       importSource?.assignmentId !== assignmentId ||
       saving ||
-      readOnly
+      viewOnly
     )
       return;
     const { changes, skipped } = importPreview.result;
@@ -523,7 +623,7 @@ export default function TeacherGradebook({
         ["Lớp", safeCell(selected.classCode)],
         ["Năm học / HK", `${selected.schoolYear} - HK${selected.semester}`],
         ["Chú ý", policy?.description || "Chưa có quy tắc tính điểm"],
-        ["Trạng thái", "Điểm đã lưu trực tiếp"],
+        ["Trạng thái", locked ? "Đã khóa" : "Chưa khóa"],
         [],
       ];
       XLSX.utils.sheet_add_aoa(sheet, notes, { origin: `A${rows.length + 4}` });
@@ -612,7 +712,7 @@ export default function TeacherGradebook({
           <div className={styles.classInfo}>
             <h2>{selected.courseName}</h2>
             <div className={styles.gradeActions}>
-              {!readOnly && (
+              {!viewOnly && (
                 <>
                   <input
                     ref={fileInput}
@@ -712,7 +812,7 @@ export default function TeacherGradebook({
                   </div>
                 </section>
               )}
-              {!readOnly && (
+              {!viewOnly && (
                 <p className={styles.sheetHint}>
                   Nhập điểm vào ô. Tab chuyển ô tiếp theo, Enter xuống dòng,
                   Shift + Enter lên dòng.
@@ -765,7 +865,7 @@ export default function TeacherGradebook({
                             <strong>{student.hoTen}</strong>
                           </td>
                           <td className={styles.scoreCell}>
-                            {readOnly ? (
+                            {viewOnly ? (
                               <span>{marks.process || "—"}</span>
                             ) : (
                               <input
@@ -798,7 +898,7 @@ export default function TeacherGradebook({
                             )}
                           </td>
                           <td className={styles.scoreCell}>
-                            {readOnly ? (
+                            {viewOnly ? (
                               <span>{marks.exam || "—"}</span>
                             ) : (
                               <input
@@ -866,9 +966,11 @@ export default function TeacherGradebook({
               )}
               <p className={styles.notice}>
                 Trạng thái bảng điểm:{" "}
-                {"Điểm được lưu trực tiếp, không qua duyệt"}
+                {locked
+                  ? "Đã khóa. Học viên đã xem được điểm; muốn sửa phải gửi đề nghị."
+                  : "Chưa khóa. Học viên chưa xem được điểm."}
               </p>
-              {!readOnly && (
+              {!viewOnly && (
                 <div className={styles.footer}>
                   <button
                     type="button"
@@ -892,9 +994,96 @@ export default function TeacherGradebook({
                   >
                     Cập nhật danh sách học viên
                   </button>
+                  <button
+                    type="button"
+                    disabled={
+                      dirty ||
+                      saving ||
+                      importing ||
+                      Boolean(importSource) ||
+                      !students.length
+                    }
+                    onClick={() => void lock()}
+                  >
+                    Nộp và khóa
+                  </button>
                 </div>
               )}
-              {hasInvalid && !readOnly && (
+              {!readOnly && locked && (
+                <section className={styles.requestPanel}>
+                  <h3>Đề nghị sửa điểm</h3>
+                  <div className={styles.requestForm}>
+                    <label>
+                      Học viên
+                      <select
+                        value={request.maHocVien}
+                        onChange={(e) => chooseRequestStudent(e.target.value)}
+                      >
+                        <option value="">Chọn học viên</option>
+                        {students.map((s) => (
+                          <option key={s.maHocVien} value={s.maHocVien}>
+                            {s.maHocVien} – {s.hoTen}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Điểm quá trình mới
+                      <input
+                        inputMode="decimal"
+                        value={request.process}
+                        onChange={(e) =>
+                          setRequest({ ...request, process: e.target.value })
+                        }
+                      />
+                    </label>
+                    <label>
+                      Điểm thi mới
+                      <input
+                        inputMode="decimal"
+                        value={request.exam}
+                        onChange={(e) =>
+                          setRequest({ ...request, exam: e.target.value })
+                        }
+                      />
+                    </label>
+                    <label className={styles.requestReason}>
+                      Lý do
+                      <input
+                        maxLength={500}
+                        value={request.reason}
+                        onChange={(e) =>
+                          setRequest({ ...request, reason: e.target.value })
+                        }
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      className={styles.importButton}
+                      disabled={
+                        saving || !request.maHocVien || !request.reason.trim()
+                      }
+                      onClick={() => void sendRequest()}
+                    >
+                      Gửi đề nghị
+                    </button>
+                  </div>
+                  {adjustments.length > 0 && (
+                    <ul>
+                      {adjustments.map((item) => (
+                        <li key={item.id}>
+                          <strong>{item.hoTen}</strong>: quá trình{" "}
+                          {item.processScore ?? "—"}, thi{" "}
+                          {item.examScore ?? "—"}. Lý do: {item.reason}.{" "}
+                          <b>{adjustmentLabels[item.status]}</b>
+                          {item.note ? ` (${item.note})` : ""}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              )}
+              {hasInvalid && !viewOnly && (
                 <p className={styles.error} role="alert">
                   Điểm từ 0–10, tối đa hai chữ số thập phân.
                 </p>

@@ -30,7 +30,7 @@ export async function loginAccount(
   }
   if (
     !data?.user ||
-    !["admin", "student", "teacher", "training_office"].includes(data.user.role)
+    !["admin", "student", "teacher", "training_office", "exam_office"].includes(data.user.role)
   )
     throw new Error("Máy chủ trả về phiên đăng nhập không hợp lệ.");
   return data.user;

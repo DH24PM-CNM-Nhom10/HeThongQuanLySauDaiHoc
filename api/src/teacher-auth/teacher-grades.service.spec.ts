@@ -104,6 +104,16 @@ describe('Lưu điểm trực tiếp và trọng số từng môn', () => {
     fs.rmdirSync(path.join(root, 'UI'));
     fs.rmdirSync(root);
   });
+  // Điểm đã lưu, kể cả khi chưa khóa.
+  function visible(code: string) {
+    return service.transcriptForStudent(code).map((row) => {
+      const book = readStore().gradebooks.find(
+        (item) => item.assignmentId === row.assignmentId,
+      ) as { scores: { maHocVien: string }[] } | undefined;
+      const score = book?.scores.find((item) => item.maHocVien === code);
+      return { ...row, ...score } as typeof row;
+    });
+  }
   function save(
     assignment = id,
     processScore: number | null = 8,
@@ -117,10 +127,10 @@ describe('Lưu điểm trực tiếp và trọng số từng môn', () => {
   }
   it('hiển thị ngay điểm đã lưu, mỗi môn dùng trọng số riêng', () => {
     service.getGradebook(req, id);
-    expect(service.transcriptForStudent('S1')[0].totalScore).toBeNull();
+    expect(visible('S1')[0].totalScore).toBeNull();
     save();
     save('A2');
-    const transcript = service.transcriptForStudent('S1');
+    const transcript = visible('S1');
     expect(transcript.find((t) => t.courseCode === 'C1')?.totalScore).toBe(8.7);
     expect(transcript.find((t) => t.courseCode === 'C2')?.totalScore).toBe(8.5);
     expect(readStore().gradeHistory.map((r) => r.action)).toEqual([
@@ -137,7 +147,7 @@ describe('Lưu điểm trực tiếp và trọng số từng môn', () => {
     );
     saveStore(s);
     save(id, 2, 4);
-    expect(service.transcriptForStudent('S1')[0].totalScore).toBe(3.4);
+    expect(visible('S1')[0].totalScore).toBe(3.4);
     expect(readStore().gradebooks[0].publishedScores[0].totalScore).toBe(8.7);
   });
   it('chặn ghi bản cũ và sửa điểm lớp của giảng viên khác', () => {
@@ -166,14 +176,14 @@ describe('Lưu điểm trực tiếp và trọng số từng môn', () => {
     expect(
       service.getGradebook(req, id).students.map((s) => s.maHocVien),
     ).toEqual(['S1', 'S2']);
-    expect(service.transcriptForStudent('S1')[0].totalScore).toBe(8.7);
+    expect(visible('S1')[0].totalScore).toBe(8.7);
   });
   it('giữ điểm 0, điểm thiếu không sinh tổng kết giả', () => {
     save(id, 0, 0);
-    expect(service.transcriptForStudent('S1')[0].totalScore).toBe(0);
+    expect(visible('S1')[0].totalScore).toBe(0);
     save(id, 8, null);
-    expect(service.transcriptForStudent('S1')[0].totalScore).toBeNull();
-    expect(service.transcriptForStudent('S1')[0].processScore).toBe(8);
+    expect(visible('S1')[0].totalScore).toBeNull();
+    expect(visible('S1')[0].processScore).toBe(8);
   });
   it('lưu điểm thành phần khi không có quy chế và giữ quy chế lịch sử', () => {
     const s = readStore();
@@ -181,23 +191,57 @@ describe('Lưu điểm trực tiếp và trọng số từng môn', () => {
     s.courses[0].examWeight = 1;
     saveStore(s);
     save(id, null, 7);
-    expect(service.transcriptForStudent('S1')[0].totalScore).toBe(7);
+    expect(visible('S1')[0].totalScore).toBe(7);
     const changed = readStore();
     changed.courses = [];
     saveStore(changed);
     changed.gradebooks[0].gradingPolicy = undefined;
     saveStore(changed);
     save(id);
-    expect(service.transcriptForStudent('S1')[0].totalScore).toBeNull();
-    expect(service.transcriptForStudent('S1')[0].processScore).not.toBeNull();
+    expect(visible('S1')[0].totalScore).toBeNull();
+    expect(visible('S1')[0].processScore).not.toBeNull();
   });
   it('giữ tổng kết lịch sử khi điểm thành phần không đổi và không có quy chế', () => {
     save();
     const s = readStore();s.courses=[];s.gradebooks[0].gradingPolicy=undefined;saveStore(s);
     const before=service.getGradebook(req,id);const score=before.students[0];
     service.saveGradebook(req,id,{revision:before.revision,scores:[{maHocVien:score.maHocVien,processScore:score.processScore,examScore:score.examScore}]});
-    expect(service.transcriptForStudent('S1')[0].totalScore).toBe(8.7);
-    save(id,1,1);expect(service.transcriptForStudent('S1')[0].totalScore).toBeNull();
+    expect(visible('S1')[0].totalScore).toBe(8.7);
+    save(id,1,1);expect(visible('S1')[0].totalScore).toBeNull();
   });
 
+  it('khóa bảng điểm: học viên mới thấy điểm, sửa phải qua đề nghị được duyệt', () => {
+    save(id, 8, null);
+    const draft = service.getGradebook(req, id);
+    expect(() => service.lockGradebook(req, id, draft.revision)).toThrow(
+      BadRequestException,
+    );
+    save();
+    expect(service.transcriptForStudent('S1')[0].totalScore).toBeNull();
+    expect(service.transcriptForStudent('S1')[0].status).toBe('dang_nhap_diem');
+    service.lockGradebook(req, id, service.getGradebook(req, id).revision);
+    expect(service.transcriptForStudent('S1')[0].totalScore).toBe(8.7);
+    expect(() => save(id, 1, 1)).toThrow(ConflictException);
+
+    const change = {
+      maHocVien: 'S1',
+      processScore: 9,
+      examScore: 9,
+      reason: 'Nhập nhầm',
+    };
+    const first = service.requestAdjustment(req, id, change).data;
+    expect(() => service.requestAdjustment(req, id, change)).toThrow(
+      ConflictException,
+    );
+    service.decideAdjustment('pdt', first.id, { approve: false });
+    expect(service.transcriptForStudent('S1')[0].totalScore).toBe(8.7);
+
+    const second = service.requestAdjustment(req, id, change).data;
+    service.decideAdjustment('pdt', second.id, { approve: true });
+    expect(service.transcriptForStudent('S1')[0].totalScore).toBe(9);
+    expect(service.getGradebook(req, id).status).toBe('locked');
+    expect(() =>
+      service.decideAdjustment('pdt', second.id, { approve: true }),
+    ).toThrow(ConflictException);
+  });
 });

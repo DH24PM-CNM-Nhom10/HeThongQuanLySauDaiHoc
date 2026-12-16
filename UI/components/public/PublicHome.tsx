@@ -299,7 +299,11 @@ export default function PublicHome({
       setUsername("");
       setMenuMo(false);
       if (session.mustChangePassword) router.replace("/doi-mat-khau");
-      else if (session.role === "admin" || session.role === "training_office")
+      else if (
+        session.role === "admin" ||
+        session.role === "training_office" ||
+        session.role === "exam_office"
+      )
         router.replace(loginDestination(session.role));
       else if (window.location.pathname === "/") router.refresh();
       else router.replace("/");
@@ -796,6 +800,8 @@ export default function PublicHome({
                           ? "/giang-vien/thong-tin"
                           : user.role === "training_office"
                             ? "/phong-dao-tao"
+                            : user.role === "exam_office"
+                              ? "/khao-thi"
                             : "/admin"
                     }
                   >

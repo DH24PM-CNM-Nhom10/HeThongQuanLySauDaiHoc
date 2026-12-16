@@ -50,7 +50,9 @@ export default function Header() {
       ? "Quản trị hệ thống"
       : isOffice
         ? "Phòng Đào tạo"
-        : currentUser?.maHocVien || "Học viên");
+        : currentUser?.role === "exam_office"
+          ? "Phòng Khảo thí"
+          : currentUser?.maHocVien || "Học viên");
 
   const avatarChar = displayName.trim().charAt(0).toUpperCase() || "U";
 
