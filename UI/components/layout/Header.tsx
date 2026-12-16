@@ -154,7 +154,9 @@ export default function Header() {
                             currentUser.teacherId ||
                             "Chưa cập nhật"
                           }`
-                        : `Mã HV: ${currentUser.maHocVien}`}
+                        : currentUser.role === "exam_office"
+                          ? "Khảo thí và ĐBCL"
+                          : `Mã HV: ${currentUser.maHocVien}`}
                 </span>
               </div>
 

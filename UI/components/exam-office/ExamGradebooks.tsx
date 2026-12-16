@@ -104,7 +104,11 @@ export default function ExamGradebooks() {
   const opened = books.find((book) => book.assignment.id === openId);
 
   return (
-    <section data-management-page className={styles.management}>
+    <section
+      data-management-page
+      className={styles.management}
+      style={{ display: "grid", gap: 14 }}
+    >
       <ManagementHeader
         title="Bảng điểm"
         description="Theo dõi bảng điểm theo chuyên ngành và duyệt đề nghị sửa điểm."
